@@ -1,0 +1,61 @@
+services:
+  app:
+    container_name: '${APP_NAME}-app'
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    ports:
+      - '${DOCKER_APP_HOST_PORT:-8000}:80'
+      - '${DOCKER_APP_XDEBUG_HOST_PORT:-9003}:9003'
+    volumes:
+      - ./:/var/www/html
+    env_file:
+      - .env
+      - .env.dev
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost/health || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - app-net
+
+  watcher:
+    container_name: '${APP_NAME}-watcher'
+    image: node:18.20.8-slim
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: sh -c "npm install --no-audit && npm run watch"
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+
+  database:
+    container_name: '${APP_NAME}-db'
+    image: postgres:14.1-alpine
+    ports:
+      - '${DOCKER_DATABASE_HOST_PORT:-15432}:5432'
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=${DATABASE_USER}
+      - POSTGRES_PASSWORD=${DATABASE_PASSWORD}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -d ${DATABASE_DB} -U ${DATABASE_USER}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - app-net
+
+volumes:
+  pg_data:
+
+networks:
+  app-net:
+    driver: bridge
