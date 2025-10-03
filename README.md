@@ -41,14 +41,14 @@ Sous Windows, il est recommandé d'utiliser **WSL** (Windows Subsystem for Linux
 make build
 ```
 
-4. Si vous utilisez l'environnement de développement, vous devez installer les dépendances PHP avec Composer. Pour cela, exécutez la commande suivante :
-```bash
-make update
-```
-
-5. Lancer les conteneurs avec la commande suivante :
+4. Lancer les conteneurs avec la commande suivante :
 ```bash
 make up
+```
+
+5. Si vous utilisez l'environnement de développement, vous devez installer les dépendances PHP avec Composer. Pour cela, exécutez la commande suivante :
+```bash
+make update
 ```
 
 6. Pour créer la base de données :
@@ -56,18 +56,17 @@ make up
 make init-db
 ```
 
-7Pour générer les fichiers migrations doctrine : 
-```bash
-make gen-migration
-```
-
-8. Pour appliquer les migrations à la base de données :
+7. Pour appliquer les migrations à la base de données :
 ```bash
 make migrate
 ```
 
-9. Accéder à l'application web en ouvrant votre navigateur et en vous rendant à l'adresse suivante : [http://localhost:8000](http://localhost:8000) par défaut.
+8. Pour générer les fichiers de migrations doctrine (si besoin) :
+```bash
+make gen-migration
+```
 
+9. Accéder à l'application web en ouvrant votre navigateur et en vous rendant à l'adresse suivante : [http://localhost:8000](http://localhost:8000) par défaut.
 
 10. Pour arrêter les conteneurs, exécutez la commande suivante :
 ```bash

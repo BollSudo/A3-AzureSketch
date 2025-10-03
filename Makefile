@@ -37,7 +37,7 @@ RED=\033[31m
 DOCKER_COMPOSE=$(shell which docker > /dev/null && echo "docker compose" || echo "docker-compose")
 DOCKER_COMPOSE_FILE=docker-compose.yml
 
-.PHONY: help up restart down status ps logs logs-% build clean top top-watch bash-% update gen-migration migrate lint lint-fix
+.PHONY: help up restart down status ps logs logs-% build clean top top-watch bash-% update gen-migration migrate translate-% routes test
 
 help: ## 📖 Affiche cette aide
 	@echo "$(BOLD)🚀 Commandes disponibles :$(RESET)"
@@ -143,3 +143,13 @@ translate-%: ## 🛠️ Générer les fichiers de traductions
 	@echo "$(YELLOW)📚 Génération des fichiers de traductions pour le locale '$*'...$(RESET)"
 	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T app php bin/console translation:extract --prefix="NEW_" --format=yaml --force $*
 	@echo "$(GREEN)✅ Génération des fichiers de traductions terminée.$(RESET)"
+
+routes: ## 🛠️ Afficher les routes
+	@echo "$(YELLOW)🛠️ Affichage des routes...$(RESET)"
+	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T app php bin/console debug:router
+	@echo "$(GREEN)✅ Affichage des routes terminée.$(RESET)"
+
+test: ## 🧪 Exécuter les tests unitaires
+	@echo "$(YELLOW)🧪 Exécuter les tests unitaires...$(RESET)"
+	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T app php bin/phpunit
+	@echo "$(GREEN)✅ Tests unitaires terminées.$(RESET)"
