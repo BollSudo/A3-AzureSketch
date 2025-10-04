@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <title>Dessinator</title>
+        <meta charset="utf-8">
+    </head>
+    <body>
+        <header>
+            <div>
+                <nav>
+                    <a href="">Accueil</a>
+                    <a href="">Vos Dessins</a>
+                </nav>
+            </div>
+        </header>
+        <main>
+            <div>
+                {% for dessin in dessins %}
+                <div>
+                    <div>
+                        <a href="">
+                            <img src="" alt="avatar de l'utilisateur">
+                        </a>
+                        <div>
+                            <span>{{ dessin.titre|e }}</span>
+                            <span> - </span>
+                            <span>{{ dessin.dateCreation|date("d/m/Y") }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+    </body>
+</html>
