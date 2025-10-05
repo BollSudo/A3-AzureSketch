@@ -21,6 +21,7 @@ RUN chmod +x /entrypoint.sh
 # Permissions pour Apache
 RUN chown -R 1000:www-data .
 RUN chmod -R 775 .
+RUN chmod -R g+w ./uploads/
 
 # Définition de l'entrypoint et du cmd
 ENTRYPOINT ["/entrypoint.sh"]
