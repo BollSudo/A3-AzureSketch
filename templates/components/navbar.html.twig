@@ -1,0 +1,9 @@
+<nav class="bg-white shadow-md fixed w-full top-0 left-0 z-50">
+    <div class="md:flex space-x-6">
+        <a href="{{ path('inscription') }}" class="text-gray-700 hover:text-blue-600">Inscription</a>
+        <a href="{{ path('connexion') }}" class="text-gray-700 hover:text-blue-600">Connexion</a>
+        <form action="{{ path('_logout_main') }}" method="post">
+            <button type="submit" class="text-gray-700 hover:text-blue-600">Déconnexion</button>
+        </form>
+    </div>
+</nav>

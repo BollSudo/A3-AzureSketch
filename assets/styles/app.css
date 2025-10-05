@@ -1,3 +1,8 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "./flash.css";
+
+@source not "../../public";
+
+body {
+    background-color: skyblue;
+}

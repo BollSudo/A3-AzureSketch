@@ -10,8 +10,11 @@
     {% block javascripts %}{% endblock %}
 </head>
 <body class="min-h-screen flex flex-col m-0">
-<header></header>
+<header>
+    {% include 'components/navbar.html.twig' %}
+</header>
 <main class="flex flex-1 items-center justify-center">
+    {% include 'components/flash.html.twig' %}
     {% block main %}{% endblock %}
 </main>
 <footer></footer>
