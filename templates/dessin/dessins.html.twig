@@ -2,13 +2,14 @@
 
 {% block title %}Mes dessins{% endblock %}
 
-{% block js_files %}
-    <script defer type="text/javascript" src="{{ asset("js/dessins.js") }}"></script>
+{% block javascripts %}
+    {{ encore_entry_script_tags('dessins') }}
 {% endblock %}
 
-{% block body %}
+{% block main %}
+    <div class="max-w-6xl mx-auto px-4 py-8">
     <h1 class="text-2xl font-semibold mb-6">Mes dessins</h1>
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"> 
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             {% for dessin in dessins %}
                 <div class="dessin group relative">
                     <button class="delete-dessin absolute top-2 right-2 z-10 bg-white rounded-full p-1 shadow-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:bg-red-50"
@@ -44,7 +45,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                             </svg>
                         </div>
-                        
+
                         <div class="p-3 bg-gray-50 group-hover:bg-gray-100 transition-colors">
                             <h3 class="font-medium text-sm text-gray-700 text-center">Nouveau dessin</h3>
                             <p class="text-xs text-gray-500 text-center mt-1">Cliquer pour créer</p>
@@ -53,4 +54,5 @@
                 </button>
             </form>
         </div>
+    </div>
 {% endblock %}

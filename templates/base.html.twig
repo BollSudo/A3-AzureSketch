@@ -1,18 +1,19 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app.request.locale }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Dessinator{% endblock %}</title>
-    {% block js_files %}{% endblock %}
+    {{ encore_entry_link_tags('app') }}
+    {% block stylesheets %}{% endblock %}
     <script defer src="{{ asset('bundles/fosjsrouting/js/router.min.js') }}"></script>
     <script defer src="{{ path('fos_js_routing_js', { callback: 'fos.Router.setData' }) }}"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    {% block stylesheets %}{% endblock %}
+    {{ encore_entry_script_tags('app') }}
+    {% block javascripts %}{% endblock %}
 </head>
-<body class="bg-gray-50">
-    <header class="bg-white border-b">
-        <nav class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+<body class="min-h-screen flex flex-col m-0">
+    <header>
+        <nav class="bg-white border-b w-full mx-auto px-4 py-4 flex justify-between items-center">
             <div class="flex items-center space-x-2">
                 <!-- logo temporaire (ou pas) -->
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -38,14 +39,11 @@
         {% endfor %}
     {% endfor %}
 
-    <main class="max-w-6xl mx-auto px-4 py-8">
-        {% block body %}{% endblock %}
+    <main class="flex flex-1 items-center justify-center">
+        {% block main %}{% endblock %}
     </main>
-
-    <footer class="bg-white border-t mt-auto">
-        <div class="max-w-6xl mx-auto px-4 py-4 text-center text-sm text-gray-600">
-            Ceci est le footer
-        </div>
+    <footer>
+        {% include 'components/footer.html.twig' %}
     </footer>
 </body>
 </html>
