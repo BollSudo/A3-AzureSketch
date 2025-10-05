@@ -1,47 +1,33 @@
-<div id="flashes-container" class="fixed top-4 right-4 z-50 space-y-3 w-80">
-    {% for msg in app.flashes('success') %}
-        <div class="flash-message flex items-center justify-between bg-green-100 border border-green-400 text-green-800 px-4 py-2 rounded-lg shadow-md opacity-0 animate-fade-in">
-            <div class="flex items-center space-x-2">
-                <span>{{ msg }}</span>
+<div id="flashes-container" class="fixed top-2 left-1/2 transform -translate-x-1/2 z-50 space-y-3 w-80">
+{% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="flash-message flex items-center justify-between
+                px-4 py-2 rounded-lg shadow-md opacity-0 animate-fade-in
+                {% if label == 'success' %}
+                    bg-green-100 border border-green-400 text-green-800
+                {% elseif label == 'error' %}
+                    bg-red-100 border border-red-400 text-red-800
+                {% elseif label == 'warning' %}
+                    bg-yellow-100 border border-yellow-400 text-yellow-800
+                {% else %}
+                    bg-blue-100 border border-blue-400 text-blue-800
+                {% endif %} ">
+                <div class="flex items-center space-x-2">
+                    <span>{{ message }}</span>
+                </div>
+                <button class="flash-message-close ml-2
+                    {% if label == 'success' %}
+                        text-green-700 hover:text-green-900
+                    {% elseif label == 'error' %}
+                        text-red-700 hover:text-red-900
+                    {% elseif label == 'warning' %}
+                        text-yellow-700 hover:text-yellow-900
+                    {% else %}
+                        text-blue-700 hover:text-blue-900
+                    {% endif %}
+                    ">&times;
+                </button>
             </div>
-            <button class="flash-message-close text-green-700 hover:text-green-900 ml-2">
-                &times;
-            </button>
-        </div>
-    {% endfor %}
-
-    {% for msg in app.flashes('error') %}
-        <div class="flash-message flex items-center justify-between bg-red-100 border border-red-400 text-red-800 px-4 py-2 rounded-lg shadow-md opacity-0 animate-fade-in">
-            <div class="flex items-center space-x-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-                <span>{{ msg }}</span>
-            </div>
-            <button class="flash-message-close text-red-700 hover:text-red-900 ml-2">
-                &times;
-            </button>
-        </div>
-    {% endfor %}
-
-    <!-- Warning messages -->
-    {% for msg in app.flashes('warning') %}
-        <div class="flash-message flex items-center justify-between bg-yellow-100 border border-yellow-400 text-yellow-800 px-4 py-2 rounded-lg shadow-md opacity-0 animate-fade-in">
-            <div class="flex items-center space-x-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M12 5a7 7 0 110 14 7 7 0 010-14z" />
-                </svg>
-                <span>{{ msg }}</span>
-            </div>
-            <button class="flash-message-close text-yellow-700 hover:text-yellow-900 ml-2">
-                &times;
-            </button>
-        </div>
+        {% endfor %}
     {% endfor %}
 </div>
-
-<style>
-
-</style>
-
-
