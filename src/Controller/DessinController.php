@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Entity\Dessin;
@@ -34,6 +35,15 @@ final class DessinController extends AbstractController
         return $this->redirectToRoute('afficherDessin', [
             'id' => $dessin->getId(),
         ]);
+    }
+
+    #[Route('/dessin/{id}', name: 'supprimerDessin', options: ['expose' => true], methods: ['DELETE'])]
+    public function supprimerDessin(?Dessin $dessin, EntityManagerInterface $entityManager): Response
+    {
+        $entityManager->remove($dessin);
+        $entityManager->flush();
+
+        return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 
     #[Route('/dessin/{id}', name: 'afficherDessin', methods: ['GET'])]

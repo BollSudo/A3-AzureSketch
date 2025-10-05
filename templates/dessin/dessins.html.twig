@@ -2,9 +2,40 @@
 
 {% block title %}Mes dessins{% endblock %}
 
+{% block js_files %}
+    <script defer type="text/javascript" src="{{ asset("js/dessins.js") }}"></script>
+{% endblock %}
+
 {% block body %}
     <h1 class="text-2xl font-semibold mb-6">Mes dessins</h1>
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"> 
+            {% for dessin in dessins %}
+                <div class="dessin group relative">
+                    <button class="delete-dessin absolute top-2 right-2 z-10 bg-white rounded-full p-1 shadow-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:bg-red-50"
+                            data-dessin-id="{{ dessin.id }}">
+                        <svg class="w-4 h-4 text-gray-600 hover:text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                    <a href="{{ path('afficherDessin', {'id' : dessin.id}) }}" class="group">
+                        <div class="bg-white border rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+                            <div class="aspect-square bg-gray-100">
+                                <div class="w-full h-full flex items-center justify-center">
+                                    <svg class="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="p-3">
+                                <h3 class="font-medium text-sm text-gray-900 truncate">{{ dessin.titre|e }}</h3>
+                                <p class="text-xs text-gray-500 mt-1">{{ dessin.dateCreation|date('d/m/Y') }}</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+
             <form method="post" action="{{ path('creerDessin') }}" class="group">
                 <button type="submit" class="w-full text-left">
                     <div class="bg-white border-2 border-dashed border-gray-300 rounded-lg overflow-hidden hover:border-gray-400 hover:shadow-lg transition-all">
@@ -21,24 +52,5 @@
                     </div>
                 </button>
             </form>
-
-            {% for dessin in dessins %}
-                <a href="{{ path('afficherDessin', {'id' : dessin.id}) }}" class="group">
-                    <div class="bg-white border rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
-                        <div class="aspect-square bg-gray-100">
-                            <div class="w-full h-full flex items-center justify-center">
-                                <svg class="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
-                                </svg>
-                            </div>
-                        </div>
-
-                        <div class="p-3">
-                            <h3 class="font-medium text-sm text-gray-900 truncate">{{ dessin.titre|e }}</h3>
-                            <p class="text-xs text-gray-500 mt-1">{{ dessin.dateCreation|date('d/m/Y') }}</p>
-                        </div>
-                    </div>
-                </a>
-            {% endfor %}
         </div>
 {% endblock %}
