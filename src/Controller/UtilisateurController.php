@@ -4,9 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Utilisateur;
 use App\Form\UtilisateurType;
-use App\Repository\UtilisateurRepository;
 use App\Service\FlashMessageHelperInterface;
-use App\Service\UtilisateurManager;
 use App\Service\UtilisateurManagerInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -23,7 +21,7 @@ final class UtilisateurController extends AbstractController
 
         //Déjà connecté...
         if ($this->isGranted('ROLE_USER')) {
-            return $this->redirectToRoute('feed');
+            return $this->redirectToRoute('test'); # TODO à changer
         }
 
         $utilisateur = new Utilisateur();
@@ -41,15 +39,13 @@ final class UtilisateurController extends AbstractController
             $entityManager->flush();
 
             $this->addFlash('success', 'Inscription réussie !');
-
-
-         //   return $this->redirectToRoute('feed');
+            return $this->redirectToRoute('connexion');
+        } else {
+            $flashMessageHelper->addFormErrorsAsFlash($form);
         }
 
-        $flashMessageHelper->addFormErrorsAsFlash($form);
-
         return $this->render('utilisateur/inscription.html.twig', [
-            'formualaireUtilisateur' => $form
+            'formulaireInscription' => $form
         ]);
     }
 
@@ -59,7 +55,7 @@ final class UtilisateurController extends AbstractController
 
         //Déjà connecté...
         if ($this->isGranted('ROLE_USER')) {
-            return $this->redirectToRoute('feed');
+            return $this->redirectToRoute('test'); # TODO à changer
         }
         $lastUsername = $authenticationUtils->getLastUsername();
         return $this->render('utilisateur/connexion.html.twig', ['lastUsername' => $lastUsername]);

@@ -19,13 +19,13 @@ security:
 
             form_login:
                 login_path: connexion
-                check_path: connexion  #Il faut changer par la page perso
-                # default_target_path: maRoute
+                check_path: connexion
+                default_target_path: test #TODO Il faut changer par la page perso
                 always_use_default_target_path: true
                 enable_csrf: true
             logout:
                 path: /deconnexion
-                target: connexion #Il faut changer cela avec la page principale en cas de déconnexion
+                target: test #TODO Il faut changer cela avec la page principale en cas de déconnexion
 
             # activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall

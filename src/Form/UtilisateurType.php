@@ -45,7 +45,7 @@ class UtilisateurType extends AbstractType
                     'accept' => 'image/png', 'image/jpeg'
                 ],
                 "constraints" => [
-                    new File(maxSize : '10M', extensions : ['jpg', 'png'], maxSizeMessage: "La taille de ce fichier est beaucoup trop volumineuse !", extensionsMessage: "Le format de ce fichier n'est pas supporté!")
+                    new File(maxSize: '10M', maxSizeMessage: "La taille de ce fichier est beaucoup trop volumineuse !", extensions: ['jpg', 'png'], extensionsMessage: "Le format de ce fichier n'est pas supporté!")
                 ]
             ])
             ->add('inscription', SubmitType::class)
