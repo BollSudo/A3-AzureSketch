@@ -120,6 +120,7 @@ bash-%: ## 📦 Accès au conteneur d'un service spécifique (ex: make bash-app)
 update: ## 🔄 Installe ou met à jour les dépendances
 	@echo "$(YELLOW)🔄 Mise à jour des dépendances...$(RESET)"
 	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T app composer update --no-interaction --optimize-autoloader
+	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T app php bin/console assets:install --symlink
 	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T watcher npm install --no-audit
 	@echo "$(GREEN)✅ Dépendances mises à jour !$(RESET)"
 
