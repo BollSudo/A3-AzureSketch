@@ -6,35 +6,46 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Entity\Dessin;
+use App\Repository\DessinRepository;
+use Doctrine\ORM\EntityManagerInterface;
 
 final class DessinController extends AbstractController
 {
-    #[Route('/dessin', name: 'app_dessin')]
-    public function index(): Response
+    #[Route('/dessins', name: 'dessins', methods: ['GET'])]
+    public function dessins(DessinRepository $dessinRepository): Response
     {
-        return $this->render('dessin/index.html.twig', [
-            'controller_name' => 'DessinController',
-        ]);
-    }
-
-    #[Route('/dessins', name: 'dessins', methods: ["GET"])]
-    public function dessins(): Response
-    {
-        $dessin1 = new Dessin();
-        $dessin1->setTitre("Dessin 1");
-        $dessin1->setDateCreation(new \DateTime());
-
-        $dessin2 = new Dessin();
-        $dessin2->setTitre("Dessin 2");
-        $dessin2->setDateCreation(new \DateTime());
-
-        $dessins = [
-            $dessin1,
-            $dessin2
-        ];
+        $dessins = $dessinRepository->findAllOrderedByDate();
 
         return $this->render('dessin/dessins.html.twig', [
             'dessins' => $dessins,
+        ]);
+    }
+
+    #[Route('/dessin', name: 'creerDessin', methods: ['POST'])]
+    public function creerDessin(EntityManagerInterface $entityManager): Response
+    {
+        $dessin = new Dessin();
+        $dessin->setTitre('Nouveau dessin');
+        $dessin->setDateCreation(new \DateTime());
+
+        $entityManager->persist($dessin);
+        $entityManager->flush();
+
+        return $this->redirectToRoute('afficherDessin', [
+            'id' => $dessin->getId(),
+        ]);
+    }
+
+    #[Route('/dessin/{id}', name: 'afficherDessin', methods: ['GET'])]
+    public function afficherDessin(?Dessin $dessin): Response
+    {
+        if (!isset($dessin)) {
+            $this->addFlash('error', 'Dessin inexistant');
+            return $this->redirectToRoute('dessins'); // a refaire quand utilisateurs
+        }
+
+        return $this->render('dessin/dessin.html.twig', [
+            'dessin' => $dessin,
         ]);
     }
 

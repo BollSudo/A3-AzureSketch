@@ -16,6 +16,11 @@ class DessinRepository extends ServiceEntityRepository
         parent::__construct($registry, Dessin::class);
     }
 
+    public function findAllOrderedByDate(): array
+    {
+        return $this->findBy([], ["dateCreation" => "DESC"]);
+    }
+
     //    /**
     //     * @return Dessin[] Returns an array of Dessin objects
     //     */
