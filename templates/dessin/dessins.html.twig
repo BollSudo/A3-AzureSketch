@@ -4,38 +4,41 @@
 
 {% block body %}
     <h1 class="text-2xl font-semibold mb-6">Mes dessins</h1>
-    
-    {% if dessins is empty %}
-        <div class="text-center py-12 text-gray-500">
-            <p class="mb-4">Aucun dessin pour le moment</p>
-        </div>
-        <!-- idéalement il faudrait mettre un formulaire pour créer un dessin où il faut juste cliquer dessus et cela créer un dessin -->
-    {% else %}
-        <div class="space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            <form method="post" action="{{ path('creerDessin') }}" class="group">
+                <button type="submit" class="w-full text-left">
+                    <div class="bg-white border-2 border-dashed border-gray-300 rounded-lg overflow-hidden hover:border-gray-400 hover:shadow-lg transition-all">
+                        <div class="aspect-square bg-gray-50 flex items-center justify-center group-hover:bg-gray-100 transition-colors">
+                            <svg class="w-16 h-16 text-gray-400 group-hover:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                        </div>
+                        
+                        <div class="p-3 bg-gray-50 group-hover:bg-gray-100 transition-colors">
+                            <h3 class="font-medium text-sm text-gray-700 text-center">Nouveau dessin</h3>
+                            <p class="text-xs text-gray-500 text-center mt-1">Cliquer pour créer</p>
+                        </div>
+                    </div>
+                </button>
+            </form>
+
             {% for dessin in dessins %}
-                <div class="bg-white p-4 rounded border hover:shadow-md transition-shadow">
-                    <a href="<!-- chemin vers le dessin -->" class="flex items-center space-x-4">
-                        <!-- logo temporaire (ou pas) -->
-                        <div class="flex-shrink-0">
-                            <div class="w-16 h-16 bg-gray-100 rounded flex items-center justify-center">
-                                <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                <a href="{{ path('afficherDessin', {'id' : dessin.id}) }}" class="group">
+                    <div class="bg-white border rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+                        <div class="aspect-square bg-gray-100">
+                            <div class="w-full h-full flex items-center justify-center">
+                                <svg class="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
                                 </svg>
                             </div>
                         </div>
 
-                        <div class="flex-grow">
-                            <h3 class="font-medium text-gray-900">{{ dessin.titre }}</h3>
-                            <p class="text-sm text-gray-500">{{ dessin.dateCreation|date('d/m/Y') }}</p>
+                        <div class="p-3">
+                            <h3 class="font-medium text-sm text-gray-900 truncate">{{ dessin.titre|e }}</h3>
+                            <p class="text-xs text-gray-500 mt-1">{{ dessin.dateCreation|date('d/m/Y') }}</p>
                         </div>
-
-                        <!-- logo flèche -->
-                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                        </svg>
-                    </a>
-                </div>
+                    </div>
+                </a>
             {% endfor %}
         </div>
-    {% endif %}
 {% endblock %}
