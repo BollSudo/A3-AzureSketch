@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./flash.css";
+
 @source not "../../public";
 
 body {
