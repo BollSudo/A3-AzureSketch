@@ -157,10 +157,10 @@ routes: ## 🛠️ Afficher les routes
 
 test: ## 🧪 Exécuter les tests unitaires
 	@echo "$(YELLOW)🧪 Exécuter les tests unitaires...$(RESET)"
-	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T app php bin/phpunit
+	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T -e "APP_ENV=test" app php bin/phpunit
 	@echo "$(GREEN)✅ Tests unitaires terminées.$(RESET)"
 
 create-%: ## 🙋 Création d'un objet Symfony (ex: make create-entity - équivaut à make:entity)
-	@echo "$(YELLOW)🙋 Création d'un nouel objet Symfony...$(RESET)"
+	@echo "$(YELLOW)🙋 Création d'un nouvel objet Symfony...$(RESET)"
 	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T app php bin/console make:"$*"
-	@echo "$(GREEN)✅ Création de l'entité terminée.$(RESET)"
+	@echo "$(GREEN)✅ Création de l'objet terminée.$(RESET)"
