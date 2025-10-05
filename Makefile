@@ -37,7 +37,7 @@ RED=\033[31m
 DOCKER_COMPOSE=$(shell which docker > /dev/null && echo "docker compose" || echo "docker-compose")
 DOCKER_COMPOSE_FILE=docker-compose.yml
 
-.PHONY: help up restart down status ps logs logs-% build clean top top-watch bash-% update gen-migration migrate translate-% routes test
+.PHONY: help up restart down status ps logs logs-% build clean top top-watch bash-% update gen-migration migrate migrate-% translate-% routes test
 
 help: ## 📖 Affiche cette aide
 	@echo "$(BOLD)🚀 Commandes disponibles :$(RESET)"
@@ -138,6 +138,11 @@ migrate: ## 🔄 Initialiser et/ou exécuter les migrations doctrine
 	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T app php bin/console doctrine:database:create --if-not-exists
 	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T app php bin/console doctrine:migrations:migrate --no-interaction
 	@echo "$(GREEN)✅ Migrations terminées.$(RESET)"
+
+migrate-%: ## 🔄 Revenir à la migration en paramètre (ex: make migrate-"DoctrineMigrations\Version20250926144001") - Autres options: prev, next, latest, first (ex: make migrate-latest)
+	@echo "$(YELLOW)🔄 Migration en cours...$(RESET)"
+	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T app php bin/console doctrine:migrations:migrate "$*"
+	@echo "$(GREEN)✅ Migration terminée.$(RESET)"
 
 translate-%: ## 🛠️ Générer les fichiers de traductions
 	@echo "$(YELLOW)📚 Génération des fichiers de traductions pour le locale '$*'...$(RESET)"
