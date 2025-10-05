@@ -37,7 +37,7 @@ RED=\033[31m
 DOCKER_COMPOSE=$(shell which docker > /dev/null && echo "docker compose" || echo "docker-compose")
 DOCKER_COMPOSE_FILE=docker-compose.yml
 
-.PHONY: help up restart down status ps logs logs-% build clean top top-watch bash-% update gen-migration migrate migrate-% translate-% routes test
+.PHONY: help up restart down status ps logs logs-% build clean top top-watch bash-% update gen-migration migrate migrate-% translate-% routes test create-%
 
 help: ## 📖 Affiche cette aide
 	@echo "$(BOLD)🚀 Commandes disponibles :$(RESET)"
@@ -95,7 +95,7 @@ logs: ## 📜 Affiche les logs de tous les services
 
 logs-%: ## 🪵 Affiche les logs d’un service spécifique (ex: make logs-web)
 	@echo "$(CYAN)🪵 Logs du service '$*' :$(RESET)"
-	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) logs -f $*
+	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) logs -f "$*"
 
 build: ## 🛠️ Build les services
 	@echo "$(YELLOW)🏗️  Construction des services...$(RESET)"
@@ -115,7 +115,7 @@ top-watch: ## 👀 Surveille la consommation des services en temps réel
 
 bash-%: ## 📦 Accès au conteneur d'un service spécifique (ex: make bash-app)
 	@echo "$(BLUE)📦 Accès au conteneur '$*'...$(RESET)"
-	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec $* bash
+	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec "$*" bash
 
 update: ## 🔄 Installe ou met à jour les dépendances
 	@echo "$(YELLOW)🔄 Mise à jour des dépendances...$(RESET)"
@@ -146,7 +146,7 @@ migrate-%: ## 🔄 Revenir à la migration en paramètre (ex: make migrate-"Doct
 
 translate-%: ## 🛠️ Générer les fichiers de traductions
 	@echo "$(YELLOW)📚 Génération des fichiers de traductions pour le locale '$*'...$(RESET)"
-	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T app php bin/console translation:extract --prefix="NEW_" --format=yaml --force $*
+	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T app php bin/console translation:extract --prefix="NEW_" --format=yaml --force "$*"
 	@echo "$(GREEN)✅ Génération des fichiers de traductions terminée.$(RESET)"
 
 routes: ## 🛠️ Afficher les routes
@@ -158,3 +158,8 @@ test: ## 🧪 Exécuter les tests unitaires
 	@echo "$(YELLOW)🧪 Exécuter les tests unitaires...$(RESET)"
 	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T app php bin/phpunit
 	@echo "$(GREEN)✅ Tests unitaires terminées.$(RESET)"
+
+create-%: ## 🙋 Création d'un objet Symfony (ex: make create-entity - équivaut à make:entity)
+	@echo "$(YELLOW)🙋 Création d'un nouel objet Symfony...$(RESET)"
+	@$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) exec -T app php bin/console make:"$*"
+	@echo "$(GREEN)✅ Création de l'entité terminée.$(RESET)"
