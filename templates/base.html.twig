@@ -2,21 +2,25 @@
 <html lang="{{ app.request.locale }}">
 <head>
     <meta charset="UTF-8">
-    <title>{% block title %}{{ 'title.base'|trans({}, 'title') }}{% endblock %}</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dessinator{% endblock %}</title>
     {{ encore_entry_link_tags('app') }}
     {% block stylesheets %}{% endblock %}
+    <script defer src="{{ asset('bundles/fosjsrouting/js/router.min.js') }}"></script>
+    <script defer src="{{ path('fos_js_routing_js', { callback: 'fos.Router.setData' }) }}"></script>
     {{ encore_entry_script_tags('app') }}
     {% block javascripts %}{% endblock %}
 </head>
 <body class="min-h-screen flex flex-col m-0">
-<header>
-    {% include 'components/navbar.html.twig' %}
-</header>
-<main class="flex flex-1 items-center justify-center">
+    <header>
+        {% include 'components/navbar.html.twig' %}
+    </header>
     {% include 'components/flash.html.twig' %}
-    {% block main %}{% endblock %}
-</main>
-<footer></footer>
+    <main class="flex flex-1 items-center justify-center">
+        {% block main %}{% endblock %}
+    </main>
+    <footer>
+        {% include 'components/footer.html.twig' %}
+    </footer>
 </body>
 </html>

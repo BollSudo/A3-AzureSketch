@@ -27,3 +27,4 @@ yarn-error.log
 ###> uploads ###
 /uploads
 ###< uploads ###
+.php-cs-fixer.cache
