@@ -27,9 +27,9 @@ final class HealthController extends AbstractController
         }
     }
 
-    #[Route('/test', name: 'test')]
-    public function test(): Response
+    #[Route('/accueil', name: 'accueil')]
+    public function accueil(): Response
     {
-        return $this->render("test/test.html.twig");
+        return $this->render("accueil.html.twig");
     }
 }
