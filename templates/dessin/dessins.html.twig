@@ -7,8 +7,9 @@
 {% endblock %}
 
 {% block main %}
+<div class="flex flex-1 items-center justify-center">
     <div class="max-w-6xl mx-auto px-4 py-8 mt-50 mb-50">
-    <h1 class="text-2xl font-semibold mb-6">Mes dessins</h1>
+        <h1 class="text-2xl font-semibold mb-6">Mes dessins</h1>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             {% for dessin in dessins %}
                 <div class="dessin group relative">
@@ -55,4 +56,5 @@
             </form>
         </div>
     </div>
+</div>
 {% endblock %}
