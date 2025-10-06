@@ -52,8 +52,6 @@ final class UtilisateurController extends AbstractController
     #[Route('/connexion', name: 'connexion', methods: ["GET", "POST"])]
     public function connexion(AuthenticationUtils $authenticationUtils): Response
     {
-
-        //Déjà connecté...
         if ($this->isGranted('ROLE_USER')) {
             return $this->redirectToRoute('dessins');
         }

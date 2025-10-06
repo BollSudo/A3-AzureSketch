@@ -27,6 +27,7 @@ final class DessinController extends AbstractController
     {
         $dessin = new Dessin();
         $dessin->setTitre('Nouveau dessin');
+        $dessin->addAuteur($this->getUser());
         $dessin->setDateCreation(new \DateTime());
 
         $entityManager->persist($dessin);
