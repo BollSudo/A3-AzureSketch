@@ -20,12 +20,12 @@ security:
             form_login:
                 login_path: connexion
                 check_path: connexion
-                default_target_path: test #TODO Il faut changer par la page perso
+                default_target_path: dessins
                 always_use_default_target_path: true
                 enable_csrf: true
             logout:
                 path: /deconnexion
-                target: test #TODO Il faut changer cela avec la page principale en cas de déconnexion
+                target: accueil
 
             # activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall
