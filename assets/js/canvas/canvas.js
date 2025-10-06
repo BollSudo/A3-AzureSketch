@@ -1,11 +1,16 @@
 import Konva from 'konva';
+import ShapeFactory from "./Shape/ShapeFactory.js";
+import Position from "./Geometry2D/Position.js";
+import ShapeType from "./Shape/ShapeType.js";
 
-// VERSION TEST
+// VERSION TEST avec formes
+console.log(Konva.version);
 
 const container= document.getElementById('canvas-container');
-let CURRENT_SHAPE = "rect";
+let CURRENT_SHAPE = ShapeType.ELLIPSE;
 let isDrawing = false;
-let rect;
+let currentShape = null;
+let startPosition = null;
 
 // Création du STAGE
 const stage = new Konva.Stage({
@@ -17,33 +22,6 @@ const stage = new Konva.Stage({
 
 // Création du LAYER
 const layer = new Konva.Layer();
-
-// Dessiner les FORMES
-const circle = new Konva.Circle({
-    x: stage.width() / 2,
-    y: stage.height() / 2,
-    radius: 70,
-    fill: 'rgba(255, 0, 0, 0.5)', // <-- 0.5 = 50% opacity
-    stroke: 'black',
-    strokeWidth: 4,
-});
-
-const circle2 = new Konva.Circle({
-    x: stage.width() / 2,
-    y: stage.height() / 2,
-    radius: 70,
-    fill: 'rgba(0, 0, 255, 0.5)', // <-- 0.5 = 50% opacity
-    stroke: 'black',
-    strokeWidth: 4,
-});
-
-
-circle.draggable(true);
-
-// Ajouter les formes au layer
-layer.add(circle2);
-layer.add(circle);
-
 // Ajouter le layer au stage
 stage.add(layer);
 
@@ -72,62 +50,41 @@ stage.on('wheel', (e) => {
     stage.batchDraw();
 });
 
-
-
-
-
-
-
-
-
-function drawRectangle() {
-    const currPos = getTransformedPointer();
-    rect = new Konva.Rect({
-        x: currPos.x,
-        y: currPos.y,
-        width: 0,
-        height: 0,
-        fill: 'rgba(0, 0, 255, 0.3)',
-        stroke: 'black',
-        strokeWidth: 2,
-    });
-    layer.add(rect);
-}
-
 stage.on('mousedown', (e) => {
     if (CURRENT_SHAPE === null) {
         return;
     }
     isDrawing = true;
-    drawRectangle();
+    startPosition = getTransformedPointer();
+    const shapeFactory = new ShapeFactory();
+    currentShape = shapeFactory.createShape(CURRENT_SHAPE, startPosition, {});
+    layer.add(currentShape);
 });
-
 
 stage.on('mousemove', (e) => {
     if (!isDrawing) return;
 
     const pos = getTransformedPointer();
 
-    // Update rectangle width and height
-    rect.width(pos.x - rect.x());
-    rect.height(pos.y - rect.y());
+    const ShapeStrategyClass = ShapeFactory.strategies[CURRENT_SHAPE];
+    if (!ShapeStrategyClass) return;
+    const shapeStrategy = new ShapeStrategyClass();
+    shapeStrategy.update(currentShape, startPosition, pos);
 
     layer.batchDraw();
 });
-
 
 stage.on('mouseup', () => {
     isDrawing = false;
 });
 
 
-
 function getTransformedPointer() {
     const pointer = stage.getPointerPosition();
-    return {
-        x: (pointer.x - stage.x()) / stage.scaleX(),
-        y: (pointer.y - stage.y()) / stage.scaleY(),
-    };
+    return new Position(
+        (pointer.x - stage.x()) / stage.scaleX(),
+        (pointer.y - stage.y()) / stage.scaleY()
+    );
 }
 
 // STOCKER
