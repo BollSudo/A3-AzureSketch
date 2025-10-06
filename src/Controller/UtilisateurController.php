@@ -21,7 +21,7 @@ final class UtilisateurController extends AbstractController
 
         //Déjà connecté...
         if ($this->isGranted('ROLE_USER')) {
-            return $this->redirectToRoute('test'); # TODO à changer
+            return $this->redirectToRoute('dessins');
         }
 
         $utilisateur = new Utilisateur();
@@ -55,7 +55,7 @@ final class UtilisateurController extends AbstractController
 
         //Déjà connecté...
         if ($this->isGranted('ROLE_USER')) {
-            return $this->redirectToRoute('test'); # TODO à changer
+            return $this->redirectToRoute('dessins');
         }
         $lastUsername = $authenticationUtils->getLastUsername();
         return $this->render('utilisateur/connexion.html.twig', ['lastUsername' => $lastUsername]);
