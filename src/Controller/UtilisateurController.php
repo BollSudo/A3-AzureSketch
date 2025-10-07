@@ -60,6 +60,16 @@ final class UtilisateurController extends AbstractController
 
     }
 
+    #[Route('/utilisateurs/{login}/dessins', name: 'pageDessins', methods: ['GET'])]
+    public function pageDessins(?Utilisateur $utilisateur): Response
+    {
+        if (!isset($utilisateur)) {
+            $this->addFlash('error', 'Utilisateur inexistant');
+            return $this->redirectToRoute('accueil');
+        }
 
-
+        return $this->render('utilisateur/page_dessins.html.twig', [
+            'utilisateur' => $utilisateur,
+        ]);
+    }
 }

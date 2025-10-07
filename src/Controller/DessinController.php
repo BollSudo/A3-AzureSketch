@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Utilisateur;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,17 +13,7 @@ use Doctrine\ORM\EntityManagerInterface;
 
 final class DessinController extends AbstractController
 {
-    #[Route('/dessins', name: 'dessins', methods: ['GET'])]
-    public function dessins(DessinRepository $dessinRepository): Response
-    {
-        $dessins = $dessinRepository->findAllOrderedByDate();
-
-        return $this->render('dessin/dessins.html.twig', [
-            'dessins' => $dessins,
-        ]);
-    }
-
-    #[Route('/dessin', name: 'creerDessin', methods: ['POST'])]
+    #[Route('/dessins', name: 'creerDessin', methods: ['POST'])]
     public function creerDessin(EntityManagerInterface $entityManager): Response
     {
         $dessin = new Dessin();
@@ -38,7 +29,7 @@ final class DessinController extends AbstractController
         ]);
     }
 
-    #[Route('/dessin/{id}', name: 'supprimerDessin', options: ['expose' => true], methods: ['DELETE'])]
+    #[Route('/dessins/{id}', name: 'supprimerDessin', options: ['expose' => true], methods: ['DELETE'])]
     public function supprimerDessin(?Dessin $dessin, EntityManagerInterface $entityManager): Response
     {
         $entityManager->remove($dessin);
@@ -47,7 +38,7 @@ final class DessinController extends AbstractController
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 
-    #[Route('/dessin/{id}', name: 'afficherDessin', methods: ['GET'])]
+    #[Route('/dessins/{id}', name: 'afficherDessin', methods: ['GET'])]
     public function afficherDessin(?Dessin $dessin): Response
     {
         if (!isset($dessin)) {
@@ -55,7 +46,14 @@ final class DessinController extends AbstractController
             return $this->redirectToRoute('dessins'); // a refaire quand utilisateurs
         }
 
-        return $this->render('dessin/dessin.html.twig', [
+        /** @var Utilisateur $utilisateur */
+        $utilisateur = $this->getUser();
+        if (!$dessin->getAuteur()->contains($utilisateur)) {
+            $this->addFlash('error', 'Vous n\'etes pas un auteur de ce dessin');
+            return $this->redirectToRoute('pageDessins', ['login' => $utilisateur->getLogin()]);
+        }
+
+        return $this->render('dessins/page_dessin.html.twig', [
             'dessin' => $dessin,
         ]);
     }

@@ -63,6 +63,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
      * @var Collection<int, Dessin>
      */
     #[ORM\ManyToMany(targetEntity: Dessin::class, mappedBy: 'auteur')]
+    #[ORM\OrderBy(["dateCreation" => "DESC"])]
     private Collection $dessins;
 
     public function __construct()
