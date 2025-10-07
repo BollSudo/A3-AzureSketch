@@ -10,6 +10,7 @@ class LineStrategy extends AbstractShapeStrategy {
             strokeWidth: canvasState.strokeWidth,
             lineCap: 'round',
             lineJoin: 'round',
+            name: 'shape',
             ...options
         });
     }

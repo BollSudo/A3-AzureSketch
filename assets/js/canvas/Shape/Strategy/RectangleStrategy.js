@@ -14,6 +14,7 @@ class RectangleStrategy extends AbstractShapeStrategy {
             fill: canvasState.fillColor,
             stroke: canvasState.strokeColor,
             strokeWidth: canvasState.strokeWidth,
+            name: 'shape',
             ...options
         });
     }

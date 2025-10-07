@@ -12,6 +12,7 @@ class CircleStrategy extends AbstractShapeStrategy {
             fill: canvasState.fillColor,
             stroke: canvasState.strokeColor,
             strokeWidth: canvasState.strokeWidth,
+            name: 'shape', // utilisé pour select seulement les figures (et pas l'interface, le canvas, le layer...)
             ...options
         });
     }
