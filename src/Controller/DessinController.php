@@ -30,9 +30,9 @@ final class DessinController extends AbstractController
         ]);
     }
 
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(attribute: 'DESSIN_DELETE', subject: 'dessin')]
     #[Route('/dessins/{id}', name: 'supprimerDessin', options: ['expose' => true], methods: ['DELETE'])]
-    public function supprimerDessin(?Dessin $dessin, EntityManagerInterface $entityManager): Response
+    public function supprimerDessin(Dessin $dessin, EntityManagerInterface $entityManager): Response
     {
         /** @var Utilisateur $utilisateur */
         $utilisateur = $this->getUser();
