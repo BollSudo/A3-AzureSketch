@@ -2,13 +2,17 @@ import ShapeType from "./ShapeType.js";
 import Position from "../Geometry2D/Position.js";
 import RectangleStrategy from "./Strategy/RectangleStrategy.js";
 import CircleStrategy from "./Strategy/CircleStrategy.js";
-import EllipseStrategy from "./Strategy/EllipseStartegy.js";
+import EllipseStrategy from "./Strategy/EllipseStrategy.js";
+import LineStrategy from "./Strategy/LineStrategy.js";
+import SquareStrategy from "./Strategy/SquareStrategy.js";
 
 class ShapeFactory {
     static strategies = {
         [ShapeType.RECT]: RectangleStrategy,
+        [ShapeType.SQUARE]: SquareStrategy,
         [ShapeType.CIRCLE]: CircleStrategy,
-        [ShapeType.ELLIPSE]: EllipseStrategy
+        [ShapeType.ELLIPSE]: EllipseStrategy,
+        [ShapeType.LINE]: LineStrategy
     };
 
     /**
