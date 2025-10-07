@@ -34,30 +34,16 @@ final class DessinController extends AbstractController
     #[Route('/dessins/{id}', name: 'supprimerDessin', options: ['expose' => true], methods: ['DELETE'])]
     public function supprimerDessin(Dessin $dessin, EntityManagerInterface $entityManager): Response
     {
-        /** @var Utilisateur $utilisateur */
-        $utilisateur = $this->getUser();
-        if (!$dessin->getAuteur()->contains($utilisateur)) {
-            $this->addFlash('error', 'Vous n\'etes pas un auteur de ce dessin');
-            return $this->redirectToRoute('pageDessins', ['login' => $utilisateur->getLogin()]);
-        }
-
         $entityManager->remove($dessin);
         $entityManager->flush();
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(attribute: 'DESSIN_VIEW', subject: 'dessin')]
     #[Route('/dessins/{id}', name: 'afficherDessin', methods: ['GET'])]
     public function afficherDessin(Dessin $dessin): Response
     {
-        /** @var Utilisateur $utilisateur */
-        $utilisateur = $this->getUser();
-        if (!$dessin->getAuteur()->contains($utilisateur)) {
-            $this->addFlash('error', 'Vous n\'etes pas un auteur de ce dessin');
-            return $this->redirectToRoute('pageDessins', ['login' => $utilisateur->getLogin()]);
-        }
-
         return $this->render('dessins/page_dessin.html.twig', [
             'dessin' => $dessin,
         ]);
