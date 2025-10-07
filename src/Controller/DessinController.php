@@ -8,7 +8,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Entity\Dessin;
-use App\Repository\DessinRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class DessinController extends AbstractController
@@ -39,13 +38,8 @@ final class DessinController extends AbstractController
     }
 
     #[Route('/dessins/{id}', name: 'afficherDessin', methods: ['GET'])]
-    public function afficherDessin(?Dessin $dessin): Response
+    public function afficherDessin(Dessin $dessin): Response
     {
-        if (!isset($dessin)) {
-            $this->addFlash('error', 'Dessin inexistant');
-            return $this->redirectToRoute('dessins'); // a refaire quand utilisateurs
-        }
-
         /** @var Utilisateur $utilisateur */
         $utilisateur = $this->getUser();
         if (!$dessin->getAuteur()->contains($utilisateur)) {
