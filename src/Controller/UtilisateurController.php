@@ -18,10 +18,8 @@ final class UtilisateurController extends AbstractController
     #[Route('/inscription', name: 'inscription', methods: ["GET", "POST"])]
     public function inscription(Request $request, EntityManagerInterface $entityManager, FlashMessageHelperInterface $flashMessageHelper, UtilisateurManagerInterface $utilisateurManager): Response
     {
-
-        //Déjà connecté...
         if ($this->isGranted('ROLE_USER')) {
-            return $this->redirectToRoute('dessins');
+            return $this->redirectToRoute('pageDessins', ['login' => $this->getUser()->getLogin()]);
         }
 
         $utilisateur = new Utilisateur();
@@ -53,19 +51,19 @@ final class UtilisateurController extends AbstractController
     public function connexion(AuthenticationUtils $authenticationUtils): Response
     {
         if ($this->isGranted('ROLE_USER')) {
-            return $this->redirectToRoute('dessins');
+            return $this->redirectToRoute('pageDessins', ['login' => $this->getUser()->getLogin()]);
         }
+
         $lastUsername = $authenticationUtils->getLastUsername();
         return $this->render('utilisateur/connexion.html.twig', ['lastUsername' => $lastUsername]);
 
     }
 
     #[Route('/utilisateurs/{login}/dessins', name: 'pageDessins', methods: ['GET'])]
-    public function pageDessins(?Utilisateur $utilisateur): Response
+    public function pageDessins(Utilisateur $utilisateur): Response
     {
-        if (!isset($utilisateur)) {
-            $this->addFlash('error', 'Utilisateur inexistant');
-            return $this->redirectToRoute('accueil');
+        if ($utilisateur !== $this->getUser()) {
+            return $this->redirectToRoute('pageDessins', ['login' => $this->getUser()->getLogin()]);
         }
 
         return $this->render('utilisateur/page_dessins.html.twig', [
