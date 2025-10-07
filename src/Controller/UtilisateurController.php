@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class UtilisateurController extends AbstractController
 {
@@ -59,6 +60,7 @@ final class UtilisateurController extends AbstractController
 
     }
 
+    #[IsGranted('ROLE_USER')]
     #[Route('/utilisateurs/{login}/dessins', name: 'pageDessins', methods: ['GET'])]
     public function pageDessins(Utilisateur $utilisateur): Response
     {
