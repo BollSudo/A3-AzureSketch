@@ -54,7 +54,7 @@ final class DessinController extends AbstractController
             return $this->redirectToRoute('dessins'); // a refaire quand utilisateurs
         }
 
-        return $this->render('dessin/dessin.html.twig', [
+        return $this->render('canvas/canvas.html.twig', [
             'dessin' => $dessin,
         ]);
     }
