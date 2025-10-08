@@ -30,7 +30,6 @@ final class Version20251006183212 extends AbstractMigration
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('CREATE SCHEMA public');
         $this->addSql('ALTER TABLE dessin_utilisateur DROP CONSTRAINT FK_3566D02F960562E');
         $this->addSql('ALTER TABLE dessin_utilisateur DROP CONSTRAINT FK_3566D02FB88E14F');
         $this->addSql('DROP TABLE dessin_utilisateur');
