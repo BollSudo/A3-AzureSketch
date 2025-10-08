@@ -67,10 +67,10 @@ class EventManager {
                 if (e.target !== stage) {
                     return;
                 }
-                x1 = stage.getPointerPosition().x;
-                y1 = stage.getPointerPosition().y;
-                x2 = stage.getPointerPosition().x;
-                y2 = stage.getPointerPosition().y;
+                x1 = this.getTransformedPointer().x;
+                y1 = this.getTransformedPointer().y;
+                x2 = this.getTransformedPointer().x;
+                y2 = this.getTransformedPointer().y;
 
                 selectionRectangle.setAttrs({
                     x: x1,
@@ -98,8 +98,8 @@ class EventManager {
 
             // Cas selection avec rectangle de selection en cours...
             if (canvasState.activeActionTool === ToolType.SELECT && selectionRectangle.visible()) {
-                x2 = stage.getPointerPosition().x;
-                y2 = stage.getPointerPosition().y;
+                x2 = this.getTransformedPointer().x;
+                y2 = this.getTransformedPointer().y;
 
                 selectionRectangle.setAttrs({
                     x: Math.min(x1, x2),
