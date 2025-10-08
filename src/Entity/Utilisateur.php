@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\UtilisateurRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -56,6 +58,18 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeImmutable $dateInscription = null;
+
+    /**
+     * @var Collection<int, Dessin>
+     */
+    #[ORM\ManyToMany(targetEntity: Dessin::class, mappedBy: 'auteur')]
+    #[ORM\OrderBy(["dateCreation" => "DESC"])]
+    private Collection $dessins;
+
+    public function __construct()
+    {
+        $this->dessins = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -167,6 +181,33 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function prePersistDateInscription(): void
     {
         $this->dateInscription = new \DateTimeImmutable();
+    }
+
+    /**
+     * @return Collection<int, Dessin>
+     */
+    public function getDessins(): Collection
+    {
+        return $this->dessins;
+    }
+
+    public function addDessin(Dessin $dessin): static
+    {
+        if (!$this->dessins->contains($dessin)) {
+            $this->dessins->add($dessin);
+            $dessin->addAuteur($this);
+        }
+
+        return $this;
+    }
+
+    public function removeDessin(Dessin $dessin): static
+    {
+        if ($this->dessins->removeElement($dessin)) {
+            $dessin->removeAuteur($this);
+        }
+
+        return $this;
     }
 
 }
