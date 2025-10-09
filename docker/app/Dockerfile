@@ -29,11 +29,13 @@ RUN chmod +x /entrypoint.sh
 
 # Ajout repertoire uploads
 RUN mkdir -p ./uploads
+RUN mkdir -p ./public/img/utilisateurs/uploads
 
 # Permissions pour Apache
 RUN chown -R 1000:www-data .
 RUN chmod -R 775 .
 RUN chmod -R g+w ./uploads/
+RUN chmod -R g+w ./public/img/utilisateurs/uploads/
 
 # Définition de l'entrypoint et du cmd
 ENTRYPOINT ["/entrypoint.sh"]
