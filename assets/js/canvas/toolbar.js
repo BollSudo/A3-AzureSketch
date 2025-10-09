@@ -22,6 +22,18 @@ function createShapeButton(shapeName) {
     return button;
 }
 
+function applyFillColorToAll(color) {
+    canvasState.layer.getChildren().forEach(node => {
+        node.fill(color);
+    });
+}
+
+function applyStrokeColorToAll(color) {
+    canvasState.layer.getChildren().forEach(node => {
+        node.stroke(color);
+    });
+}
+
 function addListenersToColorPickers() {
     // je met tout en anglais ?
     // est-ce que je devrais créer les inputs depuis ce fichier avec des templates html ?
@@ -29,11 +41,11 @@ function addListenersToColorPickers() {
     const strokeColorPicker = document.getElementById('stroke-color-picker');
 
     fillColorPicker.addEventListener('input', (e) => {
-        // fonction à faire et qui appliquera la couleur sélectionné à l'attribut 'fill' de toutes les formes sur le dessin
+        applyFillColorToAll(e.target.value)
     });
 
     strokeColorPicker.addEventListener('input', (e) => {
-        // fonction à faire et qui appliquera la couleur sélectionné à l'attribut 'stroke' de toutes les formes sur le dessin
+        applyStrokeColorToAll(e.target.value)
     });
 }
 
