@@ -62,6 +62,74 @@ final class UtilisateurController extends AbstractController
 
     }
 
+    #[Route('/profil', name: 'profil', methods: ['GET', 'POST'])]
+    public function modifierProfil(Request $request, EntityManagerInterface $entityManager, FlashMessageHelperInterface $flashMessageHelper, UtilisateurManagerInterface $utilisateurManager): Response {
+        /** @var Utilisateur|null $utilisateur */
+        $utilisateur = $this->getUser();
+
+        // Rediriger vers la connexion si non connecté
+        if (!$utilisateur) {
+            return $this->redirectToRoute('connexion');
+        }
+
+        $ancienLogin = $utilisateur->getLogin();
+        $ancienEmail = $utilisateur->getAdresseEmail();
+
+        $form = $this->createForm(UtilisateurType::class, $utilisateur, [
+            'is_editing' => true,
+            'method' => 'POST',
+            'action' => $this->generateUrl('profil'),
+        ]);
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $mdpUtilisateur = $form['plainPassword']->getData();
+            $confirmation = $form['confirmPassword']->getData();
+            $photoProfilUtilisateur = $form['fichierPhotoProfil']->getData();
+
+            $modifie = false;
+
+            if (
+                $utilisateur->getLogin() !== $ancienLogin ||
+                $utilisateur->getAdresseEmail() !== $ancienEmail ||
+                $photoProfilUtilisateur ||
+                $mdpUtilisateur
+            ) {
+                $modifie = true;
+            }
+
+            if (!$modifie) {
+                $this->addFlash('info', 'Aucune modification n\'a été effectuée.');
+                return $this->redirectToRoute('profil');
+            }
+
+            if ($mdpUtilisateur) {
+                if ($mdpUtilisateur !== $confirmation) {
+                    $this->addFlash('error', 'Les mots de passe ne correspondent pas.');
+                    return $this->redirectToRoute('profil');
+                }
+            }
+
+            // Mise à jour avec ou sans mot de passe
+            $utilisateurManager->processUpdateUtilisateur($utilisateur, $mdpUtilisateur, $photoProfilUtilisateur);
+
+            $entityManager->persist($utilisateur);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Profil mis à jour avec succès !');
+            return $this->redirectToRoute('profil');
+
+        } else {
+            $flashMessageHelper->addFormErrorsAsFlash($form);
+        }
+
+        return $this->render('utilisateur/profil.html.twig', [
+            'formulaireProfil' => $form,
+        ]);
+    }
+
+
 
 
 }
