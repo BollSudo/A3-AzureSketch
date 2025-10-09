@@ -45,6 +45,10 @@ final class DessinController extends AbstractController
     #[Route('/dessins/{id}', name: 'afficherDessin', methods: ['GET'])]
     public function afficherDessin(Dessin $dessin): Response
     {
+        if (!$dessin->getCodePartage()) {
+            $dessin->setCodePartage(); // Génère automatiquement le code
+        }
+
         return $this->render('canvas/canvas.html.twig', [
             'dessin' => $dessin,
         ]);
