@@ -1,5 +1,10 @@
 {% extends 'base.html.twig' %}
 
+{% block javascripts %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('partage') }}
+{% endblock %}
+
 {% block main %}
 <div class="max-w-6xl mx-auto px-4 py-8 mt-30 mb-30">
     <h1>{{ dessin.titre }}</h1>
@@ -7,6 +12,11 @@
     <div id="zone-dessin">
         <canvas id="canvas" width="800" height="500" style="border:1px solid #ccc;background-color: white"></canvas>
     </div>
-</div>
+
+    <button id="boutonPartage" type="button" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded">
+        Partager
+    </button>
+    {% include 'dessin/partage.html.twig' with { dessin: dessin } %}</div>
+
 {% endblock %}
 
