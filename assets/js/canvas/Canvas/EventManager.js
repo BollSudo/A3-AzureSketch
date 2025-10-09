@@ -11,7 +11,12 @@ class EventManager {
         const layer = canvasState.layer;
 
         // Creation du transforeur pour l'outil SELECT
-        const transformer = new Konva.Transformer();
+        const transformer = new Konva.Transformer(
+            {
+                ignoreStroke: true,
+                anchorSize: 15,
+            }
+        );
         layer.add(transformer);
         canvasState.transformer = transformer;
 
@@ -92,6 +97,7 @@ class EventManager {
                 if (!ShapeStrategyClass) return;
                 const shapeStrategy = new ShapeStrategyClass();
                 shapeStrategy.update(canvasState.currentShape, canvasState.startPosition, currentPoistion);
+                transformer.moveToTop();
                 layer.batchDraw();
                 return;
             }
