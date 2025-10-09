@@ -13,17 +13,14 @@
 </head>
 <body class="min-h-screen flex flex-col m-0">
     <header>
-        {% include 'components/navbar.html.twig' %}
+        {% block header %}{% include 'components/navbar.html.twig' %}{% endblock %}
     </header>
     {% include 'components/flash.html.twig' %}
-    <main class="flex flex-1 items-center justify-center">
+    <main>
         {% block main %}{% endblock %}
     </main>
-    <main>
-        {% block accueil %}{% endblock %}
-    </main>
     <footer>
-        {% include 'components/footer.html.twig' %}
+        {% block footer %}{% include 'components/footer.html.twig' %}{% endblock %}
     </footer>
 </body>
 </html>
