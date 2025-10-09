@@ -25,4 +25,41 @@ document.addEventListener('DOMContentLoaded', function() {
             closePartage();
         });
     }
+
+    const optionCode = document.getElementById('optionCode');
+    const radioCode = document.getElementById('radioCode');
+    const radioMail = document.getElementById('radioMail');
+    const optionMail = document.getElementById('optionMail');
+
+    radioCode.addEventListener('change', function () {
+        if (this.checked) {
+            optionCode.classList.remove('hidden');
+            optionMail.classList.add('hidden');
+        } else {
+            optionCode.classList.add('hidden');
+        }
+
+    });
+
+    radioMail.addEventListener('change', function () {
+        if (this.checked) {
+            optionMail.classList.remove('hidden');
+            optionCode.classList.add('hidden');
+        } else {
+            optionMail.classList.add('hidden');
+        }
+    });
+
+    document.getElementById('choixDateExp').addEventListener('change', function() {
+        const dateExp = document.getElementById('dateExp');
+        console.log('Checkbox changée:', this.checked);
+        console.log('Élément dateExp trouvé:', dateExp);
+
+        if (this.checked) {
+            dateExp.classList.remove('hidden');
+        } else {
+            dateExp.classList.add('hidden');
+        }
+    });
+
 });
