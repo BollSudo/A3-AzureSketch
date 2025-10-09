@@ -22,8 +22,24 @@ function createShapeButton(shapeName) {
     return button;
 }
 
+function addListenersToColorPickers() {
+    // je met tout en anglais ?
+    // est-ce que je devrais créer les inputs depuis ce fichier avec des templates html ?
+    const fillColorPicker = document.getElementById('fill-color-picker');
+    const strokeColorPicker = document.getElementById('stroke-color-picker');
+
+    fillColorPicker.addEventListener('input', (e) => {
+        // fonction à faire et qui appliquera la couleur sélectionné à l'attribut 'fill' de toutes les formes sur le dessin
+    });
+
+    strokeColorPicker.addEventListener('input', (e) => {
+        // fonction à faire et qui appliquera la couleur sélectionné à l'attribut 'stroke' de toutes les formes sur le dessin
+    });
+}
+
 function setupToolbar() {
     createShapeButtons();
+    addListenersToColorPickers();
 
     document.querySelectorAll('.tool-shape-btn').forEach(btn => {
         btn.addEventListener('click', () => {
