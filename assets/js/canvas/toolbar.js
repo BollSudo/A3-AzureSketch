@@ -22,17 +22,11 @@ function createShapeButton(shapeName) {
     return button;
 }
 
-function applyFillColorToAll(color) {
-    canvasState.layer.getChildren().forEach(node => {
-        node.fill(color);
-    });
+function applyFillColorToAllNextForm(color) {
     canvasState.fillColor = color;
 }
 
-function applyStrokeColorToAll(color) {
-    canvasState.layer.getChildren().forEach(node => {
-        node.stroke(color);
-    });
+function applyStrokeColorToAllNextForm(color) {
     canvasState.strokeColor = color;
 }
 
@@ -46,11 +40,11 @@ function addListenersToColorPickers() {
     strokeColorPicker.value = canvasState.strokeColor;
 
     fillColorPicker.addEventListener('input', (e) => {
-        applyFillColorToAll(e.target.value)
+        applyFillColorToAllNextForm(e.target.value)
     });
 
     strokeColorPicker.addEventListener('input', (e) => {
-        applyStrokeColorToAll(e.target.value)
+        applyStrokeColorToAllNextForm(e.target.value)
     });
 }
 
