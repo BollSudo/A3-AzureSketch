@@ -25,6 +25,7 @@ Encore
     .addEntry('canvas', './assets/js/canvas/canvas.js')
 
     .addEntry('partage', './assets/js/partage.js')
+    .addEntry('partage', './assets/js/partage.js')
     // When enabled, Webpack "splits" your files into smaller pieces for greater optimization.
     .splitEntryChunks()
 
