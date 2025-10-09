@@ -41,7 +41,9 @@ function addListenersToColorPickers() {
     // est-ce que je devrais créer les inputs depuis ce fichier avec des templates html ?
     // est-ce que je devrais faire ça dans un autre fichier ?
     const fillColorPicker = document.getElementById('fill-color-picker');
+    fillColorPicker.value = canvasState.fillColor;
     const strokeColorPicker = document.getElementById('stroke-color-picker');
+    strokeColorPicker.value = canvasState.strokeColor;
 
     fillColorPicker.addEventListener('input', (e) => {
         applyFillColorToAll(e.target.value)
