@@ -73,6 +73,7 @@ final class UtilisateurController extends AbstractController
 
         $ancienLogin = $utilisateur->getLogin();
         $ancienEmail = $utilisateur->getAdresseEmail();
+        $ancienMdp = $utilisateur->getPassword();
 
         $form = $this->createForm(UtilisateurType::class, $utilisateur, [
             'is_editing' => true,
@@ -103,12 +104,20 @@ final class UtilisateurController extends AbstractController
                 return $this->redirectToRoute('profil');
             }
 
+
+
             if ($mdpUtilisateur) {
                 if ($mdpUtilisateur !== $confirmation) {
                     $this->addFlash('error', 'Les mots de passe ne correspondent pas.');
                     return $this->redirectToRoute('profil');
                 }
+                if (password_verify($mdpUtilisateur, $ancienMdp)) {
+                    $this->addFlash('error', 'Le nouveau mot de passe doit être différent de l\'ancien.');
+                    return $this->redirectToRoute('profil');
+                }
             }
+
+
 
             // Mise à jour avec ou sans mot de passe
             $utilisateurManager->processUpdateUtilisateur($utilisateur, $mdpUtilisateur, $photoProfilUtilisateur);
