@@ -1,5 +1,4 @@
 import AbstractShapeStrategy from "./AbstractShapeStrategy.js";
-import canvasState from "../../Canvas/CanvasState.js";
 import Konva from "konva";
 
 class EllipseStrategy extends AbstractShapeStrategy {
@@ -11,10 +10,7 @@ class EllipseStrategy extends AbstractShapeStrategy {
             y: position.y,
             radiusX: EllipseStrategy.MIN_RX,
             radiusY: EllipseStrategy.MIN_RY,
-            fill: canvasState.fillColor,
-            stroke: canvasState.strokeColor,
-            strokeWidth: canvasState.strokeWidth,
-            name: 'shape',
+            ...this.commonOptions,
             ...options
         });
     }

@@ -1,5 +1,4 @@
 import AbstractShapeStrategy from "./AbstractShapeStrategy.js";
-import canvasState from "../../Canvas/CanvasState.js";
 import Konva from "konva";
 
 class SquareStrategy extends AbstractShapeStrategy {
@@ -10,10 +9,7 @@ class SquareStrategy extends AbstractShapeStrategy {
             y: position.y,
             width: SquareStrategy.MIN_SIDE,
             height: SquareStrategy.MIN_SIDE,
-            fill: canvasState.fillColor,
-            stroke: canvasState.strokeColor,
-            strokeWidth: canvasState.strokeWidth,
-            name: 'shape',
+            ...this.commonOptions,
             ...options
         });
     }

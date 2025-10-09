@@ -1,5 +1,4 @@
 import AbstractShapeStrategy from "./AbstractShapeStrategy.js";
-import canvasState from "../../Canvas/CanvasState.js";
 import Konva from "konva";
 
 class CircleStrategy extends AbstractShapeStrategy {
@@ -9,11 +8,8 @@ class CircleStrategy extends AbstractShapeStrategy {
             x: position.x,
             y: position.y,
             radius: CircleStrategy.MIN_RADIUS,
-            fill: canvasState.fillColor,
-            stroke: canvasState.strokeColor,
-            strokeWidth: canvasState.strokeWidth,
-            name: 'shape', // utilisé pour select seulement les figures (et pas l'interface, le canvas, le layer...)
-            ...options
+            ...this.commonOptions,
+            ...options,
         });
     }
 
