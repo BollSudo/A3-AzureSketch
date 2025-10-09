@@ -7,12 +7,27 @@
             </svg>
         </div>
         <span class="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Dessinator</span>
+        {% if app.user and app.user.nomPhotoProfil %}
+            <img
+                    src="{{ asset('img/utilisateurs/uploads/' ~ app.user.nomPhotoProfil) }}"
+                    alt="Photo de profil de {{ app.user.login }}"
+                    class="w-10 h-10 rounded-full object-cover border border-gray-300 ml-3"
+            >
+        {% elseif app.user %}
+            <img
+                    src="{{ asset('img/utilisateurs/anonyme.jpg') }}"
+                    alt="Photo de profil par défaut"
+                    class="w-10 h-10 rounded-full object-cover border border-gray-300 ml-3"
+            >
+        {% endif %}
+
     </div>
 
     <!-- Liens navigation -->
     <div class="flex items-center space-x-8">
         {% if is_granted('ROLE_USER') %}
             <a href="{{ path('dessins') }}" class="text-gray-700 hover:text-blue-600 font-medium transition-all duration-300 hover:scale-105">Mes dessins</a>
+            <a href="{{ path('profil') }}" class="text-gray-700 hover:text-blue-600 font-medium transition-all duration-300 hover:scale-105">Mon profil</a>
             <form method="post" action="{{ path('_logout_main') }}">
                 <button class="bg-gradient-to-r from-red-500 to-pink-500 text-white px-6 py-2 rounded-lg font-medium hover:from-red-600 hover:to-pink-600 transition-all duration-300 shadow-sm">
                     Déconnexion
