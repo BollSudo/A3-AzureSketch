@@ -44,7 +44,7 @@ final class DessinController extends AbstractController
     #[Route('/dessins/{id}', name: 'afficherDessin', methods: ['GET'])]
     public function afficherDessin(Dessin $dessin): Response
     {
-        return $this->render('dessins/page_dessin.html.twig', [
+        return $this->render('canvas/canvas.html.twig', [
             'dessin' => $dessin,
         ]);
     }
