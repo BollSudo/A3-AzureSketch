@@ -26,7 +26,9 @@ class ShapeFactory {
         if (!StrategyClass)
             throw new Error("Unknown shape type " + type);
         const strategy = new StrategyClass();
-        return strategy.create(position, options);
+        const shape = strategy.create(position, options);
+        shape.strokeScaleEnabled(false);
+        return shape;
     }
 }
 

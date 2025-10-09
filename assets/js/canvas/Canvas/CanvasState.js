@@ -20,6 +20,7 @@ class CanvasState {
         // Outils de selection, navigation
         this.selectedShapeId = null;
         this.isNavigating = false;
+        this.activeActionTool = null;
 
         // Echelle
         this.scale = 1;
@@ -32,6 +33,10 @@ class CanvasState {
         this.userId = null;
         this.remoteUsers = [];
         this.isSyncing = false;
+
+        // Outils de selection (SELECT tool)
+        this.transformer = null;
+        this.selectionRectangle = null;
     }
 }
 

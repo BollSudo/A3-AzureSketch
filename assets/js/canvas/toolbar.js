@@ -1,8 +1,11 @@
 import ShapeType from "./Shape/ShapeType.js";
 import svgShapeIconInjectors from "./Shape/utils/svgShapeIconInjectors.js";
 import canvasState from "./Canvas/CanvasState.js";
+import ToolType from "./Tool/ToolType.js";
+import svgToolIconInjectors from "./Tool/utils/svgToolIconInjectors.js";
 
 const toolShapeButtonTemplate = document.getElementById('tool-shape-template');
+const toolActionButtonTemplate = document.getElementById('tool-action-template');
 
 function createShapeButtons() {
     const toolShapeContainer = document.getElementById('tool-shape-container');
@@ -22,18 +25,74 @@ function createShapeButton(shapeName) {
     return button;
 }
 
+function createActionButtons() {
+    const toolActionContainer = document.getElementById('tool-action-container');
+    if (!toolActionContainer || !toolActionButtonTemplate) {
+        return;
+    }
+    for (const actionName of Object.values(ToolType)) {
+        const actionButton = createActionButton(actionName);
+        toolActionContainer.appendChild(actionButton);
+    }
+}
+
+function createActionButton(actionName) {
+    const clone = toolActionButtonTemplate.content.cloneNode(true);
+    const button = clone.querySelector('button.tool-action-btn');
+    button.dataset.actionName = actionName;
+    const svg = button.querySelector('svg');
+    const iconInjectorFn = svgToolIconInjectors[actionName];
+    if (iconInjectorFn) {
+        iconInjectorFn(svg);
+    }
+    return button;
+}
+
+function clearAllSelections() {
+    // Désactiver tous les outils
+    document.querySelectorAll('.tool-shape-btn, .tool-action-btn').forEach(btn => btn.classList.remove('active'));
+    canvasState.activeShapeTool = null;
+    canvasState.activeActionTool = null;
+    
+    // Cacher le transformer
+    if (canvasState.transformer) {
+        canvasState.transformer.nodes([]);
+    }
+}
+
+function activateTool(button, toolType, isActionTool) {
+    clearAllSelections();
+    button.classList.add('active');
+    
+    if (isActionTool) {
+        canvasState.activeActionTool = toolType;
+    } else {
+        canvasState.activeShapeTool = toolType;
+    }
+}
+
 function setupToolbar() {
+    createActionButtons();
     createShapeButtons();
 
+    // Gestion des clics sur les boutons de formes
     document.querySelectorAll('.tool-shape-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             if (btn.classList.contains('active')) {
-                canvasState.activeShapeTool = null;
-                btn.classList.remove('active');
+                clearAllSelections();
             } else {
-                document.querySelectorAll('.tool-shape-btn').forEach(button => button.classList.remove('active'));
-                canvasState.activeShapeTool = btn.dataset.shapeName;
-                btn.classList.add('active');
+                activateTool(btn, btn.dataset.shapeName, false);
+            }
+        });
+    });
+
+    // Gestion des clics sur les boutons d'action
+    document.querySelectorAll('.tool-action-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (btn.classList.contains('active')) {
+                clearAllSelections();
+            } else {
+                activateTool(btn, btn.dataset.actionName, true);
             }
         });
     });

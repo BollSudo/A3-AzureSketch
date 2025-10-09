@@ -1,5 +1,4 @@
 import AbstractShapeStrategy from "./AbstractShapeStrategy.js";
-import canvasState from "../../Canvas/CanvasState.js";
 import Konva from "konva";
 
 class RectangleStrategy extends AbstractShapeStrategy {
@@ -11,9 +10,7 @@ class RectangleStrategy extends AbstractShapeStrategy {
             y: position.y,
             width: RectangleStrategy.MIN_WIDTH,
             height: RectangleStrategy.MIN_HEIGHT,
-            fill: canvasState.fillColor,
-            stroke: canvasState.strokeColor,
-            strokeWidth: canvasState.strokeWidth,
+            ...this.commonOptions,
             ...options
         });
     }
