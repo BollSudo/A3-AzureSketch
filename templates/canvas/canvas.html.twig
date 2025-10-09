@@ -5,6 +5,7 @@
 {% endblock %}
 {% block javascripts %}
     {{ encore_entry_script_tags('canvas') }}
+    {{ encore_entry_script_tags('partage') }}
 {% endblock %}
 {% block main %}
     <div class="flex items-center justify-center h-screen m-3">
@@ -14,6 +15,13 @@
                 {% include 'canvas/toolbar/toolbar_left.html.twig' only %}
                 <div data-canvas-id="{{ dessin.id }}" data-canvas-json="{{ dessin.data|json_encode }}" id="canvas-container" class="flex-1 bg-gray-100"></div>
             </div>
+        </div>
+
+        {% include 'dessin/partage.html.twig' %}
+        <div class="flex justify-center p-4 bg-gray-50 border-t">
+            <button id="boutonPartage" type="button" class="static px-6 py-3 bg-blue-600 text-white rounded-lg shadow-lg hover:bg-blue-700 transition-colors">
+                Partager
+            </button>
         </div>
     </div>
 {% endblock %}
