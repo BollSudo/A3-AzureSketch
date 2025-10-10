@@ -53,7 +53,7 @@ function clearAllSelections() {
     document.querySelectorAll('.tool-shape-btn, .tool-action-btn').forEach(btn => btn.classList.remove('active'));
     canvasState.activeShapeTool = null;
     canvasState.activeActionTool = null;
-    
+
     // Cacher le transformer
     if (canvasState.transformer) {
         canvasState.transformer.nodes([]);
@@ -63,7 +63,7 @@ function clearAllSelections() {
 function activateTool(button, toolType, isActionTool) {
     clearAllSelections();
     button.classList.add('active');
-    
+
     if (isActionTool) {
         canvasState.activeActionTool = toolType;
     } else {
@@ -71,9 +71,33 @@ function activateTool(button, toolType, isActionTool) {
     }
 }
 
+function applyFillColorToAllNextForm(color) {
+    canvasState.fillColor = color;
+}
+
+function applyStrokeColorToAllNextForm(color) {
+    canvasState.strokeColor = color;
+}
+
+function addListenersToColorPickers() {
+    const fillColorPicker = document.getElementById('fill-color-picker');
+    fillColorPicker.value = canvasState.fillColor;
+    const strokeColorPicker = document.getElementById('stroke-color-picker');
+    strokeColorPicker.value = canvasState.strokeColor;
+
+    fillColorPicker.addEventListener('input', (e) => {
+        applyFillColorToAllNextForm(e.target.value)
+    });
+
+    strokeColorPicker.addEventListener('input', (e) => {
+        applyStrokeColorToAllNextForm(e.target.value)
+    });
+}
+
 function setupToolbar() {
     createActionButtons();
     createShapeButtons();
+    addListenersToColorPickers();
 
     // Gestion des clics sur les boutons de formes
     document.querySelectorAll('.tool-shape-btn').forEach(btn => {
