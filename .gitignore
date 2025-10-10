@@ -26,5 +26,6 @@ yarn-error.log
 ###< symfony/webpack-encore-bundle ###
 ###> uploads ###
 /uploads
+/public/img/utilisateurs/uploads/
 ###< uploads ###
 .php-cs-fixer.cache

@@ -44,6 +44,17 @@ class UtilisateurManager implements UtilisateurManagerInterface
         }
     }
 
+
+    private function supprimerAnciennePhoto(?string $ancienNomFichier): void
+    {
+        if ($ancienNomFichier) {
+            $chemin = $this->dossier_photo_profil . '/' . $ancienNomFichier;
+            if (file_exists($chemin)) {
+                @unlink($chemin);
+            }
+        }
+    }
+
     /**
      * Réalise toutes les opérations nécessaires avant l'enregistrement en base d'un nouvel utilisateur, après soumissions du formulaire (hachage du mot de passe, sauvegarde de la photo de profil...)
      */
@@ -54,4 +65,19 @@ class UtilisateurManager implements UtilisateurManagerInterface
         $this->sauvegarderPhotoProfil($utilisateur, $fichierPhotoProfil);
     }
 
+
+
+
+    public function processUpdateUtilisateur(Utilisateur $utilisateur, ?string $plainPassword, ?UploadedFile $fichierPhotoProfil): void
+    {
+        if (!empty($plainPassword)) {
+            $this->chiffrerMotDePasse($utilisateur, $plainPassword);
+        }
+
+        if ($fichierPhotoProfil !== null) {
+            $anciennePhoto = $utilisateur->getNomPhotoProfil();
+            $this->sauvegarderPhotoProfil($utilisateur, $fichierPhotoProfil);
+            $this->supprimerAnciennePhoto($anciennePhoto);
+        }
+    }
 }

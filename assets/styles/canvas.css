@@ -16,3 +16,22 @@
 .tool-shape-btn.active svg {
     stroke: #1d4ed8;
 }
+
+.tool-action-btn svg {
+    transition: stroke 0.2s ease, transform 0.1s ease;
+}
+
+.tool-action-btn:hover svg {
+    stroke: #2563eb;
+    transform: scale(1.1);
+}
+
+.tool-action-btn.active {
+    background-color: #dbeafe;
+    box-shadow: 0 0 0 2px #3b82f6 inset;
+    transform: scale(1.05);
+}
+
+.tool-action-btn.active svg {
+    stroke: #1d4ed8;
+}
