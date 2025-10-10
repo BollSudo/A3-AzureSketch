@@ -80,9 +80,6 @@ function applyStrokeColorToAllNextForm(color) {
 }
 
 function addListenersToColorPickers() {
-    // je met tout en anglais ?
-    // est-ce que je devrais créer les inputs depuis ce fichier avec des templates html ?
-    // est-ce que je devrais faire ça dans un autre fichier ?
     const fillColorPicker = document.getElementById('fill-color-picker');
     fillColorPicker.value = canvasState.fillColor;
     const strokeColorPicker = document.getElementById('stroke-color-picker');
