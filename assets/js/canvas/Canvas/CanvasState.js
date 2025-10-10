@@ -7,7 +7,7 @@ class CanvasState {
         // Outils de dessin
         this.activeShapeTool = null;
         this.strokeColor = '#000000';
-        this.fillColor = 'rgba(199,17,17,0.5)';
+        this.fillColor = '#5c6dff';
         this.strokeWidth = 2;
         this.opacity = 1;
 
