@@ -81,14 +81,8 @@ package:
     expire_in: 2 hours
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
-      variables:
-        DEPLOY_ENV: 'prod'
     - if: '$CI_COMMIT_BRANCH == "dev" && $CI_PIPELINE_SOURCE == "push"'
-      variables:
-        DEPLOY_ENV: 'dev'
     - when: never
-  environment:
-    name: $DEPLOY_ENV
 
 
 # ---------------------------------------------------------------
@@ -127,7 +121,7 @@ deploy:
     - echo '⏳ Copy des uploads...'
     - ssh $DEPLOY_USER@$DEPLOY_HOST -p $DEPLOY_PORT "
       mkdir -p $DEPLOY_TARGET/.dep/public/img/utilisateurs/uploads && 
-      cp -r $DEPLOY_TARGET/public/img/utilisateurs/uploads $DEPLOY_TARGET/.dep/public/img/utilisateurs/uploads &&
+      cp -r $DEPLOY_TARGET/public/img/utilisateurs/uploads $DEPLOY_TARGET/.dep/public/img/utilisateurs/ &&
       echo '✅ Uploads copiés.'"
     - echo '⏳ Actualisation du .htaccess ...'
     - scp -P $DEPLOY_PORT ci/.htaccess.dev $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_TARGET/.dep/.htaccess
