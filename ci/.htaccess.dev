@@ -1,0 +1,7 @@
+RewriteEngine On
+RewriteBase /~renaudj/dessinator/preprod/
+
+Require all denied
+
+RewriteCond %{REQUEST_URI} ^/~renaudj/dessinator/preprod/public(/.*)?$
+RewriteRule ^ - [L]
