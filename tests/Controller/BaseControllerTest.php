@@ -4,12 +4,12 @@ namespace App\Tests\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-final class CanvasControllerTest extends WebTestCase
+final class BaseControllerTest extends WebTestCase
 {
-    public function testCanvasPage(): void
+    public function testHomePage(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/canvas');
+        $client->request('GET', '/');
 
         self::assertResponseIsSuccessful();
     }
