@@ -124,6 +124,11 @@ deploy:
       cd $DEPLOY_TARGET/.dep;
       php bin/console doctrine:migrations:migrate --no-interaction && 
       echo '✅ Migrations exécutées.'"
+    - echo '⏳ Copy des uploads...'
+    - ssh $DEPLOY_USER@$DEPLOY_HOST -p $DEPLOY_PORT "
+      mkdir -p $DEPLOY_TARGET/.dep/public/img/utilisateurs/uploads && 
+      cp -r $DEPLOY_TARGET/public/img/utilisateurs/uploads $DEPLOY_TARGET/.dep/public/img/utilisateurs/uploads &&
+      echo '✅ Uploads copiés.'"
     - echo '⏳ Actualisation du .htaccess ...'
     - scp -P $DEPLOY_PORT ci/.htaccess.dev $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_TARGET/.dep/.htaccess
     - echo '⏳ Application du déploiement...'
