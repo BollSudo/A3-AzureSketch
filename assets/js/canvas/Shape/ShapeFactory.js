@@ -5,6 +5,7 @@ import CircleStrategy from "./Strategy/CircleStrategy.js";
 import EllipseStrategy from "./Strategy/EllipseStrategy.js";
 import LineStrategy from "./Strategy/LineStrategy.js";
 import SquareStrategy from "./Strategy/SquareStrategy.js";
+import TextStrategy from "./Strategy/TextStrategy";
 
 class ShapeFactory {
     static strategies = {
@@ -12,7 +13,8 @@ class ShapeFactory {
         [ShapeType.SQUARE]: SquareStrategy,
         [ShapeType.CIRCLE]: CircleStrategy,
         [ShapeType.ELLIPSE]: EllipseStrategy,
-        [ShapeType.LINE]: LineStrategy
+        [ShapeType.LINE]: LineStrategy,
+        [ShapeType.TEXT]: TextStrategy
     };
 
     /**
