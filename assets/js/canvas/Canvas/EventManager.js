@@ -2,6 +2,7 @@ import canvasState from "./CanvasState.js";
 import ShapeFactory from "../Shape/ShapeFactory.js";
 import Position from "../Geometry2D/Position.js";
 import ToolType from "../Tool/ToolType.js";
+import ContextMenuManager from '../ContextMenu/ContextMenuManager.js';
 import Konva from 'konva';
 
 // Classe responsable de la gestion des événements sur le canvas
@@ -27,6 +28,8 @@ class EventManager {
         });
         layer.add(selectionRectangle);
         canvasState.selectionRectangle = selectionRectangle;
+
+        canvasState.contextMenu = new ContextMenuManager();
 
         let x1, y1, x2, y2;
 
@@ -56,6 +59,10 @@ class EventManager {
 
         // Gestion des evenements sur un mousedown
         stage.on('mousedown', (e) => {
+            if (e.evt.button === 2) {
+                return;
+            }
+
             // Cas debut de creation de forme
             if (canvasState.activeShapeTool !== null) {
                 canvasState.isDrawing = true;
@@ -198,6 +205,23 @@ class EventManager {
                     transformer.nodes(nodes);
                 }
             }
+        });
+
+        stage.on('contextmenu', (e) => {
+            e.evt.preventDefault(); // Double sécurité
+
+            const pointerPosition = stage.getPointerPosition();
+
+            const container = stage.container();
+            const containerRect = container.getBoundingClientRect();
+            const menuPosition = new Position(
+                containerRect.left + pointerPosition.x,
+                containerRect.top + pointerPosition.y
+            );
+
+            const selectedNodes = transformer.nodes();
+
+            canvasState.contextMenu.show(menuPosition, selectedNodes);
         });
     }
 

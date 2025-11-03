@@ -37,6 +37,9 @@ class CanvasState {
         // Outils de selection (SELECT tool)
         this.transformer = null;
         this.selectionRectangle = null;
+
+        // Context menu
+        this.contextMenu = null;
     }
 }
 
