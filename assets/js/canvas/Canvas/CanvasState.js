@@ -38,8 +38,11 @@ class CanvasState {
         this.transformer = null;
         this.selectionRectangle = null;
 
-        // Context menu
+        // Menu contextuel
         this.contextMenu = null;
+
+        // Copier coller
+        this.clipboard = [];
     }
 }
 

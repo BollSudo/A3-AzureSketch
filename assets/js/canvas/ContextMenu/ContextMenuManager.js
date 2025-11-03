@@ -1,4 +1,6 @@
 import canvasState from '../Canvas/CanvasState.js';
+import Konva from 'konva';
+import ToolType from '../Tool/ToolType.js';
 
 class ContextMenuManager {
     constructor() {
@@ -52,9 +54,23 @@ class ContextMenuManager {
         if (selectedNodes.length > 0) {
             // On pourrait peut-être refactor ça plus tard pour un code plus propre
             this.items.push({
+                label: 'Copier',
+                enabled: true,
+                action: () => this.copySelection(selectedNodes)
+            })
+
+            this.items.push({
                 label: 'Supprimer',
                 enabled: true,
                 action: () => this.deleteSelection(selectedNodes)
+            });
+        }
+
+        if (canvasState.clipboard.length > 0) {
+            this.items.push({
+                label: 'Coller',
+                enabled: true,
+                action: () => this.pasteSelection()
             });
         }
     }
@@ -107,6 +123,67 @@ class ContextMenuManager {
             node.destroy();
         });
         canvasState.transformer.nodes([]);
+        canvasState.layer.batchDraw();
+    }
+
+    copySelection(selectedNodes) {
+        canvasState.clipboard = [];
+
+        selectedNodes.forEach(node => {
+            const nodeConfigToCopy = {
+                type: node.getClassName(),
+                attrs: node.getAttrs()
+            };
+            canvasState.clipboard.push(nodeConfigToCopy);
+        });
+    }
+
+    pasteSelection() {
+        if (canvasState.clipboard.length === 0) {
+            return;
+        }
+
+        const newNodes = [];
+        const offsetX = 20;
+        const offsetY = 20;
+
+        canvasState.clipboard.forEach(nodeConfig => {
+            let newNode;
+
+            const newAttrs = { ...nodeConfig.attrs };
+            newAttrs.x = newAttrs.x + offsetX;
+            newAttrs.y = newAttrs.y + offsetY;
+
+            switch (nodeConfig.type) {
+                case 'Circle':
+                    newNode = new Konva.Circle(newAttrs);
+                    break;
+                case 'Rect':
+                    newNode = new Konva.Rect(newAttrs);
+                    break;
+                case 'Ellipse':
+                    newNode = new Konva.Ellipse(newAttrs);
+                    break;
+                case 'Line':
+                    newNode = new Konva.Line(newAttrs);
+                    break;
+                default:
+                    return;
+            }
+
+            // Code dupliqué depuis EventManager (peut être refactor pour chaque nouvelle forme crée ?)
+            newNode.on("mousedown", () => {
+                if (canvasState.activeActionTool === ToolType.SELECT) {
+                    newNode.draggable(true);
+                }
+            });
+            newNode.on("mouseup", () => newNode.draggable(false));
+
+            canvasState.layer.add(newNode);
+            newNodes.push(newNode);
+        });
+
+        canvasState.transformer.nodes(newNodes);
         canvasState.layer.batchDraw();
     }
 }
