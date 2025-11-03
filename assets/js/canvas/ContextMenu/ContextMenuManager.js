@@ -151,25 +151,39 @@ class ContextMenuManager {
             let newNode;
 
             const newAttrs = { ...nodeConfig.attrs };
-            newAttrs.x = newAttrs.x + offsetX;
-            newAttrs.y = newAttrs.y + offsetY;
+            const offsetX = 20;
+            const offsetY = 20;
 
-            switch (nodeConfig.type) {
-                case 'Circle':
-                    newNode = new Konva.Circle(newAttrs);
-                    break;
-                case 'Rect':
-                    newNode = new Konva.Rect(newAttrs);
-                    break;
-                case 'Ellipse':
-                    newNode = new Konva.Ellipse(newAttrs);
-                    break;
-                case 'Line':
-                    newNode = new Konva.Line(newAttrs);
-                    break;
-                default:
-                    return;
+            if (nodeConfig.type === 'Line') {
+                // ????
+                if (newAttrs.points && Array.isArray(newAttrs.points)) {
+                    newAttrs.points = newAttrs.points.map((coord, index) => {
+                        return index % 2 === 0 ? coord + offsetX : coord + offsetY;
+                    });
+                }
+
+                newAttrs.strokeScaleEnabled = false;
+
+                newNode = new Konva.Line(newAttrs);
+            } else {
+                newAttrs.x = newAttrs.x + offsetX;
+                newAttrs.y = newAttrs.y + offsetY;
+
+                switch (nodeConfig.type) {
+                    case 'Circle':
+                        newNode = new Konva.Circle(newAttrs);
+                        break;
+                    case 'Rect':
+                        newNode = new Konva.Rect(newAttrs);
+                        break;
+                    case 'Ellipse':
+                        newNode = new Konva.Ellipse(newAttrs);
+                        break;
+                    default:
+                        return;
+                }
             }
+
 
             // Code dupliqué depuis EventManager (peut être refactor pour chaque nouvelle forme crée ?)
             newNode.on("mousedown", () => {
