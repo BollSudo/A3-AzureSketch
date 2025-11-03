@@ -6,7 +6,7 @@ class SaverInterface {
         }
     }
 
-    save(serializedData) {
+    async save(serializedData, canvasId) {
         throw new Error("Not implemented");
     }
 }
