@@ -16,25 +16,132 @@ class EventManager {
         const stage = canvasState.stage;
         const layer = canvasState.layer;
 
-        // Creation du transforeur pour l'outil SELECT
-        const transformer = new Konva.Transformer(
-            {
-                ignoreStroke: true,
-                anchorSize: 15,
-            }
-        );
-        layer.add(transformer);
+        const transformerGroup = new Konva.Group({name: 'transformer-group'});
+        layer.add(transformerGroup);
+
+        const transformer = new Konva.Transformer({
+            ignoreStroke: true,
+            anchorSize: 15,
+            nodes: [],
+            enabledAnchors: [
+                "top-left", "top-right", "bottom-left", "bottom-right",
+                "top-center", "bottom-center", "middle-left", "middle-right"
+            ],
+            rotationSnap: 15
+        });
+        transformerGroup.add(transformer);
         canvasState.transformer = transformer;
 
-        // Creation du rectangle de selection (outil SELECT)
-        const selectionRectangle = new Konva.Rect({
-            fill: 'rgba(0,0,255,0.5)',
+        const lockIcon = new Konva.Path({
+            data: UNLOCK_SVG,
+            fill: '#d3bc16',
+            scaleX: 2,
+            scaleY: 2,
+            stroke: '#B8860B',
+            strokeWidth: 1.5,
+            draggable: false,
+            name: 'lock-icon',
             visible: false,
+            listening: true,
+            cursor: 'pointer',
+            shadowColor: 'rgba(0,0,0,0.3)',
+            shadowBlur: 3,
+            shadowOffset: {x: 1, y: 1},
+            shadowOpacity: 0.5,
+            perfectDrawEnabled: true
         });
+        transformerGroup.add(lockIcon);
+        canvasState.lockIcon = lockIcon;
+
+        const selectionRectangle = new Konva.Rect({fill: 'rgba(0,0,255,0.10)', visible: false});
         layer.add(selectionRectangle);
         canvasState.selectionRectangle = selectionRectangle;
 
         let x1, y1, x2, y2;
+        let currentSelectedGroup = null;
+
+        const updateLockIcon = () => {
+            const nodes = transformer.nodes();
+            const shouldShowLock = transformer.visible() &&
+                (nodes.length > 1 || (currentSelectedGroup && currentSelectedGroup.children.length > 1));
+
+            if (!shouldShowLock) {
+                lockIcon.visible(false);
+                return;
+            }
+
+            const isLocked = currentSelectedGroup ? currentSelectedGroup.getAttr('locked') : false;
+            lockIcon.data(isLocked ? LOCK_SVG : UNLOCK_SVG);
+            lockIcon.fill(isLocked ? '#666666' : '#FFD700');
+            lockIcon.stroke(isLocked ? '#333333' : '#B8860B');
+            lockIcon.visible(true);
+
+            const transformerBox = transformer.getClientRect();
+            lockIcon.position({
+                x: transformerBox.x + transformerBox.width + 15,
+                y: transformerBox.y - 30
+            });
+
+            lockIcon.moveToTop();
+        };
+
+        const applyLockState = (isLocked) => {
+            if (!currentSelectedGroup) return;
+
+            currentSelectedGroup.setAttr('locked', isLocked);
+
+            if (isLocked) {
+                currentSelectedGroup.draggable(true);
+                currentSelectedGroup.children.forEach(child => {
+                    child.draggable(false);
+                });
+
+                transformer.nodes([currentSelectedGroup]);
+                transformer.enabledAnchors([]);
+                transformer.rotateEnabled(false);
+            } else {
+                const group = currentSelectedGroup;
+                const children = group.children.slice();
+                const groupAbsolutePos = group.getAbsolutePosition();
+
+                children.forEach(child => {
+                    const childAbsolutePos = child.getAbsolutePosition();
+                    child.moveTo(layer);
+                    child.setAbsolutePosition({
+                        x: childAbsolutePos.x,
+                        y: childAbsolutePos.y
+                    });
+
+                    const originalTransform = child.getAttr('originalTransform');
+                    if (originalTransform) {
+                        child.rotation(originalTransform.rotation);
+                        child.scaleX(originalTransform.scaleX);
+                        child.scaleY(originalTransform.scaleY);
+                    }
+
+                    child.draggable(true);
+                    child.setAttr('originalTransform', null);
+                });
+
+                group.destroy();
+                currentSelectedGroup = null;
+
+                transformer.nodes(children);
+                transformer.enabledAnchors([
+                    "top-left", "top-right", "bottom-left", "bottom-right",
+                    "top-center", "bottom-center", "middle-left", "middle-right"
+                ]);
+                transformer.rotateEnabled(true);
+
+                layer.batchDraw();
+            }
+        };
+
+        lockIcon.on('mouseenter', function() {
+            this.strokeWidth(2);
+            this.fill(this.fill() === '#666666' ? '#888888' : '#FFED4E');
+            layer.batchDraw();
+        });
 
         // Zoom
         stage.on('wheel', (e) => {
