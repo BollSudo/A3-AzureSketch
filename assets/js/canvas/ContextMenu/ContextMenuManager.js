@@ -184,14 +184,14 @@ class ContextMenuManager {
                 }
             }
 
-
-            // Code dupliqué depuis EventManager (peut être refactor pour chaque nouvelle forme crée ?)
-            newNode.on("mousedown", () => {
-                if (canvasState.activeActionTool === ToolType.SELECT) {
-                    newNode.draggable(true);
-                }
-            });
-            newNode.on("mouseup", () => newNode.draggable(false));
+            // TODO clean (conflict avec groups)
+            // // Code dupliqué depuis EventManager (peut être refactor pour chaque nouvelle forme crée ?)
+            // newNode.on("mousedown", () => {
+            //     if (canvasState.activeActionTool === ToolType.SELECT) {
+            //         newNode.draggable(true);
+            //     }
+            // });
+            // newNode.on("mouseup", () => newNode.draggable(false));
 
             canvasState.layer.add(newNode);
             newNodes.push(newNode);
