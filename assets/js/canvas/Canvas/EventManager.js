@@ -267,31 +267,58 @@ class EventManager {
 
         stage.on('mouseup', () => {
             if (canvasState.isDrawing) {
-                // Ajout des listeners à la forme dessinée
-                const shape = canvasState.currentShape;
-                shape.on("mousedown", () => {
-                    // Activer le dragging (deplacement) des formes si SELECT selectionné
-                    if (canvasState.activeActionTool === ToolType.SELECT)
-                        shape.draggable(true);
-                })
-                shape.on("mouseup", () => shape.draggable(false));
                 canvasState.isDrawing = false;
                 return;
             }
 
-            // Gestion de la selection avec le rectangle selection, quand cela a abouti
             if (canvasState.activeActionTool === ToolType.SELECT && selectionRectangle.visible()) {
-                // On cache le rectangle de selection
-                setTimeout(() => {
-                    selectionRectangle.visible(false);
-                });
-
+                setTimeout(() => selectionRectangle.visible(false));
                 const shapes = stage.find('.shape');
                 const box = selectionRectangle.getClientRect();
-                const selected = shapes.filter((shape) =>
-                    Konva.Util.haveIntersection(box, shape.getClientRect())
-                );
-                transformer.nodes(selected);
+
+                const selected = shapes.filter(shape => {
+                    let parent = shape.getParent();
+                    while (parent) {
+                        if (parent.getAttr && parent.getAttr('locked')) {
+                            return false;
+                        }
+                        parent = parent.getParent();
+                    }
+                    return Konva.Util.haveIntersection(box, shape.getClientRect());
+                });
+
+                if (selected.length === 0) {
+                    transformer.nodes([]);
+                    currentSelectedGroup = null;
+                    lockIcon.visible(false);
+                    layer.draw();
+                    return;
+                }
+
+                if (selected.length > 1) {
+                    selected.forEach(shape => shape.draggable(true));
+                    transformer.nodes(selected);
+                    currentSelectedGroup = null;
+
+                    lockIcon.visible(true);
+                    const trRect = transformer.getClientRect();
+                    lockIcon.position({
+                        x: trRect.x + trRect.width + 15,
+                        y: trRect.y - 30
+                    });
+                    lockIcon.moveToTop();
+                    lockIcon.fill('#FFD700');
+                    lockIcon.data(UNLOCK_SVG);
+
+                    layer.batchDraw();
+                } else {
+                    const singleShape = selected[0];
+                    singleShape.draggable(true);
+                    transformer.nodes([singleShape]);
+                    currentSelectedGroup = null;
+                    lockIcon.visible(false);
+                    layer.batchDraw();
+                }
             }
         });
 
