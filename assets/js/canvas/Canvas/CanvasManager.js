@@ -4,6 +4,7 @@ import KonvaJsonLoader from './Loader/KonvaJsonLoader.js';
 import KonvaJsonSerializer from './Saver/Serializer/KonvaJsonSerializer.js';
 import RemoteSaver from "./Saver/RemoteSaver";
 import ToolType from "../Tool/ToolType";
+import { debounce } from "../../utils/performance";
 
 // Cette classe s'occupe d'initialiser le canvas avec Konva
 class CanvasManager {
@@ -43,6 +44,10 @@ class CanvasManager {
             this.createNew();
         }
 
+        // auto-save
+        const autoSaveHandler = debounce(() => this.save(), 2000);
+        canvasState.stage.on('mousedown mouseup touchstart touchend', autoSaveHandler);
+
         // Canvas responsive
         window.addEventListener('resize', () => {
             canvasState.stage.width(this.container.clientWidth);
@@ -50,6 +55,7 @@ class CanvasManager {
             canvasState.stage.batchDraw();
         });
     }
+
 
     createNew() {
         const stage = new Konva.Stage({
@@ -81,6 +87,7 @@ class CanvasManager {
             const serializedData = this.serializer.serialize(canvasState.stage)
             await this.saver.save(serializedData, this.canvasId);
             // TODO flash js
+            console.log("Canvas saved.");
         } catch (error) {
             console.error("Error saving canvas: ", error);
             // TODO flash js

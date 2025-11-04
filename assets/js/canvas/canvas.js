@@ -2,6 +2,7 @@ import '../../styles/canvas.css';
 import {setupToolbar} from "./toolbar.js";
 import CanvasManager from "./Canvas/CanvasManager.js";
 import EventManager from "./Canvas/EventManager.js";
+import {debounce} from "../utils/performance";
 
 setupToolbar();
 const canvas = document.getElementById('canvas-container');
@@ -14,7 +15,5 @@ manager.initialize(canvasData);
 
 new EventManager();
 
-// Save button TODO periodic saves or after modification
-saveBtn.addEventListener('click', async () => {
-    await manager.save();
-});
+// Save button
+saveBtn.addEventListener('click', debounce(() => manager.save(), 500));
