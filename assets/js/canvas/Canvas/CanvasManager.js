@@ -5,6 +5,7 @@ import KonvaJsonSerializer from './Saver/Serializer/KonvaJsonSerializer.js';
 import RemoteSaver from "./Saver/RemoteSaver";
 import ToolType from "../Tool/ToolType";
 import { debounce } from "../../utils/performance";
+import {MessageFlashTypes, showClientFlashMessage} from "../../flash";
 
 // Cette classe s'occupe d'initialiser le canvas avec Konva
 class CanvasManager {
@@ -74,23 +75,21 @@ class CanvasManager {
         try {
             canvasState.stage = this.loader.load(canvasData, this.container.id);
             canvasState.layer = canvasState.stage.findOne('Layer');
-            // TODO flash js
         } catch (error) {
             console.error("Error loading canvas: ", error);
             canvasState.stage = null;
-            // TODO flash js
+            showClientFlashMessage("Erreur lors du chargement du dessin", MessageFlashTypes.DANGER);
         }
     }
 
-    async save() {
+    async save(withFlash = false) {
         try {
             const serializedData = this.serializer.serialize(canvasState.stage)
             await this.saver.save(serializedData, this.canvasId);
-            // TODO flash js
-            console.log("Canvas saved.");
+            if (withFlash) showClientFlashMessage("Dessin sauvegardé", MessageFlashTypes.SUCCESS);
         } catch (error) {
             console.error("Error saving canvas: ", error);
-            // TODO flash js
+            if (withFlash) showClientFlashMessage("Erreur lors de la sauvegarde du dessin", MessageFlashTypes.DANGER);
         }
     }
 

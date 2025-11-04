@@ -16,4 +16,4 @@ manager.initialize(canvasData);
 new EventManager();
 
 // Save button
-saveBtn.addEventListener('click', debounce(() => manager.save(), 500));
+saveBtn.addEventListener('click', debounce(() => manager.save(true), 500));
