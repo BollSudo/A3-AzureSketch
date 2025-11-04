@@ -208,34 +208,38 @@ class EventManager {
         });
 
         stage.on('mousedown', (e) => {
-            // Cas debut de creation de forme
-            if (canvasState.activeShapeTool !== null) {
+            if (e.target === lockIcon) return;
+
+            let parent = e.target.getParent();
+            while (parent) {
+                if (parent.getAttr && parent.getAttr('locked')) {
+                    transformer.nodes([parent]);
+                    currentSelectedGroup = parent;
+                    updateLockIcon();
+                    layer.batchDraw();
+                    e.cancelBubble = true;
+                    return;
+                }
+                parent = parent.getParent();
+            }
+
+            if (canvasState.activeShapeTool) {
                 canvasState.isDrawing = true;
                 canvasState.startPosition = this.getTransformedPointer();
                 const shapeFactory = new ShapeFactory();
                 canvasState.currentShape = shapeFactory.createShape(canvasState.activeShapeTool, canvasState.startPosition, {});
+                canvasState.currentShape.name('shape');
+                canvasState.currentShape.draggable(true);
                 layer.add(canvasState.currentShape);
                 return;
             }
 
-            // Cas selection avec rectangle de selection
-            if (canvasState.activeActionTool === ToolType.SELECT) {
-                // On ne le cree pas si le mousedown etait sur une forme
-                if (e.target !== stage) {
-                    return;
-                }
+            if (canvasState.activeActionTool === ToolType.SELECT && e.target === stage) {
                 x1 = this.getTransformedPointer().x;
                 y1 = this.getTransformedPointer().y;
-                x2 = this.getTransformedPointer().x;
-                y2 = this.getTransformedPointer().y;
-
-                selectionRectangle.setAttrs({
-                    x: x1,
-                    y: y1,
-                    width: 0,
-                    height: 0,
-                    visible: true,
-                });
+                x2 = x1;
+                y2 = y1;
+                selectionRectangle.setAttrs({ x: x1, y: y1, width: 0, height: 0, visible: true });
             }
         });
 
