@@ -2,6 +2,7 @@ import canvasState from "./CanvasState.js";
 import ShapeFactory from "../Shape/ShapeFactory.js";
 import Position from "../Geometry2D/Position.js";
 import ToolType from "../Tool/ToolType.js";
+import ContextMenuManager from '../ContextMenu/ContextMenuManager.js';
 import Konva from 'konva';
 
 const LOCK_SVG = `
@@ -56,6 +57,8 @@ class EventManager {
         const selectionRectangle = new Konva.Rect({fill: 'rgba(0,0,255,0.10)', visible: false});
         layer.add(selectionRectangle);
         canvasState.selectionRectangle = selectionRectangle;
+
+        canvasState.contextMenu = new ContextMenuManager();
 
         let x1, y1, x2, y2;
         let currentSelectedGroup = null;
@@ -198,16 +201,29 @@ class EventManager {
             const oldScale = stage.scaleX();
             const pointer = stage.getPointerPosition();
             const scaleBy = 1.05;
-            const zoom = e.evt.deltaY > 0 ? 1/scaleBy : scaleBy;
+            const zoom = e.evt.deltaY > 0 ? 1 / scaleBy : scaleBy;
             const newScale = oldScale * zoom;
-            const mousePointTo = { x: (pointer.x - stage.x()) / oldScale, y: (pointer.y - stage.y()) / oldScale };
+            const mousePointTo = new Position(
+                (pointer.x - stage.x()) / oldScale,
+                (pointer.y - stage.y()) / oldScale
+            )
             stage.scale({ x: newScale, y: newScale });
             canvasState.scale = newScale;
-            stage.position({ x: pointer.x - mousePointTo.x * newScale, y: pointer.y - mousePointTo.y * newScale });
+
+            const newPos = {
+                x: pointer.x - mousePointTo.x * newScale,
+                y: pointer.y - mousePointTo.y * newScale,
+            };
+
+            stage.position(newPos);
             stage.batchDraw();
         });
 
+        // Gestion des evenements sur un mousedown
         stage.on('mousedown', (e) => {
+            if (e.evt.button === 2) {
+                return;
+            }
             if (e.target === lockIcon) return;
 
             let parent = e.target.getParent();
@@ -243,7 +259,9 @@ class EventManager {
             }
         });
 
+        // Gestion des evenements sur un mousemove
         stage.on('mousemove', (e) => {
+            // Cas creation de forme en cours...
             if (canvasState.isDrawing) {
                 const currentPos = this.getTransformedPointer();
                 const ShapeStrategyClass = ShapeFactory.strategies[canvasState.activeShapeTool];
@@ -253,6 +271,7 @@ class EventManager {
                 return;
             }
 
+            // Cas selection avec rectangle de selection en cours...
             if (canvasState.activeActionTool === ToolType.SELECT && selectionRectangle.visible()) {
                 x2 = this.getTransformedPointer().x;
                 y2 = this.getTransformedPointer().y;
@@ -271,6 +290,7 @@ class EventManager {
                 return;
             }
 
+            // Gestion de la selection avec le rectangle selection, quand cela a abouti
             if (canvasState.activeActionTool === ToolType.SELECT && selectionRectangle.visible()) {
                 setTimeout(() => selectionRectangle.visible(false));
                 const shapes = stage.find('.shape');
@@ -364,12 +384,33 @@ class EventManager {
                 }
             }, 10);
         });
+
+        stage.on('contextmenu', (e) => {
+            e.evt.preventDefault(); // Double sécurité
+
+            const pointerPosition = stage.getPointerPosition();
+
+            const container = stage.container();
+            const containerRect = container.getBoundingClientRect();
+            const menuPosition = new Position(
+                containerRect.left + pointerPosition.x,
+                containerRect.top + pointerPosition.y
+            );
+
+            const selectedNodes = transformer.nodes();
+
+            canvasState.contextMenu.show(menuPosition, selectedNodes);
+        });
     }
 
+    // Retourne la position du pointeur transformé par l'echelle
     getTransformedPointer() {
         const stage = canvasState.stage;
         const pointer = stage.getPointerPosition();
-        return new Position((pointer.x - stage.x())/stage.scaleX(), (pointer.y - stage.y())/stage.scaleY());
+        return new Position(
+            (pointer.x - stage.x()) / stage.scaleX(),
+            (pointer.y - stage.y()) / stage.scaleY()
+        );
     }
 }
 

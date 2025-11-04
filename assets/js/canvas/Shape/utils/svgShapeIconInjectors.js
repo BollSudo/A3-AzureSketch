@@ -43,6 +43,30 @@ const svgShapeIconInjectors = {
         line.setAttribute('stroke-linecap', 'round');
         svgTag.appendChild(line);
     },
+    [ShapeType.TEXT]: (svgTag) => {
+        // Icone "T" avec serifs
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute(
+            'd',
+            [
+                // barre horizontale superieure avec serifs
+                'M6 5h12',      // ligne du haut
+                'M6 5l0 2',    // serif gauche
+                'M18 5l0 2',    // serif droit
+                // barre verticale
+                'M12 5v14',
+                // serifs en bas du T
+                'M12 19l-2 0',
+                'M12 19l2 0'
+            ].join(' ')
+        );
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        path.setAttribute('stroke-width', '2');
+        svgTag.appendChild(path);
+    },
 };
 
 export default svgShapeIconInjectors

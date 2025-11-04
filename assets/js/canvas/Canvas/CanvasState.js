@@ -37,6 +37,12 @@ class CanvasState {
         // Outils de selection (SELECT tool)
         this.transformer = null;
         this.selectionRectangle = null;
+
+        // Menu contextuel
+        this.contextMenu = null;
+
+        // Copier coller
+        this.clipboard = [];
     }
 }
 
