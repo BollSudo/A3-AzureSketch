@@ -27,6 +27,9 @@ class Dessin
     #[ORM\ManyToMany(targetEntity: Utilisateur::class, inversedBy: 'dessins')]
     private Collection $auteur;
 
+    #[ORM\Column(nullable: true)]
+    private ?array $data = null;
+
     public function __construct()
     {
         $this->auteur = new ArrayCollection();
@@ -81,6 +84,18 @@ class Dessin
     public function removeAuteur(Utilisateur $auteur): static
     {
         $this->auteur->removeElement($auteur);
+
+        return $this;
+    }
+
+    public function getData(): ?array
+    {
+        return $this->data;
+    }
+
+    public function setData(?array $data): static
+    {
+        $this->data = $data;
 
         return $this;
     }
