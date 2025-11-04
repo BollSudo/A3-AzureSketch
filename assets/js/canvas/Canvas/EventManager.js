@@ -143,27 +143,67 @@ class EventManager {
             layer.batchDraw();
         });
 
-        // Zoom
+        lockIcon.on('mouseleave', function() {
+            this.strokeWidth(1.5);
+            const isLocked = currentSelectedGroup ? currentSelectedGroup.getAttr('locked') : false;
+            this.fill(isLocked ? '#666666' : '#FFD700');
+            layer.batchDraw();
+        });
+
+        lockIcon.on("click", () => {
+            const nodes = transformer.nodes();
+
+            if (nodes.length > 1) {
+                const tempGroup = new Konva.Group();
+                layer.add(tempGroup);
+
+                nodes.forEach(node => {
+                    const absolutePos = node.getAbsolutePosition();
+                    node.setAttr('lockOriginalPos', absolutePos);
+                    node.moveTo(tempGroup);
+                    node.setAbsolutePosition(absolutePos);
+                });
+
+                const group = new Konva.Group({
+                    draggable: true,
+                    name: "locked-group"
+                });
+                layer.add(group);
+
+                nodes.forEach(node => {
+                    const originalPos = node.getAttr('lockOriginalPos');
+                    node.moveTo(group);
+                    node.setAttr('lockOriginalPos', null);
+                });
+
+                tempGroup.destroy();
+
+                transformer.nodes([group]);
+                currentSelectedGroup = group;
+                applyLockState(true);
+                return;
+            }
+
+            if (nodes.length === 1 && currentSelectedGroup) {
+                const isLocked = currentSelectedGroup.getAttr("locked");
+                applyLockState(!isLocked);
+            }
+        });
+
+        transformer.on('transform', updateLockIcon);
+        transformer.on('dragmove', updateLockIcon);
+
         stage.on('wheel', (e) => {
             e.evt.preventDefault();
             const oldScale = stage.scaleX();
             const pointer = stage.getPointerPosition();
             const scaleBy = 1.05;
-            const zoom = e.evt.deltaY > 0 ? 1 / scaleBy : scaleBy;
+            const zoom = e.evt.deltaY > 0 ? 1/scaleBy : scaleBy;
             const newScale = oldScale * zoom;
-            const mousePointTo = new Position(
-                (pointer.x - stage.x()) / oldScale,
-                (pointer.y - stage.y()) / oldScale
-            )
+            const mousePointTo = { x: (pointer.x - stage.x()) / oldScale, y: (pointer.y - stage.y()) / oldScale };
             stage.scale({ x: newScale, y: newScale });
             canvasState.scale = newScale;
-
-            const newPos = {
-                x: pointer.x - mousePointTo.x * newScale,
-                y: pointer.y - mousePointTo.y * newScale,
-            };
-
-            stage.position(newPos);
+            stage.position({ x: pointer.x - mousePointTo.x * newScale, y: pointer.y - mousePointTo.y * newScale });
             stage.batchDraw();
         });
 
