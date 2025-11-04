@@ -94,10 +94,65 @@ function addListenersToColorPickers() {
     });
 }
 
+
+function createStrokeWidthSelector() {
+    const strokeWidthContainer = document.getElementById('stroke-width-container');
+    if (!strokeWidthContainer) return;
+
+    strokeWidthContainer.innerHTML = `
+        <div class="flex flex-col items-center w-full">
+            <div class="stroke-width-options space-y-1 w-full">
+                <div class="stroke-option stroke-option-1" data-width="1">
+                    <div class="stroke-line"></div>
+                </div>
+                <div class="stroke-option stroke-option-2" data-width="2">
+                    <div class="stroke-line"></div>
+                </div>
+                <div class="stroke-option stroke-option-3 active" data-width="3">
+                    <div class="stroke-line"></div>
+                </div>
+                <div class="stroke-option stroke-option-5" data-width="5">
+                    <div class="stroke-line"></div>
+                </div>
+                <div class="stroke-option stroke-option-8" data-width="8">
+                    <div class="stroke-line"></div>
+                </div>
+                <div class="stroke-option stroke-option-10" data-width="10">
+                    <div class="stroke-line"></div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function addListenersToStrokeWidth() {
+    const strokeOptions = document.querySelectorAll('.stroke-option');
+
+    strokeOptions.forEach(option => {
+        option.addEventListener('click', () => {
+            // Retirer la classe active de toutes les options
+            strokeOptions.forEach(opt => opt.classList.remove('active'));
+
+            // Ajouter la classe active à l'option cliquée
+            option.classList.add('active');
+
+            // Appliquer l'épaisseur
+            const width = option.dataset.width;
+            applyStrokeWidthToAllNextForm(width);
+        });
+    });
+}
+
+function applyStrokeWidthToAllNextForm(width) {
+    canvasState.strokeWidth = parseInt(width);
+}
+
 function setupToolbar() {
     createActionButtons();
     createShapeButtons();
     addListenersToColorPickers();
+    createStrokeWidthSelector();
+    addListenersToStrokeWidth();
 
     // Gestion des clics sur les boutons de formes
     document.querySelectorAll('.tool-shape-btn').forEach(btn => {
