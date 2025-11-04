@@ -3,7 +3,8 @@ const ShapeType = {
     SQUARE: 'square',
     ELLIPSE: 'ellipse',
     CIRCLE: 'circle',
-    LINE: 'line'
+    LINE: 'line',
+    TEXT: 'text'
 }
 
 export default ShapeType
