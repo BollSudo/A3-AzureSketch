@@ -245,27 +245,22 @@ class EventManager {
 
         stage.on('mousemove', (e) => {
             if (canvasState.isDrawing) {
-                // Maj de la forme
-                const currentPoistion = this.getTransformedPointer();
+                const currentPos = this.getTransformedPointer();
                 const ShapeStrategyClass = ShapeFactory.strategies[canvasState.activeShapeTool];
                 if (!ShapeStrategyClass) return;
-                const shapeStrategy = new ShapeStrategyClass();
-                shapeStrategy.update(canvasState.currentShape, canvasState.startPosition, currentPoistion);
-                transformer.moveToTop();
+                new ShapeStrategyClass().update(canvasState.currentShape, canvasState.startPosition, currentPos);
                 layer.batchDraw();
                 return;
             }
 
-            // Cas selection avec rectangle de selection en cours...
             if (canvasState.activeActionTool === ToolType.SELECT && selectionRectangle.visible()) {
                 x2 = this.getTransformedPointer().x;
                 y2 = this.getTransformedPointer().y;
-
                 selectionRectangle.setAttrs({
-                    x: Math.min(x1, x2),
-                    y: Math.min(y1, y2),
-                    width: Math.abs(x2 - x1),
-                    height: Math.abs(y2 - y1),
+                    x: Math.min(x1,x2),
+                    y: Math.min(y1,y2),
+                    width: Math.abs(x2-x1),
+                    height: Math.abs(y2-y1)
                 });
             }
         });
