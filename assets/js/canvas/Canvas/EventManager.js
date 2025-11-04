@@ -323,54 +323,44 @@ class EventManager {
         });
 
         stage.on('click', (e) => {
-            // Outil DELETE
-            if (canvasState.activeActionTool === ToolType.DELETE) {
-                const target = e.target;
-                // Ignorer les clics sur le stage ou le layer
-                if (!target || target === stage || target === layer) return;
-                // Détruire la forme cliquée
-                target.destroy();
-                layer.batchDraw();
+            let node = e.target;
+            while (node) {
+                if (node.getAttr && node.getAttr("locked")) {
+                    e.cancelBubble = true;
+                    return;
+                }
+                node = node.getParent();
+            }
+
+            if (e.target === lockIcon) return;
+
+            const selectedNodes = transformer.nodes();
+            if (selectedNodes.includes(e.target)) {
+                e.cancelBubble = true;
                 return;
             }
 
-            // Outil SELECT
-            if (canvasState.activeActionTool === ToolType.SELECT) {
-                // Si on selectionne avec le rectangle, on ne fait rien (deja geré en haut)
-                if (selectionRectangle.visible() && selectionRectangle.width() > 0 && selectionRectangle.height() > 0) {
-                    return;
-                }
+            if (canvasState.activeActionTool === ToolType.DELETE &&
+                e.target && e.target !== stage && e.target !== layer) {
 
-                // Si click sur le stage (le fond), on annule la selection
-                if (e.target === stage) {
+                e.target.destroy();
+
+                if (currentSelectedGroup && currentSelectedGroup.children.includes(e.target)) {
                     transformer.nodes([]);
-                    return;
+                    currentSelectedGroup = null;
+                    lockIcon.visible(false);
                 }
 
-                // Si click sur un objet qui n'est pas une forme, on annule aussi
-                if (!e.target.hasName('shape')) {
-                    return;
-                }
+                layer.draw();
+            }
 
-                // Check si shift ou ctrl etait enfoncé (memes comportements de selection que dans la plupart des logiciels)
-                const metaPressed = e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey;
-                const isSelected = transformer.nodes().indexOf(e.target) >= 0;
+            setTimeout(() => {
+                const nodes = transformer.nodes();
+                const shouldShowLock = transformer.visible() &&
+                    (nodes.length > 1 || (currentSelectedGroup && currentSelectedGroup.children.length > 1));
 
-                if (!metaPressed && !isSelected) {
-                    // si aucun bouton etait enfoncé, et l'objet n'etait pas deja selectionné
-                    // selectionner une seule forme
-                    transformer.nodes([e.target]);
-                } else if (metaPressed && isSelected) {
-                    // si une touche a été pressée et que le nœud était sélectionné
-                    // on doit le retirer de la sélection :
-                    const nodes = transformer.nodes().slice(); // utiliser slice pour obtenir une nouvelle copie du tableau
-                    // retirer le noeud du tableau
-                    nodes.splice(nodes.indexOf(e.target), 1);
-                    transformer.nodes(nodes);
-                } else if (metaPressed && !isSelected) {
-                    // ajouter le noeud à la sélection
-                    const nodes = transformer.nodes().concat([e.target]);
-                    transformer.nodes(nodes);
+                if (!shouldShowLock) {
+                    lockIcon.visible(false);
                 }
             }, 10);
         });
@@ -379,11 +369,8 @@ class EventManager {
     getTransformedPointer() {
         const stage = canvasState.stage;
         const pointer = stage.getPointerPosition();
-        return new Position(
-            (pointer.x - stage.x()) / stage.scaleX(),
-            (pointer.y - stage.y()) / stage.scaleY()
-        );
+        return new Position((pointer.x - stage.x())/stage.scaleX(), (pointer.y - stage.y())/stage.scaleY());
     }
 }
 
-export default EventManager
+export default EventManager;
