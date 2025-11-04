@@ -32,13 +32,13 @@ class CanvasManager {
         if (canvasData !== null) {
             this.load(canvasData);
             // Reattach event listeners to shapes (TODO refactor using new EventManager)
-            for (const shape of canvasState.stage.find('.shape')) {
-                shape.on("mousedown", () => {
-                    if (canvasState.activeActionTool === ToolType.SELECT)
-                        shape.draggable(true);
-                })
-                shape.on("mouseup", () => shape.draggable(false));
-            }
+            // for (const shape of canvasState.stage.find('.shape')) {
+            //     shape.on("mousedown", () => {
+            //         if (canvasState.activeActionTool === ToolType.SELECT)
+            //             shape.draggable(true);
+            //     })
+            //     shape.on("mouseup", () => shape.draggable(false));
+            // }
             // TODO if other listeners associated with loaded content (text...)
             // TODO laod constraints if necessary
         } else {
