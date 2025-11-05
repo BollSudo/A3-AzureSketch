@@ -5,11 +5,9 @@ import KonvaJsonSerializer from './Saver/Serializer/KonvaJsonSerializer.js';
 import RemoteSaver from "./Saver/RemoteSaver";
 import {debounce} from "../../utils/performance";
 import {MessageFlashTypes, showClientFlashMessage} from "../../flash";
-import LockIcon from "./Component/LockIcon";
 import SelectionRect from "./Component/SelectionRect";
 import Transformer from "./Component/Transformer";
 
-// Cette classe s'occupe d'initialiser le canvas avec Konva
 class CanvasManager {
 
     /**
@@ -18,7 +16,6 @@ class CanvasManager {
      * @param saver {SaverInterface}
      */
     constructor(containerId, canvasId = null, saver = new RemoteSaver()) {
-        // console.log(Konva.version);
         const container = document.getElementById(containerId);
         if (!container)
             throw new Error(`Canvas container ${containerId} does not exist.`);
@@ -62,10 +59,8 @@ class CanvasManager {
         const transformer = new Transformer();
         const transformerGroup = new Konva.Group({name: 'transformer-group'});
         const selectionRectangle = new SelectionRect();
-        const lockIcon = new LockIcon();
 
         transformerGroup.add(transformer);
-        transformerGroup.add(lockIcon);
         layerUI.add(transformerGroup);
         layer.add(selectionRectangle);
         stage.add(layer);
@@ -76,7 +71,6 @@ class CanvasManager {
         canvasState.layerUI = layerUI;
         canvasState.transformer = transformer;
         canvasState.selectionRectangle = selectionRectangle;
-        canvasState.lockIcon = lockIcon;
     }
 
     load(canvasData) {
@@ -86,7 +80,6 @@ class CanvasManager {
             canvasState.layerUI = canvasState.stage.findOne('.ui-layer');
             canvasState.transformer = canvasState.stage.findOne('.global-transformer');
             canvasState.selectionRectangle = canvasState.stage.findOne('.selection-rect');
-            canvasState.lockIcon = canvasState.stage.findOne('.lock-icon');
         } catch (error) {
             console.error("Error loading canvas: ", error);
             canvasState.stage = null;
