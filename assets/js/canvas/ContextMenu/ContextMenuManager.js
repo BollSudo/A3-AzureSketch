@@ -5,6 +5,7 @@ import ZIndexHandler from "../Canvas/Handler/ZIndexHandler";
 
 class ContextMenuManager {
     constructor() {
+        this.zIndexHandler = new ZIndexHandler();
         this.menuElement = null;
         this.isVisible = false;
         this.items = [];
@@ -63,13 +64,13 @@ class ContextMenuManager {
             this.items.push({
                 label: 'Mettre au premier plan',
                 enabled: true,
-                action: () => ZIndexHandler.moveToTop(selectedNodes)
+                action: () => this.zIndexHandler.moveToTop(selectedNodes)
             })
 
             this.items.push({
                 label: 'Mettre à l’arrière-plan',
                 enabled: true,
-                action: () => ZIndexHandler.moveToBottom(selectedNodes)
+                action: () => this.zIndexHandler.moveToBottom(selectedNodes)
             })
 
             this.items.push({
