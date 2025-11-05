@@ -49,19 +49,23 @@ class EventManager {
         if (e.evt.button === 2) {
             return;
         }
-        if (e.target === canvasState.lockIcon) return;
 
-        let parent = e.target.getParent();
-        while (parent) {
-            if (parent.getAttr && parent.getAttr('locked')) {
-                canvasState.transformer.nodes([parent]);
-                canvasState.currentSelectedGroup = parent;
-                this.lockHandler.updateLockIcon(canvasState.currentSelectedGroup);
-                canvasState.layer.batchDraw();
-                e.cancelBubble = true;
-                return;
+        let node = e.target;
+        let lockedGroup = null;
+
+        while (node && node !== this.stage) {
+            if (node.name() === 'locked-group' && node.getAttr('locked') === true) {
+                lockedGroup = node;
+                break;
             }
-            parent = parent.getParent();
+            node = node.getParent();
+        }
+
+        if (lockedGroup) {
+            e.cancelBubble = true;
+            canvasState.transformer.nodes([]);
+
+            return;
         }
 
         if (canvasState.activeShapeTool) {
