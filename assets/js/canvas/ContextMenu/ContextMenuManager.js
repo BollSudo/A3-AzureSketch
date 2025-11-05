@@ -64,6 +64,10 @@ class ContextMenuManager {
                 enabled: true,
                 action: () => this.deleteSelection(selectedNodes)
             });
+            const lockItem = this.createLockMenuItems(selectedNodes);
+            if (lockItem) {
+                this.items.push(lockItem);
+            }
         }
 
         if (canvasState.clipboard.length > 0) {
