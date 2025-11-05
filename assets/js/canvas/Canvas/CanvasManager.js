@@ -3,9 +3,11 @@ import canvasState from './CanvasState.js';
 import KonvaJsonLoader from './Loader/KonvaJsonLoader.js';
 import KonvaJsonSerializer from './Saver/Serializer/KonvaJsonSerializer.js';
 import RemoteSaver from "./Saver/RemoteSaver";
-import ToolType from "../Tool/ToolType";
-import { debounce } from "../../utils/performance";
+import {debounce} from "../../utils/performance";
 import {MessageFlashTypes, showClientFlashMessage} from "../../flash";
+import LockIcon from "./Component/LockIcon";
+import SelectionRect from "./Component/SelectionRect";
+import Transformer from "./Component/Transformer";
 
 // Cette classe s'occupe d'initialiser le canvas avec Konva
 class CanvasManager {
@@ -31,16 +33,6 @@ class CanvasManager {
     initialize(canvasData = null) {
         if (canvasData !== null) {
             this.load(canvasData);
-            // Reattach event listeners to shapes (TODO refactor using new EventManager)
-            // for (const shape of canvasState.stage.find('.shape')) {
-            //     shape.on("mousedown", () => {
-            //         if (canvasState.activeActionTool === ToolType.SELECT)
-            //             shape.draggable(true);
-            //     })
-            //     shape.on("mouseup", () => shape.draggable(false));
-            // }
-            // TODO if other listeners associated with loaded content (text...)
-            // TODO laod constraints if necessary
         } else {
             this.createNew();
         }
@@ -65,16 +57,36 @@ class CanvasManager {
             height: this.container.clientHeight,
             draggable: false,
         });
-        const layer = new Konva.Layer();
+        const layer = new Konva.Layer({name: 'main-layer'});
+        const layerUI = new Konva.Layer({name: 'ui-layer'});
+        const transformer = new Transformer();
+        const transformerGroup = new Konva.Group({name: 'transformer-group'});
+        const selectionRectangle = new SelectionRect();
+        const lockIcon = new LockIcon();
+
+        transformerGroup.add(transformer);
+        transformerGroup.add(lockIcon);
+        layerUI.add(transformerGroup);
+        layer.add(selectionRectangle);
         stage.add(layer);
+        stage.add(layerUI);
+
         canvasState.stage = stage;
         canvasState.layer = layer;
+        canvasState.layerUI = layerUI;
+        canvasState.transformer = transformer;
+        canvasState.selectionRectangle = selectionRectangle;
+        canvasState.lockIcon = lockIcon;
     }
 
     load(canvasData) {
         try {
             canvasState.stage = this.loader.load(canvasData, this.container.id);
-            canvasState.layer = canvasState.stage.findOne('Layer');
+            canvasState.layer = canvasState.stage.findOne('.main-layer');
+            canvasState.layerUI = canvasState.stage.findOne('.ui-layer');
+            canvasState.transformer = canvasState.stage.findOne('.global-transformer');
+            canvasState.selectionRectangle = canvasState.stage.findOne('.selection-rect');
+            canvasState.lockIcon = canvasState.stage.findOne('.lock-icon');
         } catch (error) {
             console.error("Error loading canvas: ", error);
             canvasState.stage = null;

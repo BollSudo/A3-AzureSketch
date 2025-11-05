@@ -1,8 +1,13 @@
 // Classe "singleton" qui représente l'etat du canvas
+import Position from "../Geometry2D/Position";
+
 class CanvasState {
     constructor() {
         this.stage = null;
         this.layer = null;
+        this.layerUI = null;
+        this.lockIcon = null;
+        this.currentSelectedGroup = null;
 
         // Outils de dessin
         this.activeShapeTool = null;
@@ -43,6 +48,16 @@ class CanvasState {
 
         // Copier coller
         this.clipboard = [];
+    }
+
+    // Retourne la position du pointeur transformé par l'echelle
+    getTransformedPointerPosition() {
+        const stage = canvasState.stage;
+        const pointer = stage.getPointerPosition();
+        return new Position(
+            (pointer.x - stage.x()) / stage.scaleX(),
+            (pointer.y - stage.y()) / stage.scaleY()
+        );
     }
 }
 
