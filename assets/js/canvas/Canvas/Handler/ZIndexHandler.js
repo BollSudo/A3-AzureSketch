@@ -1,10 +1,10 @@
 class ZIndexHandler {
 
-    static moveToTop(nodes) {
+    moveToTop(nodes) {
         nodes.forEach(node => node.moveToTop());
     }
 
-    static moveToBottom(nodes) {
+    moveToBottom(nodes) {
         nodes.forEach(node => node.moveToBottom());
     }
 }
