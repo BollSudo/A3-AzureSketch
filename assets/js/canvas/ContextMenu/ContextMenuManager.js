@@ -1,6 +1,7 @@
 import canvasState from '../Canvas/CanvasState.js';
 import Konva from 'konva';
 import ToolType from '../Tool/ToolType.js';
+import ZIndexHandler from "../Canvas/Handler/ZIndexHandler";
 
 class ContextMenuManager {
     constructor() {
@@ -57,6 +58,18 @@ class ContextMenuManager {
                 label: 'Copier',
                 enabled: true,
                 action: () => this.copySelection(selectedNodes)
+            })
+
+            this.items.push({
+                label: 'Mettre au premier plan',
+                enabled: true,
+                action: () => ZIndexHandler.moveToTop(selectedNodes)
+            })
+
+            this.items.push({
+                label: 'Mettre à l’arrière-plan',
+                enabled: true,
+                action: () => ZIndexHandler.moveToBottom(selectedNodes)
             })
 
             this.items.push({
