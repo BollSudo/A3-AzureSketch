@@ -52,12 +52,25 @@ class ContextMenuManager {
 
     buildMenuItems(selectedNodes) {
         if (selectedNodes.length > 0) {
-            // On pourrait peut-être refactor ça plus tard pour un code plus propre
-            this.items.push({
-                label: 'Copier',
-                enabled: true,
-                action: () => this.copySelection(selectedNodes)
-            })
+            const isLockedGroup = selectedNodes.length === 1 &&
+                selectedNodes[0].name() === 'locked-group' &&
+                selectedNodes[0].getAttr('locked') === true;
+
+            if (isLockedGroup) {
+                this.items.push({
+                    label: 'Copier',
+                    enabled: true,
+                    action: () => this.copySelectionLocked(selectedNodes)
+                })
+            } else {
+
+                // On pourrait peut-être refactor ça plus tard pour un code plus propre
+                this.items.push({
+                    label: 'Copier',
+                    enabled: true,
+                    action: () => this.copySelection(selectedNodes)
+                })
+            }
 
             this.items.push({
                 label: 'Supprimer',
@@ -255,9 +268,23 @@ class ContextMenuManager {
         canvasState.layer.batchDraw();
     }
 
-    copySelection(selectedNodes) {
+    copySelectionLocked(selectedNodes) {
+        const lockedGroup = selectedNodes[0];
         canvasState.clipboard = [];
 
+        lockedGroup.children.forEach(child => {
+            const nodeConfigToCopy = {
+                type: child.getClassName(),
+                attrs: child.getAttrs(),
+                isFromLockedGroup: true
+            };
+            canvasState.clipboard.push(nodeConfigToCopy);
+        });
+
+    }
+
+    copySelection(selectedNodes) {
+        canvasState.clipboard = [];
         selectedNodes.forEach(node => {
             const nodeConfigToCopy = {
                 type: node.getClassName(),
@@ -276,12 +303,21 @@ class ContextMenuManager {
         const offsetX = 20;
         const offsetY = 20;
 
+        const isPastingLockedGroup = canvasState.clipboard.some(item => item.isFromLockedGroup);
+
         canvasState.clipboard.forEach(nodeConfig => {
             let newNode;
 
             const newAttrs = { ...nodeConfig.attrs };
-            const offsetX = 20;
-            const offsetY = 20;
+
+
+            if (!isPastingLockedGroup) {
+                newAttrs.x = (newAttrs.x || 0) + offsetX;
+                newAttrs.y = (newAttrs.y || 0) + offsetY;
+            } else {
+                newAttrs.x = (newAttrs.x || 0) + 30;
+                newAttrs.y = (newAttrs.y || 0) + 30;
+            }
 
             if (nodeConfig.type === 'Line') {
                 // ????
@@ -290,14 +326,9 @@ class ContextMenuManager {
                         return index % 2 === 0 ? coord + offsetX : coord + offsetY;
                     });
                 }
-
                 newAttrs.strokeScaleEnabled = false;
-
                 newNode = new Konva.Line(newAttrs);
             } else {
-                newAttrs.x = newAttrs.x + offsetX;
-                newAttrs.y = newAttrs.y + offsetY;
-
                 switch (nodeConfig.type) {
                     case 'Circle':
                         newNode = new Konva.Circle(newAttrs);
@@ -322,12 +353,19 @@ class ContextMenuManager {
             // });
             // newNode.on("mouseup", () => newNode.draggable(false));
 
-            canvasState.layer.add(newNode);
-            newNodes.push(newNode);
+
+            if (newNode) {
+                canvasState.layer.add(newNode);
+                newNodes.push(newNode);
+            }
         });
 
-        canvasState.transformer.nodes(newNodes);
-        canvasState.layer.batchDraw();
+        if (isPastingLockedGroup && newNodes.length > 0) {
+            this.lockSelection(newNodes);
+        } else {
+            canvasState.transformer.nodes(newNodes);
+            canvasState.layer.batchDraw();
+        }
     }
 }
 
