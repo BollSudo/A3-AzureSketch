@@ -125,16 +125,6 @@ class ContextMenuManager {
 
         canvasState.transformer.nodes([]);
 
-        const tempGroup = new Konva.Group();
-        layer.add(tempGroup);
-
-        selectedNodes.forEach(node => {
-            const absolutePos = node.getAbsolutePosition();
-            node.setAttr('lockOriginalPos', absolutePos);
-            node.moveTo(tempGroup);
-            node.setAbsolutePosition(absolutePos);
-        });
-
         const lockedGroup = new Konva.Group({
             draggable: true,
             name: "locked-group",
@@ -161,8 +151,6 @@ class ContextMenuManager {
             node.setAttr('lockOriginalPos', null);
             node.draggable(false);
         });
-
-        tempGroup.destroy();
 
         lockedGroup.off('contextmenu');
         lockedGroup.on('contextmenu', (e) => {
