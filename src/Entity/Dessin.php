@@ -118,4 +118,20 @@ class Dessin
         }
         return $this;
     }
+
+    public function getCodePartage(): ?string
+    {
+        return $this->codePartage;
+    }
+
+    public function setCodePartage(?string $codePartage = null): static
+    {
+        if ($codePartage === null) {
+            // Génère un code unique automatiquement
+            $this->codePartage = bin2hex(random_bytes(4));
+        } else {
+            $this->codePartage = $codePartage;
+        }
+        return $this;
+    }
 }
