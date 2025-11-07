@@ -12,7 +12,6 @@ class EventManager {
     constructor() {
         this.stage = canvasState.stage;
 
-        this.lockHandler = new LockHandler();
         this.selectionHandler = new SelectionHandler();
         this.drawingHandler = new DrawingHandler();
         this.deletionHandler = new DeletionHandler();
