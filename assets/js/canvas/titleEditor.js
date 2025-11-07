@@ -1,14 +1,14 @@
 export function enableInlineEdit(containerId) {
     const container = document.getElementById(containerId);
-    const span = container.querySelector('.inline-text');
-    const input = container.querySelector('.input.is-large');
+    const span = container.querySelector('#title-canvas');
+    const input = container.querySelector('#title-canvas-input');
 
     let originalValue = span.textContent.trim();
 
     function cancelEdit() {
         input.value = originalValue;
         input.style.display = 'none';
-        span.style.display = 'inline';
+        span.style.display = 'block';
     }
 
     async function saveTitle() {
@@ -36,7 +36,7 @@ export function enableInlineEdit(containerId) {
     span.addEventListener('click', () => {
         originalValue = span.textContent.trim();
         span.style.display = 'none';
-        input.style.display = 'inline';
+        input.style.display = 'block';
         input.value = originalValue;
         input.focus();
         input.select();
