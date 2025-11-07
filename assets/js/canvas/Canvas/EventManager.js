@@ -4,7 +4,6 @@ import ToolType from "../Tool/ToolType.js";
 import ContextMenuManager from '../ContextMenu/ContextMenuManager.js';
 import DrawingHandler from "./Handler/DrawingHandler";
 import SelectionHandler from "./Handler/SelectionHandler";
-import LockHandler from "./Handler/LockHandler";
 import DeletionHandler from "./Handler/DeletionHandler";
 import ZoomHandler from "./Handler/ZoomHandler";
 

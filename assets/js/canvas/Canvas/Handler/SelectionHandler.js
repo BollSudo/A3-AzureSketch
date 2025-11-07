@@ -1,6 +1,5 @@
 import canvasState from "../CanvasState";
 import Konva from "konva";
-import {UNLOCK_SVG} from "../constants/svg";
 
 class SelectionHandler {
 
