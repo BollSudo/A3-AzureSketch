@@ -9,7 +9,7 @@ class Constraint {
      * @param {string} category from ConstraintCategory
      * @param {string} sourceId uuid of the source node
      * @param {string} targetId uuid of the target node
-     * @param {Array} solvers array of solver functions
+     * @param {Array} solvers array of solver functions with signature f(sourceNode, targetNode)
      * @param {Array} triggers array of Konva trigger events name from TriggerType
      * @param {int} priority priority of the constraint
      * @param {boolean} isVolatile true if the constraint is volatile
