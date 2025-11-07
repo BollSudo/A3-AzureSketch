@@ -1,9 +1,11 @@
 import canvasState from '../Canvas/CanvasState.js';
 import Konva from 'konva';
 import ToolType from '../Tool/ToolType.js';
+import ZIndexHandler from "../Canvas/Handler/ZIndexHandler";
 
 class ContextMenuManager {
     constructor() {
+        this.zIndexHandler = new ZIndexHandler();
         this.menuElement = null;
         this.isVisible = false;
         this.items = [];
@@ -71,6 +73,18 @@ class ContextMenuManager {
                     action: () => this.copySelection(selectedNodes)
                 })
             }
+
+            this.items.push({
+                label: 'Mettre au premier plan',
+                enabled: true,
+                action: () => this.zIndexHandler.moveToTop(selectedNodes)
+            })
+
+            this.items.push({
+                label: 'Mettre à l’arrière-plan',
+                enabled: true,
+                action: () => this.zIndexHandler.moveToBottom(selectedNodes)
+            })
 
             this.items.push({
                 label: 'Supprimer',

@@ -5,19 +5,20 @@ import {UNLOCK_SVG} from "../constants/svg";
 class SelectionHandler {
 
     constructor() {
+        this.selectionStart = null;
     }
 
     startSelection(e) {
         if (e.target !== canvasState.stage) return;
         const pos = canvasState.getTransformedPointerPosition();
+        this.selectionStart = pos;
         canvasState.selectionRectangle.setAttrs({ x: pos.x, y: pos.y, width: 0, height: 0, visible: true });
     }
 
     updateSelection(e) {
         if (!canvasState.selectionRectangle.visible()) return;
         const pos = canvasState.getTransformedPointerPosition();
-        const x1 = canvasState.selectionRectangle.getAttr('x');
-        const y1 = canvasState.selectionRectangle.getAttr('y');
+        const { x: x1, y: y1 } = this.selectionStart;
         const x2 = pos.x;
         const y2 = pos.y;
         canvasState.selectionRectangle.setAttrs({
