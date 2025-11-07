@@ -1,5 +1,5 @@
-import AlignYStrategy from "./Strategy/Alignement/AlignYStrategy";
-import AlignXStrategy from "./Strategy/Alignement/AlignXStrategy";
+import AlignYStrategy from "./Strategy/Alignment/AlignYStrategy";
+import AlignXStrategy from "./Strategy/Alignment/AlignXStrategy";
 import ConstraintType from "./ConstraintType";
 
 /**

@@ -1,5 +1,5 @@
 /**
- * Classe abstraite
+ * Abstract class for constraint validation and creation strategy
  */
 class AbstractConstraintStrategy {
     constructor() {
@@ -9,7 +9,7 @@ class AbstractConstraintStrategy {
     }
 
     /**
-     * Validation des paramètres (si besoin de vérifier la compatibilité entre type contrainte et type de source et target)
+     * Validation of params (if needed to check compatibility between sourceNode, targetNode and ConstraintType)
      * @param {Konva.Node} sourceNode
      * @param {Konva.Node} targetNode
      * @return {boolean}

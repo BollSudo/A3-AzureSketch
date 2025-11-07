@@ -1,5 +1,5 @@
 const ConstraintCategory = {
-    ALIGNEMENT: 'alignement'
+    ALIGNEMENT: 'alignment'
 }
 
 export default ConstraintCategory;
