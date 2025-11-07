@@ -1,4 +1,5 @@
 import canvasState from "../../Canvas/CanvasState";
+import { v4 as uuidv4 } from 'uuid';
 
 class AbstractShapeStrategy {
     constructor() {
@@ -6,6 +7,7 @@ class AbstractShapeStrategy {
             throw new TypeError("Abstract classes " + this.constructor.name + " can't be instantiated directly.");
         }
         this.commonOptions = {
+            id: uuidv4(),
             fill: canvasState.fillColor,
             stroke: canvasState.strokeColor,
             strokeWidth: canvasState.strokeWidth,
