@@ -26,6 +26,7 @@ class CanvasState {
         this.selectedShapeId = null;
         this.isNavigating = false;
         this.activeActionTool = null;
+        this.currentSelection = null;
 
         // Echelle
         this.scale = 1;
