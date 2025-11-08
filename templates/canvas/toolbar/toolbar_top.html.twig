@@ -1,13 +1,13 @@
 <div class="bg-gradient-to-r from-blue-500 to-purple-600 shadow-md p-3 flex space-x-2 border-b border-b-gray-600">
     <div id="title-editor-container" class="relative group">
-        <span id="title-canvas" class="block text-white font-bold px-3 py-1 rounded cursor-pointer hover:bg-white/10 transition duration-300">
+        <span id="title-canvas" class="editable block text-white font-bold px-3 py-1 rounded cursor-pointer hover:bg-white/10 transition duration-300">
             {{ titre }}
         </span>
         <label>
             <input
                     id="title-canvas-input"
                     type="text"
-                    class="input is-large text-white font-bold px-3 py-1 rounded bg-transparent border-2 border-white focus:outline-none transition duration-300"
+                    class="editable input is-large text-white font-bold px-3 py-1 rounded bg-transparent border-2 border-white focus:outline-none transition duration-300"
                     style="display: none;"
                     data-dessin-id="{{ id }}"
                     value="{{ titre }}"

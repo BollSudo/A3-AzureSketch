@@ -3,7 +3,7 @@ import canvasState from "../CanvasState";
 class DeletionHandler {
 
     delete(e) {
-        const { stage, layer, currentSelectedGroup, transformer, lockIcon } = canvasState;
+        const { stage, layer, currentSelectedGroup, transformer } = canvasState;
         const target = e.target;
         if (!target || target === stage || target === layer || !target.hasName('shape')) return;
 
@@ -12,7 +12,6 @@ class DeletionHandler {
         if (currentSelectedGroup?.children.includes(target)) {
             transformer.nodes([]);
             canvasState.currentSelectedGroup = null;
-            lockIcon.visible(false);
         }
 
         layer.draw();

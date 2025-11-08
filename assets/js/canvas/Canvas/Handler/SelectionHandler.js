@@ -1,6 +1,5 @@
 import canvasState from "../CanvasState";
 import Konva from "konva";
-import {UNLOCK_SVG} from "../constants/svg";
 
 class SelectionHandler {
 
@@ -63,7 +62,6 @@ class SelectionHandler {
         canvasState.transformer.nodes([]);
         canvasState.currentSelectedGroup = null;
         this.selectionStart = null;
-        canvasState.lockIcon.visible(false);
         canvasState.layer.batchDraw();
     }
 
@@ -71,7 +69,6 @@ class SelectionHandler {
         shape.draggable(true);
         canvasState.transformer.nodes([shape]);
         canvasState.currentSelectedGroup = null;
-        canvasState.lockIcon.visible(false);
         canvasState.layer.batchDraw();
     }
 
@@ -80,16 +77,6 @@ class SelectionHandler {
         canvasState.transformer.nodes(selected);
         canvasState.currentSelectedGroup = null;
 
-        // update lock icon
-        const transformer = canvasState.transformer;
-        const lockIcon = canvasState.lockIcon;
-        const trRect = transformer.getClientRect();
-
-        lockIcon.visible(true);
-        lockIcon.position({ x: trRect.x + trRect.width + 15, y: trRect.y - 30 });
-        lockIcon.moveToTop();
-        lockIcon.fill('#FFD700');
-        lockIcon.data(UNLOCK_SVG);
 
         canvasState.layer.batchDraw();
     }

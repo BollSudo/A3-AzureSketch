@@ -4,7 +4,6 @@ import ToolType from "../Tool/ToolType.js";
 import ContextMenuManager from '../ContextMenu/ContextMenuManager.js';
 import DrawingHandler from "./Handler/DrawingHandler";
 import SelectionHandler from "./Handler/SelectionHandler";
-import LockHandler from "./Handler/LockHandler";
 import DeletionHandler from "./Handler/DeletionHandler";
 import ZoomHandler from "./Handler/ZoomHandler";
 
@@ -13,7 +12,6 @@ class EventManager {
     constructor() {
         this.stage = canvasState.stage;
 
-        this.lockHandler = new LockHandler();
         this.selectionHandler = new SelectionHandler();
         this.drawingHandler = new DrawingHandler();
         this.deletionHandler = new DeletionHandler();
@@ -55,19 +53,23 @@ class EventManager {
         if (e.evt.button === 2) {
             return;
         }
-        if (e.target === canvasState.lockIcon) return;
 
-        let parent = e.target.getParent();
-        while (parent) {
-            if (parent.getAttr && parent.getAttr('locked')) {
-                canvasState.transformer.nodes([parent]);
-                canvasState.currentSelectedGroup = parent;
-                this.lockHandler.updateLockIcon(canvasState.currentSelectedGroup);
-                canvasState.layer.batchDraw();
-                e.cancelBubble = true;
-                return;
+        let node = e.target;
+        let lockedGroup = null;
+
+        while (node && node !== this.stage) {
+            if (node.name() === 'locked-group' && node.getAttr('locked') === true) {
+                lockedGroup = node;
+                break;
             }
-            parent = parent.getParent();
+            node = node.getParent();
+        }
+
+        if (lockedGroup) {
+            e.cancelBubble = true;
+            canvasState.transformer.nodes([]);
+
+            return;
         }
 
         if (canvasState.activeShapeTool) {
@@ -79,7 +81,6 @@ class EventManager {
             this.selectionHandler.startSelection(e);
         }
     }
-
     handleMouseMove(e) {
         // Cas creation de forme en cours...
         if (canvasState.isDrawing) {
@@ -115,8 +116,6 @@ class EventManager {
             node = node.getParent();
         }
 
-        if (e.target === canvasState.lockIcon) return;
-
         const selectedNodes = canvasState.transformer.nodes();
         if (selectedNodes.includes(e.target)) {
             e.cancelBubble = true;
@@ -126,20 +125,11 @@ class EventManager {
         if (canvasState.activeActionTool === ToolType.DELETE) {
             this.deletionHandler.delete(e)
         }
-
-        setTimeout(() => {
-            const nodes = canvasState.transformer.nodes();
-            const shouldShowLock = canvasState.transformer.visible() &&
-                (nodes.length > 1 || (canvasState.currentSelectedGroup && canvasState.currentSelectedGroup.children.length > 1));
-
-            if (!shouldShowLock) {
-                canvasState.lockIcon.visible(false);
-            }
-        }, 10);
     }
 
+
     handleContextMenu(e) {
-        e.evt.preventDefault(); // Double sécurité
+        e.evt.preventDefault();
         const pointerPosition = canvasState.stage.getPointerPosition();
         const container = canvasState.stage.container();
         const containerRect = container.getBoundingClientRect();
@@ -147,7 +137,26 @@ class EventManager {
             containerRect.left + pointerPosition.x,
             containerRect.top + pointerPosition.y
         );
-        const selectedNodes = canvasState.transformer.nodes();
+
+        const clickedNode = e.target;
+        let selectedNodes = [];
+        let lockedGroup = null;
+
+        let node = clickedNode;
+        while (node && node !== this.stage) {
+            if (node.name() === 'locked-group' && node.getAttr('locked') === true) {
+                lockedGroup = node;
+                break;
+            }
+            node = node.getParent();
+        }
+
+        if (lockedGroup) {
+            selectedNodes = [lockedGroup];
+        } else {
+            selectedNodes = canvasState.transformer.nodes();
+        }
+
         canvasState.contextMenu.show(menuPosition, selectedNodes);
     }
 }

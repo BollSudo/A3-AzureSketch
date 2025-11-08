@@ -1,7 +1,7 @@
 export function enableInlineEdit(containerId) {
     const container = document.getElementById(containerId);
-    const span = container.querySelector('#title-canvas');
-    const input = container.querySelector('#title-canvas-input');
+    const span = container.querySelector('span.editable');
+    const input = container.querySelector('input.editable');
 
     let originalValue = span.textContent.trim();
 
@@ -53,7 +53,3 @@ export function enableInlineEdit(containerId) {
         if (input.style.display !== 'none') cancelEdit();
     });
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-    enableInlineEdit('title-editor-container');
-});
