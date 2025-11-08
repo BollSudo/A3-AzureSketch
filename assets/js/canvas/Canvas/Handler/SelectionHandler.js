@@ -1,10 +1,12 @@
 import canvasState from "../CanvasState";
 import Konva from "konva";
+import TextStrategy from "../../Shape/Strategy/TextStrategy.js";
 
 class SelectionHandler {
 
     constructor() {
         this.selectionStart = null;
+        this.currentTextNode = null;
     }
 
     startSelection(e) {
@@ -59,6 +61,10 @@ class SelectionHandler {
 
     clearSelection() {
         this.resetSelectedShapes();
+        if (this.currentTextNode?._hideLocalTransformer) {
+            this.currentTextNode._hideLocalTransformer();
+        }
+        this.currentTextNode = null;
         canvasState.transformer.nodes([]);
         canvasState.currentSelectedGroup = null;
         this.selectionStart = null;
@@ -66,6 +72,26 @@ class SelectionHandler {
     }
 
     selectSingle(shape) {
+        if (shape.getClassName && shape.getClassName() === 'Text') {
+            TextStrategy.attachToTextNode(shape, false);
+
+            if (this.currentTextNode && this.currentTextNode !== shape) {
+                this.currentTextNode._hideLocalTransformer?.();
+            }
+
+            this.currentTextNode = shape;
+            shape._showLocalTransformer?.(true);
+            canvasState.transformer.nodes([]);
+            canvasState.currentSelectedGroup = null;
+            canvasState.layer.batchDraw();
+            return;
+        }
+
+        if (this.currentTextNode?._hideLocalTransformer) {
+            this.currentTextNode._hideLocalTransformer();
+        }
+        this.currentTextNode = null;
+
         shape.draggable(true);
         canvasState.transformer.nodes([shape]);
         canvasState.currentSelectedGroup = null;
@@ -73,6 +99,11 @@ class SelectionHandler {
     }
 
     selectMultiple(selected) {
+        if (this.currentTextNode?._hideLocalTransformer) {
+            this.currentTextNode._hideLocalTransformer();
+        }
+        this.currentTextNode = null;
+
         selected.forEach(shape => shape.draggable(true));
         canvasState.transformer.nodes(selected);
         canvasState.currentSelectedGroup = null;
