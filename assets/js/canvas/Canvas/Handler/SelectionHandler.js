@@ -15,7 +15,7 @@ class SelectionHandler {
     }
 
     updateSelection(e) {
-        if (!canvasState.selectionRectangle.visible()) return;
+        if ((!canvasState.selectionRectangle.visible()) || this.selectionStart === null) return;
         const pos = canvasState.getTransformedPointerPosition();
         const { x: x1, y: y1 } = this.selectionStart;
         const x2 = pos.x;
@@ -35,11 +35,12 @@ class SelectionHandler {
         const box = canvasState.selectionRectangle.getClientRect();
         const selected = this.getShapesInBox(box);
 
+        this.clearSelection();
         if (selected.length === 0) {
-            this.clearSelection();
             return;
         }
 
+        canvasState.currentSelection = selected;
         if (selected.length > 1) {
             this.selectMultiple(selected);
         } else {
@@ -47,10 +48,20 @@ class SelectionHandler {
         }
     }
 
+    resetSelectedShapes() {
+        if (!canvasState.currentSelection) return;
+        for (const shape of canvasState.currentSelection) {
+            shape.draggable(false);
+        }
+        canvasState.currentSelection = null;
+    }
+
 
     clearSelection() {
+        this.resetSelectedShapes();
         canvasState.transformer.nodes([]);
         canvasState.currentSelectedGroup = null;
+        this.selectionStart = null;
         canvasState.layer.batchDraw();
     }
 

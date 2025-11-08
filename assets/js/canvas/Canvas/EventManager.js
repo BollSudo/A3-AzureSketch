@@ -36,8 +36,14 @@ class EventManager {
         this.stage.on('mousedown', (e) => this.handleMouseDown(e));
         this.stage.on('mousemove', (e) => this.handleMouseMove(e));
         this.stage.on('mouseup', (e) => this.handleMouseUp(e));
+
+        //custom
+        this.stage.on('toolchange', (e) => this.handleToolChange(e));
     }
 
+    handleToolChange(e) {
+        this.selectionHandler.clearSelection();
+    }
 
     handleWheel(e) {
         this.zoomHandler.zoomOnWheel(e);

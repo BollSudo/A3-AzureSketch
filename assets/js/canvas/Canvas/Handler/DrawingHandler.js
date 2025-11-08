@@ -10,8 +10,6 @@ class DrawingHandler {
         canvasState.startPosition = canvasState.getTransformedPointerPosition();
         const shapeFactory = new ShapeFactory();
         canvasState.currentShape = shapeFactory.createShape(canvasState.activeShapeTool, canvasState.startPosition, {});
-        canvasState.currentShape.name('shape');
-        canvasState.currentShape.draggable(true);
         canvasState.layer.add(canvasState.currentShape);
     }
 
