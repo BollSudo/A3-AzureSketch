@@ -2,6 +2,7 @@ import canvasState from '../Canvas/CanvasState.js';
 import Konva from 'konva';
 import ToolType from '../Tool/ToolType.js';
 import ZIndexHandler from "../Canvas/Handler/ZIndexHandler";
+import TextStrategy from "../Shape/Strategy/TextStrategy.js";
 
 class ContextMenuManager {
     constructor() {
@@ -193,6 +194,9 @@ class ContextMenuManager {
                     case 'Ellipse':
                         newNode = new Konva.Ellipse(newAttrs);
                         break;
+                    case 'Text':
+                        newNode = new Konva.Text(newAttrs);
+                        break;
                     default:
                         return;
                 }
@@ -208,6 +212,11 @@ class ContextMenuManager {
             // newNode.on("mouseup", () => newNode.draggable(false));
 
             canvasState.layer.add(newNode);
+
+            if (nodeConfig.type === 'Text') {
+                TextStrategy.attachToTextNode(newNode, false);
+            }
+
             newNodes.push(newNode);
         });
 
