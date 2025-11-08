@@ -1,6 +1,5 @@
 import canvasState from "../CanvasState";
 import Konva from "konva";
-import { UNLOCK_SVG } from "../constants/svg";
 import TextStrategy from "../../Shape/Strategy/TextStrategy.js";
 
 class SelectionHandler {
@@ -62,9 +61,9 @@ class SelectionHandler {
 
     clearSelection() {
         this.resetSelectedShapes();
-        //if (this.currentTextNode?._hideLocalTransformer) {
-        //    this.currentTextNode._hideLocalTransformer();
-        //}
+        if (this.currentTextNode?._hideLocalTransformer) {
+            this.currentTextNode._hideLocalTransformer();
+        }
         this.currentTextNode = null;
         canvasState.transformer.nodes([]);
         canvasState.currentSelectedGroup = null;
@@ -84,7 +83,6 @@ class SelectionHandler {
             shape._showLocalTransformer?.(true);
             canvasState.transformer.nodes([]);
             canvasState.currentSelectedGroup = null;
-            canvasState.lockIcon.visible(false);
             canvasState.layer.batchDraw();
             return;
         }
