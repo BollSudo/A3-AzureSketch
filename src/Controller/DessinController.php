@@ -67,4 +67,26 @@ final class DessinController extends AbstractController
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 
+    #[IsGranted(attribute: 'DESSIN_EDIT', subject: 'dessin')]
+    #[Route('/dessins/{id}/maj', name: 'miseAJourDessin', options: ['expose' => true], methods: ['PATCH'])]
+    public function miseAJourDessin(Request $request, Dessin $dessin, EntityManagerInterface $entityManager): JsonResponse
+    {
+        try {
+            $data = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
+            $titre = $data['titre'] ?? null;
+            if (empty($titre) || !is_string($titre)) {
+                return new JsonResponse(['error' => 'Le titre ne peut pas être vide'], Response::HTTP_BAD_REQUEST);
+            }
+            $titre = trim($titre);
+            if (strlen($titre) < 3 || strlen($titre) > 255) {
+                return new JsonResponse(['error' => 'Le format du titre n\'est pas bon'], Response::HTTP_BAD_REQUEST);
+            }
+
+            $dessin->setTitre($titre);
+            $entityManager->flush();
+            return new JsonResponse(null, Response::HTTP_NO_CONTENT);
+        } catch (\Exception $e) {
+            return new JsonResponse(['error' => 'Erreur: ' . $e->getMessage()], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
 }
