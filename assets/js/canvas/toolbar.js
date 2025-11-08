@@ -48,20 +48,15 @@ function createActionButton(actionName) {
     return button;
 }
 
-function clearAllSelections() {
+function deactivateAllTools() {
     // Désactiver tous les outils
     document.querySelectorAll('.tool-shape-btn, .tool-action-btn').forEach(btn => btn.classList.remove('active'));
     canvasState.activeShapeTool = null;
     canvasState.activeActionTool = null;
-
-    // Cacher le transformer
-    if (canvasState.transformer) {
-        canvasState.transformer.nodes([]);
-    }
 }
 
 function activateTool(button, toolType, isActionTool) {
-    clearAllSelections();
+    deactivateAllTools();
     button.classList.add('active');
 
     if (isActionTool) {
@@ -69,6 +64,7 @@ function activateTool(button, toolType, isActionTool) {
     } else {
         canvasState.activeShapeTool = toolType;
     }
+    canvasState.stage.fire("toolchange", { type: toolType });
 }
 
 function applyFillColorToAllNextForm(color) {
@@ -158,7 +154,7 @@ function setupToolbar() {
     document.querySelectorAll('.tool-shape-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             if (btn.classList.contains('active')) {
-                clearAllSelections();
+                deactivateAllTools();
             } else {
                 activateTool(btn, btn.dataset.shapeName, false);
             }
@@ -169,7 +165,7 @@ function setupToolbar() {
     document.querySelectorAll('.tool-action-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             if (btn.classList.contains('active')) {
-                clearAllSelections();
+                deactivateAllTools();
             } else {
                 activateTool(btn, btn.dataset.actionName, true);
             }
