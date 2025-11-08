@@ -8,6 +8,7 @@ import {MessageFlashTypes, showClientFlashMessage} from "../../flash";
 import LockIcon from "./Component/LockIcon";
 import SelectionRect from "./Component/SelectionRect";
 import Transformer from "./Component/Transformer";
+import TextStrategy from "../Shape/Strategy/TextStrategy.js";
 
 // Cette classe s'occupe d'initialiser le canvas avec Konva
 class CanvasManager {
@@ -87,11 +88,33 @@ class CanvasManager {
             canvasState.transformer = canvasState.stage.findOne('.global-transformer');
             canvasState.selectionRectangle = canvasState.stage.findOne('.selection-rect');
             canvasState.lockIcon = canvasState.stage.findOne('.lock-icon');
+            
+            // Reattach transformers and event handlers to text nodes
+            // Text nodes lose their transformers and event handlers when loaded from JSON
+            this.reattachTextNodes();
         } catch (error) {
             console.error("Error loading canvas: ", error);
             canvasState.stage = null;
             showClientFlashMessage("Erreur lors du chargement du dessin", MessageFlashTypes.DANGER);
         }
+    }
+
+    /**
+     * Reattach transformers and event handlers to all text nodes in the layer
+     * This is necessary because transformers and event handlers are not serialized with Konva nodes
+     */
+    reattachTextNodes() {
+        if (!canvasState.layer) {
+            return;
+        }
+
+        // Find all text nodes in the layer
+        const textNodes = canvasState.layer.find('Text');
+        
+        // Reattach transformers and event handlers to each text node
+        textNodes.forEach(textNode => {
+            TextStrategy.reattachToTextNode(textNode);
+        });
     }
 
     async save(withFlash = false) {
