@@ -2,8 +2,127 @@ import AbstractShapeStrategy from "./AbstractShapeStrategy.js";
 import Konva from "konva";
 import canvasState from "../../Canvas/CanvasState.js";
 import ToolType from "../../Tool/ToolType.js";
+import TextTransformer from "../../Canvas/Component/TextTransformer.js";
+import { createTextOverlay } from "./Text/TextOverlay.js";
 
 class TextStrategy extends AbstractShapeStrategy {
+    /**
+     * Attach transformer and event handlers to a text node
+     * @param {Konva.Text} textNode - The text node to attach functionality to
+     * @param {boolean} openEditorImmediately - Whether to open the editor immediately (for new text)
+     */
+    static attachToTextNode(textNode, openEditorImmediately = false) {
+        TextStrategy.ensureTextNodeInitialization(textNode);
+
+        if (openEditorImmediately) {
+            setTimeout(() => {
+                if (canvasState.activeActionTool !== ToolType.SELECT) {
+                    textNode._enterEditMode?.();
+                }
+            }, 0);
+        }
+    }
+
+    static ensureTextNodeInitialization(textNode) {
+        if (textNode._textInitialized) {
+            return;
+        }
+
+        const layer = canvasState.layer;
+        const textTransformer = new TextTransformer(textNode, layer);
+        const transformerInstance = textTransformer?._textTransformerInstance;
+
+        const showLocalTransformer = (force = false) => transformerInstance?.show(force);
+        const hideLocalTransformer = () => transformerInstance?.hide();
+
+        textNode._localTransformer = textTransformer;
+        textNode.draggable(false);
+        textNode.isEditing = false;
+        textNode._activeTextarea = null;
+        textNode.updateTextareaPosition = null;
+        textNode.exitEditMode = null;
+        textNode._showLocalTransformer = showLocalTransformer;
+        textNode._hideLocalTransformer = hideLocalTransformer;
+
+        const enterEditMode = TextStrategy.createEnterEditMode(
+            textNode,
+            showLocalTransformer,
+            hideLocalTransformer
+        );
+
+        textNode._enterEditMode = enterEditMode;
+
+        textNode.off('dblclick dbltap');
+        textNode.on('dblclick dbltap', () => {
+            TextStrategy.deactivateSelectTool();
+            enterEditMode();
+        });
+
+        textNode.off('mousedown mouseup');
+        textNode.on('mousedown', () => {
+            if (canvasState.activeActionTool === ToolType.SELECT) {
+                hideLocalTransformer();
+                textNode.draggable(true);
+            }
+        });
+        textNode.on('mouseup', () => textNode.draggable(false));
+
+        textNode._textInitialized = true;
+    }
+
+    static deactivateSelectTool() {
+        if (canvasState.activeActionTool !== ToolType.SELECT) {
+            return;
+        }
+
+        canvasState.activeActionTool = null;
+
+        if (canvasState.transformer) {
+            canvasState.transformer.nodes([]);
+        }
+
+        document
+            .querySelectorAll('.tool-action-btn')
+            .forEach((button) => {
+                if (button.dataset.actionName === ToolType.SELECT) {
+                    button.classList.remove('active');
+                }
+            });
+    }
+
+    /**
+     * Create the enterEditMode function for a text node
+     * @param {Konva.Text} textNode - The text node
+     * @param {Function} showLocalTransformer - Function to show the transformer
+     * @param {Function} hideLocalTransformer - Function to hide the transformer
+     * @returns {Function} The enterEditMode function
+     */
+    static createEnterEditMode(textNode, showLocalTransformer, hideLocalTransformer) {
+        const layer = canvasState.layer;
+
+        return () => {
+            if (canvasState.activeActionTool === ToolType.SELECT) {
+                return;
+            }
+
+            if (textNode.isEditing) {
+                return;
+            }
+
+            textNode.isEditing = true;
+
+            const overlay = createTextOverlay({
+                textNode,
+                layer,
+                showTransformer: showLocalTransformer,
+                hideTransformer: hideLocalTransformer,
+            });
+
+            textNode.updateTextareaPosition = overlay.updatePosition;
+            textNode.exitEditMode = overlay.exitEditMode;
+        };
+    }
+
     create(position, options = {}) {
         const stage = canvasState.stage;
         const layer = canvasState.layer;
@@ -20,247 +139,60 @@ class TextStrategy extends AbstractShapeStrategy {
             name: this.commonOptions.name || 'shape',
             width: options.width || 200,
             padding: options.padding || 0,
+            lineHeight: options.lineHeight || 1.2,
+            align: options.align || 'left',
         });
 
-        // Transformer local pour le texte (ancres middle-left / middle-right pour largeur, rotation possible via le bounding box)
-        // Caché par défaut, affiché au double-clic ou pendant l'édition quand aucun outil SELECT n'est actif
-        const tr = new Konva.Transformer({
-            node: text,
-            enabledAnchors: ['middle-left', 'middle-right'],
-            boundBoxFunc: function (oldBox, newBox) {
-                newBox.width = Math.max(30, newBox.width);
-                return newBox;
-            },
-            rotateEnabled: true,
-            visible: false,
-        });
-        layer.add(tr);
-        
-        // Stocker la référence au transformer local dans le texte pour y accéder depuis EventManager
-        text._localTransformer = tr;
-        
-        // Le texte sera déplaçable via le transformer (le bounding box du transformer permet le déplacement)
-        // On désactive le dragging direct pour éviter les conflits avec le transformer
-        text.draggable(false);
-
-        // comportement de transform pour le transformer local (redimensionnement largeur)
-        text.on('transform', function () {
-            // Seulement si le transform vient du transformer local
-            if (tr.visible() && canvasState.activeActionTool !== ToolType.SELECT) {
-                this.setAttrs({
-                    width: this.width() * this.scaleX(),
-                    scaleX: 1,
-                });
-                layer.batchDraw();
-            }
-        });
-
-        // Fonction pour afficher le transformer local (seulement si pas d'outil SELECT actif)
-        const showLocalTransformer = () => {
-            if (canvasState.activeActionTool !== ToolType.SELECT) {
-                // Cacher le transformer global si actif
-                if (canvasState.transformer) {
-                    canvasState.transformer.nodes([]);
-                }
-                tr.show();
-                tr.forceUpdate();
-                // Activer le dragging pour permettre le déplacement via le bounding box
-                text.draggable(true);
-                layer.batchDraw();
-            }
-        };
-
-        // Fonction pour cacher le transformer local
-        const hideLocalTransformer = () => {
-            tr.hide();
-            // Désactiver le dragging quand le transformer n'est pas visible
-            text.draggable(false);
-            layer.batchDraw();
-        };
-
-        const openEditor = () => {
-            // Si l'outil SELECT est actif, ne pas ouvrir l'éditeur
-            if (canvasState.activeActionTool === ToolType.SELECT) {
-                return;
-            }
+        const setRotationOffset = () => {
+            const width = text.width();
+            const height = text.height();
             
-            // Afficher le transformer avant d'ouvrir l'éditeur
-            showLocalTransformer();
+            const currentAbsolutePos = text.getAbsolutePosition();
             
-            // Cacher seulement le texte pendant l'édition, garder le transformer visible
-            text.hide();
-
-            const textPosition = text.absolutePosition();
-            const stageBox = stage.container().getBoundingClientRect();
-
-            const areaPosition = {
-                x: stageBox.left + textPosition.x,
-                y: stageBox.top + textPosition.y,
-            };
-
-            const textarea = document.createElement('textarea');
-            document.body.appendChild(textarea);
-
-            textarea.value = text.text();
-            textarea.style.position = 'absolute';
-            textarea.style.top = areaPosition.y + 'px';
-            textarea.style.left = areaPosition.x + 'px';
-            textarea.style.width = Math.max(30, text.width() - text.padding() * 2) + 'px';
-            textarea.style.height = Math.max(24, text.height() - text.padding() * 2) + 5 + 'px';
-            textarea.style.fontSize = text.fontSize() + 'px';
-            textarea.style.lineHeight = text.lineHeight();
-            textarea.style.fontFamily = text.fontFamily();
-            textarea.style.border = 'none';
-            textarea.style.padding = '0px';
-            textarea.style.margin = '0px';
-            textarea.style.overflow = 'hidden';
-            textarea.style.background = 'none';
-            textarea.style.outline = 'none';
-            textarea.style.resize = 'none';
-            textarea.style.textAlign = text.align();
-            textarea.style.color = text.fill();
-            textarea.style.transformOrigin = 'left top';
-            textarea.style.zIndex = '9999'; // S'assurer que le textarea est au-dessus du transformer
-
-            const rotation = text.rotation();
-            let transform = '';
-            if (rotation) {
-                transform += 'rotateZ(' + rotation + 'deg)';
-            }
-            transform += 'translateY(-' + 2 + 'px)';
-            textarea.style.transform = transform;
-
-            // ajuster la hauteur au contenu
-            textarea.style.height = 'auto';
-            textarea.style.height = (textarea.scrollHeight + 3) + 'px';
-
-            textarea.focus();
-            textarea.select();
-
-            // Flag pour ignorer le premier clic (qui pourrait être le clic de création)
-            let isEditorJustOpened = true;
+            text.offsetX(width / 2);
+            text.offsetY(height / 2);
             
-            function removeTextarea(save = true) {
-                if (save) {
-                    text.text(textarea.value);
-                }
-                if (textarea.parentNode) textarea.parentNode.removeChild(textarea);
-                window.removeEventListener('click', handleOutsideClick);
-                window.removeEventListener('touchstart', handleOutsideClick);
-
-                // Si le texte est vide après l'édition, le supprimer automatiquement
-                if (save && (!text.text() || text.text().trim() === '')) {
-                    tr.destroy();
-                    text.destroy();
-                    layer.batchDraw();
-                    return;
-                }
-
-                text.show();
-                // Cacher le transformer local après l'édition
-                hideLocalTransformer();
-            }
-
-            function setTextareaWidth(newWidth = 0) {
-                if (!newWidth) {
-                    newWidth = (text.placeholder ? text.placeholder.length : 0) * text.fontSize();
-                }
-                textarea.style.width = Math.max(30, newWidth) + 'px';
-            }
-
-            textarea.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                    text.text(textarea.value);
-                    removeTextarea(true);
-                }
-                if (e.key === 'Escape') {
-                    removeTextarea(false);
-                }
+            text.position({
+                x: currentAbsolutePos.x,
+                y: currentAbsolutePos.y
             });
-
-            textarea.addEventListener('keydown', function () {
-                const scale = text.getAbsoluteScale().x;
-                setTextareaWidth(text.width() * scale);
-                textarea.style.height = 'auto';
-                textarea.style.height = (textarea.scrollHeight + text.fontSize()) + 'px';
-            });
-
-            function handleOutsideClick(e) {
-                // Ignorer le premier clic après l'ouverture de l'éditeur (qui pourrait être le clic de création)
-                if (isEditorJustOpened) {
-                    isEditorJustOpened = false;
-                    return;
-                }
-                
-                // Ne pas fermer l'éditeur si on clique sur le textarea
-                // Les clics sur le transformer Konva ne déclenchent pas cet événement (ils sont dans le canvas)
-                if (e.target !== textarea) {
-                    text.text(textarea.value);
-                    removeTextarea(true);
-                }
-            }
-
-            // Ajouter un délai pour éviter que le clic de création ne ferme immédiatement l'éditeur
-            setTimeout(() => {
-                // Réinitialiser le flag après un court délai pour permettre l'édition
-                setTimeout(() => {
-                    isEditorJustOpened = false;
-                }, 200);
-                
-                window.addEventListener('click', handleOutsideClick);
-                window.addEventListener('touchstart', handleOutsideClick);
-            }, 100);
         };
-
-        // Double-clic : afficher le transformer local et ouvrir l'éditeur
-        text.on('dblclick dbltap', () => {
-            // Si l'outil SELECT est actif, le désélectionner d'abord
-            if (canvasState.activeActionTool === ToolType.SELECT) {
-                // Désélectionner l'outil SELECT
-                canvasState.activeActionTool = null;
-                
-                // Cacher le transformer global et désélectionner le bouton SELECT dans la toolbar
-                if (canvasState.transformer) {
-                    canvasState.transformer.nodes([]);
-                }
-                
-                // Désélectionner visuellement le bouton SELECT dans la toolbar
-                document.querySelectorAll('.tool-action-btn').forEach(button => {
-                    if (button.dataset.actionName === ToolType.SELECT) {
-                        button.classList.remove('active');
-                    }
-                });
-            }
-            
-            // Afficher le transformer local et ouvrir l'éditeur
-            showLocalTransformer();
-            openEditor();
-        });
-
-        // Ouvrir l'éditeur immédiatement après création (comportement souhaité lors de création)
+        
         setTimeout(() => {
-            if (canvasState.activeActionTool !== ToolType.SELECT) {
-                showLocalTransformer();
-                openEditor();
+            if (text.getLayer()) {
+                setRotationOffset();
+                if (text._localTransformer) {
+                    text._localTransformer.forceUpdate();
+                }
+                layer.batchDraw();
             }
         }, 0);
 
-        // gestion des listeners de dragging : seulement avec l'outil SELECT
-        text.on("mousedown", () => {
-            if (canvasState.activeActionTool === ToolType.SELECT) {
-                // Cacher le transformer local si visible
-                hideLocalTransformer();
-                text.draggable(true);
-            }
-        });
-        text.on("mouseup", () => text.draggable(false));
+        // Attach transformer and event handlers
+        TextStrategy.attachToTextNode(text, true); // true = open editor immediately for new text
+
+        // Text has fixed size on creation - finish drawing immediately
+        // This prevents mouse movement from resizing the text
+        canvasState.isDrawing = false;
 
         return text;
     }
 
     update(shape, startPos, currPos) {
-        const width = Math.abs(currPos.x - startPos.x);
-        if (width > 10) shape.width(width);
+        // Text has fixed size on creation - don't update based on mouse movement
+        // This method is called but we ignore it for text
+        return;
+    }
+
+    /**
+     * Reattach transformer and event handlers to an existing text node
+     * This is used when loading drawings from JSON, as transformers and event handlers
+     * are not serialized with Konva nodes
+     * @param {Konva.Text} textNode - The text node to reattach functionality to
+     */
+    static reattachToTextNode(textNode) {
+        // Just call attachToTextNode - it handles everything
+        TextStrategy.attachToTextNode(textNode, false); // false = don't open editor immediately for loaded text
     }
 }
 
