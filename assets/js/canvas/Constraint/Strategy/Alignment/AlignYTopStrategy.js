@@ -1,24 +1,25 @@
 import AbstractConstraintStrategy from "../AbstractConstraintStrategy.js";
 import Constraint from "../../Constraint.js";
 import ConstraintType from "../../ConstraintType";
-import ConstraintCategory from "../../ConstraintCategory";
+import ConstraintGroup from "../../ConstraintGroup";
 import TriggerType from "../../TriggerType";
 
-const alignX = (sourceNode, targetNode) => targetNode.x(sourceNode.x());
+// TODO maybe store r-methods in one class if reused a lot
+const alignYTop = (sourceNode, targetNode) => targetNode.y(sourceNode.y());
 
-export default class AlignXStrategy extends AbstractConstraintStrategy {
+export default class AlignYTopStrategy extends AbstractConstraintStrategy {
     create(sourceNode, targetNode) {
-        const type = ConstraintType.ALIGN_X;
+        const type = ConstraintType.ALIGNMENT.constraints.ALIGN_Y_TOP;
         const sourceId = sourceNode.id();
         const targetId = targetNode.id();
         return new Constraint({
             id: `${sourceId}_${type}_${targetId}`,
             type: type,
-            category: ConstraintCategory.ALIGNEMENT,
+            category: ConstraintGroup.ALIGNEMENT,
             priority: 0,
             sourceId: sourceId,
             targetId: targetId,
-            solvers: [alignX],
+            solvers: [alignYTop],
             triggers: [TriggerType.DRAG_MOVE]
         });
     }

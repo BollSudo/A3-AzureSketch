@@ -1,5 +1,5 @@
-import AlignYStrategy from "./Strategy/Alignment/AlignYStrategy";
-import AlignXStrategy from "./Strategy/Alignment/AlignXStrategy";
+import AlignYTopStrategy from "./Strategy/Alignment/AlignYTopStrategy";
+import AlignXLeftStrategy from "./Strategy/Alignment/AlignXLeftStrategy";
 import ConstraintType from "./ConstraintType";
 
 /**
@@ -7,8 +7,8 @@ import ConstraintType from "./ConstraintType";
  */
 class ConstraintFactory {
     static strategies = {
-        [ConstraintType.ALIGN_X]: AlignXStrategy,
-        [ConstraintType.ALIGN_Y]: AlignYStrategy,
+        [ConstraintType.ALIGNMENT.constraints.ALIGN_X_LEFT]: AlignXLeftStrategy,
+        [ConstraintType.ALIGNMENT.constraints.ALIGN_Y_TOP]: AlignYTopStrategy,
     };
 
     /**
