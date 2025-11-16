@@ -36,7 +36,7 @@ function createConstraintButtons() {
 function createConstraintButtonContainer(constraintGeneralType) {
     const container = document.createElement('div');
     container.id = `constraint-${constraintGeneralType}-container`;
-    container.className = 'flex flex-col items-center space-y-3 bg-gray-50 rounded-lg p-2 w-full';
+    container.className = 'flex flex-col space-y-3 bg-gray-50 rounded-lg p-2 w-full';
 
     const titleContainer = document.createElement('span');
     titleContainer.innerText = constraintGeneralType;
@@ -45,7 +45,7 @@ function createConstraintButtonContainer(constraintGeneralType) {
 
     const buttonContainer = document.createElement('div');
     buttonContainer.id = `constraint-${constraintGeneralType}-button-container`;
-    buttonContainer.className = 'flex flex-wrap justify-center';
+    buttonContainer.className = 'flex flex-wrap items-center gap-2';
     container.appendChild(buttonContainer);
 
     return container;
@@ -111,4 +111,4 @@ function updateConstraintLabel() {
     label.textContent = canvasState.constraintType ? `Contrainte: ${canvasState.constraintType}` : "Aucune contrainte";
 }
 
-export { setupConstraintsTools }
+export { setupConstraintsTools, updateConstraintLabel };

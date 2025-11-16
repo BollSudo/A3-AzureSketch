@@ -3,6 +3,7 @@ import svgShapeIconInjectors from "./Shape/utils/svgShapeIconInjectors.js";
 import canvasState from "./Canvas/CanvasState.js";
 import ToolType from "./Tool/ToolType.js";
 import svgToolIconInjectors from "./Tool/utils/svgToolIconInjectors.js";
+import {updateConstraintLabel} from "./constraintsTools";
 
 const toolShapeButtonTemplate = document.getElementById('tool-shape-template');
 const toolActionButtonTemplate = document.getElementById('tool-action-template');
@@ -54,6 +55,8 @@ function deactivateAllTools() {
     document.querySelectorAll('.tool-shape-btn, .tool-action-btn').forEach(btn => btn.classList.remove('active'));
     canvasState.activeShapeTool = null;
     canvasState.activeActionTool = null;
+    canvasState.constraintType = null;
+    updateConstraintLabel();
 }
 
 function activateTool(button, toolType, isActionTool) {

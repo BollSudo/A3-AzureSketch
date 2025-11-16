@@ -1,13 +1,13 @@
 const ConstraintType = {
     ALIGNMENT: {
-        name: 'alignment',
+        name: 'Alignement',
         constraints: {
             ALIGN_X_LEFT: 'align-x-left',
             ALIGN_Y_TOP: 'align-y-top',
         }
     },
     DIMENSION: {
-        name: 'dimension',
+        name: 'Dimension',
         constraints: {
             EQUAL_WIDTH: 'equal_width',
             EQUAL_HEIGHT: 'equal_height',
