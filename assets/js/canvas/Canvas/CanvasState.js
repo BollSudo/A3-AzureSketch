@@ -6,7 +6,8 @@ class CanvasState {
         this.stage = null;
         this.layer = null;
         this.layerUI = null;
-
+        this.currentSelectedGroup = null;
+        this.constraintType = null;
 
         // Outils de dessin
         this.activeShapeTool = null;

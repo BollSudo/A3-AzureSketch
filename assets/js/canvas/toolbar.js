@@ -39,6 +39,7 @@ function createActionButtons() {
 function createActionButton(actionName) {
     const clone = toolActionButtonTemplate.content.cloneNode(true);
     const button = clone.querySelector('button.tool-action-btn');
+    button.id = `tool-${actionName}-btn`;
     button.dataset.actionName = actionName;
     const svg = button.querySelector('svg');
     const iconInjectorFn = svgToolIconInjectors[actionName];
@@ -164,9 +165,8 @@ function setupToolbar() {
     // Gestion des clics sur les boutons d'action
     document.querySelectorAll('.tool-action-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            if (btn.classList.contains('active')) {
+            if (!btn.classList.contains('active')) {
                 deactivateAllTools();
-            } else {
                 activateTool(btn, btn.dataset.actionName, true);
             }
         });
