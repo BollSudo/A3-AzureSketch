@@ -45,7 +45,7 @@ class EventManager {
 
     handleToolChange(e) {
         this.selectionHandler.clearSelection();
-        this.constraintHandler.deselectAllShapes();
+        this.constraintHandler.resetTool();
     }
 
     handleWheel(e) {
