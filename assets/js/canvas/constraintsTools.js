@@ -84,12 +84,12 @@ function attachListeners() {
 
     document.querySelectorAll(".constraint-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-            canvasState.currentConstraint = btn.dataset.actionName;
+            canvasState.constraintType = btn.dataset.actionName;
             highlightCurrentConstraint();
             updateConstraintLabel();
             popup.classList.add("hidden");
 
-            // console.log(canvasState.currentConstraint);
+            // console.log(canvasState.constraintType);
             // console.log(canvasState.activeActionTool);
         });
     });
@@ -98,7 +98,7 @@ function attachListeners() {
 
 function highlightCurrentConstraint() {
     document.querySelectorAll(".constraint-btn").forEach((btn) => {
-        if (btn.dataset.actionName === canvasState.currentConstraint) {
+        if (btn.dataset.actionName === canvasState.constraintType) {
             btn.classList.add("ring-2", "ring-blue-500", "bg-blue-50");
         } else {
             btn.classList.remove("ring-2", "ring-blue-500", "bg-blue-50");
@@ -108,7 +108,7 @@ function highlightCurrentConstraint() {
 
 function updateConstraintLabel() {
     const label = document.getElementById("current-constraint-label");
-    label.textContent = canvasState.currentConstraint ? `Contrainte: ${canvasState.currentConstraint}` : "Aucune contrainte";
+    label.textContent = canvasState.constraintType ? `Contrainte: ${canvasState.constraintType}` : "Aucune contrainte";
 }
 
 export { setupConstraintsTools }

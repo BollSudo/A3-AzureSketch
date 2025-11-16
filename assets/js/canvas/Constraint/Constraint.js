@@ -6,7 +6,7 @@ class Constraint {
     /**
      * @param {string} id
      * @param {string} type from ConstraintType
-     * @param {string} category from ConstraintCategory
+     * @param {string} group from ConstraintGroup
      * @param {string} sourceId uuid of the source node
      * @param {string} targetId uuid of the target node
      * @param {Array} solvers array of solver functions with signature f(sourceNode, targetNode)
@@ -14,10 +14,10 @@ class Constraint {
      * @param {int} priority priority of the constraint
      * @param {boolean} isVolatile true if the constraint is volatile
      */
-    constructor({ id, type, category, sourceId, targetId, solvers, triggers, priority = 0, isVolatile = false }) {
+    constructor({ id, type, group, sourceId, targetId, solvers, triggers, priority = 0, isVolatile = false }) {
         this.id = id;
         this.type = type;
-        this.category = category;
+        this.group = group;
         this.priority = priority;
         this.sourceId = sourceId;
         this.targetId = targetId;
