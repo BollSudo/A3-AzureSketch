@@ -56,32 +56,38 @@ class CanvasManager {
             draggable: false,
         });
         const layer = new Konva.Layer({name: 'main-layer'});
-        const layerUI = new Konva.Layer({name: 'ui-layer'});
-        const transformer = new Transformer();
-        const transformerGroup = new Konva.Group({name: 'transformer-group'});
         const selectionRectangle = new SelectionRect();
 
-        transformerGroup.add(transformer);
-        layerUI.add(transformerGroup);
         layer.add(selectionRectangle);
         stage.add(layer);
-        stage.add(layerUI);
 
         canvasState.stage = stage;
         canvasState.layer = layer;
+        canvasState.selectionRectangle = selectionRectangle;
+
+        this.initializeUILayer(stage);
+    }
+
+    initializeUILayer(stage) {
+        const layerUI = new Konva.Layer({name: 'ui-layer'});
+        const transformer = new Transformer();
+        const transformerGroup = new Konva.Group({name: 'transformer-group'});
+
+        transformerGroup.add(transformer);
+        layerUI.add(transformerGroup);
+        stage.add(layerUI);
+
         canvasState.layerUI = layerUI;
         canvasState.transformer = transformer;
-        canvasState.selectionRectangle = selectionRectangle;
     }
 
     load(canvasData) {
         try {
             canvasState.stage = this.loader.load(canvasData, this.container.id);
             canvasState.layer = canvasState.stage.findOne('.main-layer');
-            canvasState.layerUI = canvasState.stage.findOne('.ui-layer');
-            canvasState.transformer = canvasState.stage.findOne('.global-transformer');
             canvasState.selectionRectangle = canvasState.stage.findOne('.selection-rect');
 
+            this.initializeUILayer(canvasState.stage);
             // Reattach transformers and event handlers to text nodes
             // Text nodes lose their transformers and event handlers when loaded from JSON
             this.reattachTextNodes();
@@ -112,7 +118,26 @@ class CanvasManager {
 
     async save(withFlash = false) {
         try {
-            const serializedData = this.serializer.serialize(canvasState.stage)
+            // EXCLUDE UI LAYER FROM SAVE
+            const shapeLayers = canvasState.stage.children.filter(
+                layer => layer !== canvasState.layerUI
+            );
+
+            const tempContainer = document.createElement('div');
+            const tempStage = new Konva.Stage({
+                container: tempContainer,
+                width: canvasState.stage.width(),
+                height: canvasState.stage.height(),
+                draggable: false,
+            });
+
+            tempStage.x(canvasState.stage.x());
+            tempStage.y(canvasState.stage.y());
+            tempStage.scaleX(canvasState.stage.scaleX());
+            tempStage.scaleY(canvasState.stage.scaleY());
+            shapeLayers.forEach(layer => tempStage.add(layer.clone({})));
+
+            const serializedData = this.serializer.serialize(tempStage);
             await this.saver.save(serializedData, this.canvasId);
             if (withFlash) showClientFlashMessage("Dessin sauvegardé", MessageFlashTypes.SUCCESS);
         } catch (error) {
