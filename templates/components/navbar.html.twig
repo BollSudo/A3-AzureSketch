@@ -14,7 +14,7 @@
 
         <a href="{{ asset('img/utilisateurs/' ~ photo) }}" target="_blank" class="mr-auto">
             <img
-                    src="{{ asset('img/utilisateurs/' ~ (app.user ? "uploads/" ~ (app.user.nomPhotoProfil ?? "anonyme.jpg") : 'anonyme.jpg')) }}"
+                    src="{{ asset('img/utilisateurs/' ~ photo) }}"
                     alt="Photo de profil de {{ app.user ? app.user.login : 'anonyme' }}"
                     class="w-10 h-10 rounded-full object-cover border border-gray-300 ml-3"
             >
