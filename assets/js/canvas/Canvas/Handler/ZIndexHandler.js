@@ -19,7 +19,20 @@ class ZIndexHandler {
     }
 
     moveToBottom(nodes) {
-        nodes.forEach(node => node.moveToBottom());
+        nodes.forEach(node => {
+
+            node.moveToBottom();
+
+            const transformer = node.getAttr('groupTransformer');
+            if (transformer) {
+                transformer.moveTo(node.getLayer());
+                transformer.moveToBottom();
+                transformer.moveUp();
+            }
+
+        });
+
+        canvasState.layer.batchDraw();
     }
 }
 
