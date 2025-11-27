@@ -3,7 +3,7 @@ import AlignXLeftStrategy from "./Strategy/Alignment/AlignXLeftStrategy";
 import ConstraintType from "./ConstraintType";
 
 /**
- * Classe centralizing constraint creation logic
+ * Classe centralizing constraint creation and binding logic
  */
 class ConstraintFactory {
     static strategies = {
@@ -13,19 +13,35 @@ class ConstraintFactory {
 
     /**
      * @param {string} type
-     * @param {Konva.Node} sourceNode
-     * @param {Konva.Node} targetNode
+     * @param {Konva.Shape | Konva.Group} shapeOne
+     * @param {Konva.Shape | Konva.Group} shapeTwo
      * @returns {Constraint}
      */
-    createConstraint(type, sourceNode, targetNode) {
+    createConstraint(type, shapeOne, shapeTwo) {
+        if (shapeOne === shapeTwo) {
+            throw new Error("Cannot create constraint between the same node");
+        }
         const StrategyClass = ConstraintFactory.strategies[type];
         if (!StrategyClass)
             throw new Error("Unknown constraint type " + type);
         const strategy = new StrategyClass();
-        if (!strategy.validate(sourceNode, targetNode)) {
+        if (!strategy.validate(shapeOne, shapeTwo)) {
             throw new Error(`Constraint ${type} is invalid for the given source and target`);
         }
-        return strategy.create(sourceNode, targetNode);
+        return strategy.create(shapeOne, shapeTwo);
+    }
+
+    /**
+     * @param {Constraint} constraint
+     * @param {Konva.Shape | Konva.Group} shapeOne
+     * @param {Konva.Shape | Konva.Group} shapeTwo
+     */
+    bindConstraint(constraint, shapeOne, shapeTwo) {
+        const StrategyClass = ConstraintFactory.strategies[constraint.type];
+        if (!StrategyClass)
+            throw new Error("Unknown constraint type " + constraint.type);
+        const strategy = new StrategyClass();
+        strategy.bind(constraint, shapeOne, shapeTwo);
     }
 }
 
