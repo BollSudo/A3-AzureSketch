@@ -1,6 +1,6 @@
-import AlignYTopStrategy from "./Strategy/Alignment/AlignYTopStrategy";
-import AlignXLeftStrategy from "./Strategy/Alignment/AlignXLeftStrategy";
-import ConstraintType from "./ConstraintType";
+import AlignYTopStrategy from "../Strategy/Alignment/AlignYTopStrategy";
+import AlignXLeftStrategy from "../Strategy/Alignment/AlignXLeftStrategy";
+import ConstraintType from "../Enums/ConstraintType";
 
 /**
  * Classe centralizing constraint creation and binding logic

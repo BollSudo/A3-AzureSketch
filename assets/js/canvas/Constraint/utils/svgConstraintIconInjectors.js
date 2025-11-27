@@ -1,4 +1,4 @@
-import ConstraintType from "../ConstraintType";
+import ConstraintType from "../Enums/ConstraintType";
 
 // utilitaire pour injecter les icones d'outils dans une balise svg
 const SVG_NS = "http://www.w3.org/2000/svg";

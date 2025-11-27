@@ -1,4 +1,4 @@
-import ConstraintFactory from "./ConstraintFactory";
+import ConstraintFactory from "./Factory/ConstraintFactory";
 import Variable from "./Variable";
 
 class ConstraintManager {

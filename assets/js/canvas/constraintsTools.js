@@ -1,4 +1,4 @@
-import ConstraintType from "./Constraint/ConstraintType";
+import ConstraintType from "./Constraint/Enums/ConstraintType";
 import svgConstraintIconInjectors from "./Constraint/utils/svgConstraintIconInjectors";
 import canvasState from "./Canvas/CanvasState.js";
 
