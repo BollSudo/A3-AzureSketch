@@ -1,11 +1,11 @@
 import canvasState from "../CanvasState.js";
-import ConstraintManager from "../../Constraint/ConstraintManager";
+import constraintManager from "../../Constraint/ConstraintManager";
 
 class ConstraintHandler {
     constructor() {
         this.highlightShapes = [];
         this.currentSelectedShapes = [];
-        this.constraintManager = new ConstraintManager(canvasState);
+        this.constraintManager = constraintManager;
     }
 
     hightlightShape(shape) {
@@ -72,20 +72,23 @@ class ConstraintHandler {
 
     applyConstraint() {
         const constraintType = canvasState.constraintType;
-        const sourceNode = this?.currentSelectedShapes[0];
-        const targetNode = this?.currentSelectedShapes[1];
+        const shapeOne = this?.currentSelectedShapes[0];
+        const shapeTwo = this?.currentSelectedShapes[1];
 
         if (!constraintType) {
             console.error('No constraint type selected');
             return;
         }
-        if (!sourceNode || !targetNode) {
+        if (!shapeOne || !shapeTwo) {
             console.error('No source or target node selected');
             return;
         }
 
-        this.constraintManager.addConstraint(constraintType, sourceNode, targetNode);
-        sourceNode.fire("constraint-apply", { constraintType: constraintType, sourceNode: sourceNode, targetNode: targetNode });
+        if(this.constraintManager.addConstraint(constraintType, shapeOne, shapeTwo)) {
+            shapeOne.fire("constraint-apply", { constraintType: constraintType, shapeOne: shapeOne, shapeTwo: shapeTwo });
+        } else {
+            console.error('Failed to add constraint');
+        }
     }
 
     handleMouseClick(e) {

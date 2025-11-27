@@ -4,30 +4,48 @@ import ConstraintType from "../../ConstraintType";
 import ConstraintGroup from "../../ConstraintGroup";
 import TriggerType from "../../TriggerType";
 import canvasState from "../../../Canvas/CanvasState";
-
-// TODO maybe store r-methods in one class if reused a lot
-const alignYTop = (sourceNode, targetNode) => {
-    const sourceBox = canvasState.getTransformedBoundingBox(sourceNode);
-    const targetBox = canvasState.getTransformedBoundingBox(targetNode);
-
-    const deltaY = sourceBox.y - targetBox.y;
-    targetNode.y(targetNode.y() + deltaY);
-};
+import constraintManager from "../../ConstraintManager";
+import Solver from "../../Solver";
 
 export default class AlignYTopStrategy extends AbstractConstraintStrategy {
-    create(sourceNode, targetNode) {
+    create(shapeOne, shapeTwo) {
         const type = ConstraintType.ALIGNMENT.constraints.ALIGN_Y_TOP;
-        const sourceId = sourceNode.id();
-        const targetId = targetNode.id();
+        const shapeOneId = shapeOne.id();
+        const shapeTwoId = shapeTwo.id();
+
         return new Constraint({
-            id: `${sourceId}_${type}_${targetId}`,
+            id: `${shapeOneId}_${type}_${shapeTwoId}`,
             type: type,
             group: ConstraintGroup.ALIGNEMENT,
             priority: 0,
-            sourceId: sourceId,
-            targetId: targetId,
-            solvers: [alignYTop],
-            triggers: [TriggerType.DRAG_MOVE, TriggerType.TRANSFORM_END, TriggerType.CONSTRAINT_APPLY]
+            shapeIds: [shapeOneId, shapeTwoId],
+            solvers: [],
+            triggers: [TriggerType.DRAG_MOVE, TriggerType.TRANSFORM_END]
         });
     }
+
+    bind(constraint, shapeOne, shapeTwo) {
+        const cm = constraintManager;
+
+        // Bind variables
+        const y1 = cm.bindProperty(shapeOne, "y", constraint.triggers);
+        const y2 = cm.bindProperty(shapeTwo, "y", constraint.triggers);
+
+        // Define solvers
+        const alignYTopSolver = new Solver([y1], [y2], () => {y2.setValue(y1.value);});
+        const alignYTopSolverUsingBox = new Solver([y1], [y2],
+            () => {y2.setValue(y2.value + getDeltaYBoundingBox(shapeOne, shapeTwo));
+        });
+
+        constraint.solvers = [alignYTopSolverUsingBox, alignYTopSolver];
+        cm.registerConstraint(constraint);
+        cm.link(y1.id, constraint.id);
+        cm.link(y2.id, constraint.id);
+    }
 }
+
+const getDeltaYBoundingBox = (shapeOne, shapeTwo) => {
+    const sourceBox = canvasState.getTransformedBoundingBox(shapeOne);
+    const targetBox = canvasState.getTransformedBoundingBox(shapeTwo);
+    return sourceBox.y - targetBox.y;
+};
