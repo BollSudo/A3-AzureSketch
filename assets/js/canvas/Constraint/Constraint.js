@@ -7,44 +7,35 @@ class Constraint {
      * @param {string} id
      * @param {string} type from ConstraintType
      * @param {string} group from ConstraintGroup
-     * @param {string} sourceId uuid of the source node
-     * @param {string} targetId uuid of the target node
-     * @param {Array} solvers array of solver functions with signature f(sourceNode, targetNode)
-     * @param {Array} triggers array of Konva trigger events name from TriggerType
+     * @param {string[]} shapeIds shapes connected to the constraint
+     * @param {Solver[]} solvers array of Solver (R-methods)
+     * @param {string[]} triggers array of Konva trigger events name from TriggerType to listen to
      * @param {int} priority priority of the constraint
      * @param {boolean} isVolatile true if the constraint is volatile
      */
-    constructor({ id, type, group, sourceId, targetId, solvers, triggers, priority = 0, isVolatile = false }) {
+    constructor({ id, type, group, shapeIds, solvers, triggers, priority = 0, isVolatile = false }) {
         this.id = id;
         this.type = type;
         this.group = group;
         this.priority = priority;
-        this.sourceId = sourceId;
-        this.targetId = targetId;
+        this.shapeIds = shapeIds;
         this.solvers = solvers; // r-methodes
         this.triggers = triggers // evenements déclencheurs
         this.isVolatile = isVolatile;
+
+        this.currentInputs = []; // faciliter la détermination du graphe des r-méthodes
+        this.currentOutputs = [];
     }
 
-    solve(canvasState) {
-        const sourceNode = canvasState.stage.findOne(`#${this.sourceId}`);
-        const targetNode = canvasState.stage.findOne(`#${this.targetId}`);
-        // TODO solver algorithm to choose best solver when model is provided
-        this.solvers[0](sourceNode, targetNode);
-    }
-
-    attachTriggers(canvasState) {
-        const sourceNode = canvasState.stage.findOne(`#${this.sourceId}`);
-        // TODO maybe add targetnode Triggers for bidirectional constraints ???
-        this.triggers.forEach(trigger => sourceNode.on(trigger, () => {
-            this.solve(canvasState);
-            canvasState.layer.batchDraw();
-        }));
-    }
-
-    detachTriggers(canvasState) {
-        const sourceNode = canvasState.stage.findOne(`#${this.sourceId}`);
-        this.triggers.forEach(trigger => sourceNode.off(trigger));
+    /**
+     * Chooses a solver function from available solvers
+     * @returns {Solver}
+     */
+    chooseSolver() {
+        const solver = this.solvers[0];
+        this.currentOutputs = solver.outputs;
+        this.currentInputs = solver.inputs;
+        return solver;
     }
 }
 
