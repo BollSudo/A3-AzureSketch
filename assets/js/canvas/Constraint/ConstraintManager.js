@@ -1,60 +1,140 @@
 import ConstraintFactory from "./ConstraintFactory";
+import Variable from "./Variable";
 
 class ConstraintManager {
     constructor(canvasState) {
         this.constraintFactory = new ConstraintFactory();
-        this.constraints = new Map(); // constraintId -> ConstraintObject
-        this.neighbors = new Map();   // sourceId -> [toIds] aka all neighbors of sourceId
-        this.indegrees = new Map();   // nodeId -> indegree (number of vertex pointing to node)
         this.canvasState = canvasState;
+
+        this.variables = new Map();                 // varId -> Variable
+        this.constraints = new Map();               // constraintId -> ConstraintObject
+        this.variableToConstraints = new Map();     // varId -> Set<constraintId>
+        this.constraintToVariable = new Map();      // constraintId -> Set<varId>
     }
 
-    addConstraint(type, sourceNode, targetNode) {
-        const constraint = this.constraintFactory.createConstraint(type, sourceNode, targetNode);
-        if (this._addConstraint(constraint)) {
-            constraint.attachTriggers(this.canvasState);
+    /**
+     * Registers variable in the variable registry
+     * @param {Variable} variable
+     */
+    registerVariable(variable) {
+        this.variables.set(variable.id, variable);
+
+        if (!this.variableToConstraints.has(variable.id)) {
+            this.variableToConstraints.set(variable.id, new Set());
         }
     }
 
-    _addConstraint(constraint) {
-        const { sourceId, targetId } = constraint;
-        if (sourceId === targetId) {
-            console.error(`Rejected self-constraint ${sourceId} → ${targetId}`);
-            return false;
+    /**
+     * Ensures that variable is created and registered if not
+     * @param {string} id varId
+     * @param value value of variable
+     * @param {Konva.Group | Konva.Shape} shape Konva shape or group whose property is linked to variable
+     * @returns {Variable}
+     */
+    ensureVariable(id, value, shape) {
+        if (!this.variables.has(id)) {
+            const variable = new Variable(id, value, shape);
+            this.registerVariable(variable);
         }
+        return this.variables.get(id);
+    }
+
+    /**
+     * Registers contraint in the constraint registry
+     * @param {Constraint} constraint
+     */
+    registerConstraint(constraint) {
+        this.constraints.set(constraint.id, constraint);
+        this.constraintToVariable.set(constraint.id, new Set());
+    }
+
+    /**
+     * Links a variable to a constraint and vice versa. Add them in corresponding registries
+     * @param {string} varId
+     * @param {string} constraintId
+     */
+    link(varId, constraintId) {
+        this.variableToConstraints.get(varId).add(constraintId);
+        this.constraintToVariable.get(constraintId).add(varId);
+    }
+
+    /**
+     * Creates a new constraint between to nodes of a given type and binds the mathematical variables to the nodes
+     * @param {string} type
+     * @param {Konva.Group | Konva.Shape} shapeOne
+     * @param {Konva.Group | Konva.Shape} shapeTwo
+     * @return true if constraint was added, false otherwise
+     */
+    addConstraint(type, shapeOne, shapeTwo) {
+        const constraint = this.constraintFactory.createConstraint(type, shapeOne, shapeTwo);
+        if (this.canAdd(constraint)) {
+            this.constraintFactory.bindConstraint(constraint, shapeOne, shapeTwo);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Binds node property to a variable (creates a new variable if needed)
+     * @param {Konva.Group | Konva.Shape} shape
+     * @param {string} prop property name in Konva API
+     * @param {string[]} triggers event names to listen when binding node to variable
+     * @returns {Variable|any}
+     */
+    bindProperty(shape, prop, triggers) {
+        const varId = `${shape.id()}:${prop}`;
+        if (this.variables.has(varId)) {
+            return this.variables.get(varId);
+        }
+
+        const variable = this.ensureVariable(varId, shape.getAttr(prop), shape);
+
+        // Binding Shape to Variable
+        for (const trigger of triggers) {
+            shape.on(trigger, () => {
+                const newVal = shape.getAttr(prop);
+                variable.setValue(newVal);
+            });
+        }
+
+        shape.on("constraint-apply", () => {
+            variable.propagate();
+            shape.getLayer()?.batchDraw();
+        });
+
+        // Binding Variable to Shape
+        variable.onChange = (newVal) => {
+            shape.setAttr(prop, newVal);
+            shape.getLayer()?.batchDraw();
+        };
+
+        return variable;
+    }
+
+    /**
+     * Checks whether constraint can be added
+     * @param {Constraint} constraint
+     * @returns {boolean} true if constraint can be added, false otherwise
+     */
+    canAdd(constraint) {
         if (!this.checkConstraintGroup(constraint)) {
             console.error('Same group constraint detected... Rejecting constraint: ', constraint);
             return false;
         }
-        // store constraint
-        this.constraints.set(constraint.id, constraint);
-
-        // neighbors
-        if (!this.neighbors.has(sourceId)) this.neighbors.set(sourceId, []);
-        this.neighbors.get(sourceId).push(targetId);
-
-        // indegree
-        this.indegrees.set(targetId, (this.indegrees.get(targetId) || 0) + 1);
-        this.indegrees.set(sourceId, this.indegrees.get(sourceId) || 0);
-
-        // detect cycles (for DAG)
         if (this.hasCycle()) {
             console.error('Constraint cycle detected... Rejecting constraint: ', constraint);
-            this.removeConstraint(constraint.id);
             return false;
         }
-
         return true;
     }
 
     /**
-     * Check whether constraint can be added.
+     * Check whether constraint group is not in conflict with another constraint.
      * @param {Constraint} constraintToAdd
      * @returns {boolean} false if two shapes have two constraints belonging in the same group, true otherwise.
      */
     checkConstraintGroup(constraintToAdd) {
-        const { sourceId, targetId } = constraintToAdd;
-        const constraints = this.getAllConstraints(sourceId, targetId);
+        const constraints = this.getAllConstraints(constraintToAdd.shapeIds);
         for (const constraint of constraints) {
             if (constraint.group === constraintToAdd.group) return false;
         }
@@ -62,83 +142,71 @@ class ConstraintManager {
     }
 
     /**
-     * @param sourceId
-     * @param targetId
+     * Get all constraints that affect the given shapes
+     * @param {string[]} shapeIds
      * @returns {Constraint[]}
      */
-    getAllConstraints(sourceId, targetId) {
-        return [...this.constraints.values()].filter(c => c.sourceId === sourceId && c.targetId === targetId);
+    getAllConstraints(shapeIds) {
+        return [...this.constraints.values()].filter(constraint =>
+            shapeIds.every(id => constraint.shapeIds.includes(id))
+        );
     }
 
+    /**
+     * Removes constraint from registries
+     * @param {string} id
+     */
     removeConstraint(id) {
         const constraint = this.constraints.get(id);
         if (!constraint) return;
-        const { sourceId, targetId } = constraint;
-
+        this.constraintToVariable.delete(id);
+        this.variableToConstraints.values().forEach(set => set.delete(id));
         this.constraints.delete(id);
-        const neighbors = this.neighbors.get(sourceId);
+    }
 
-        // update neighbors and indegree
-        if (neighbors) {
-            this.neighbors.set(sourceId, neighbors.filter(t => t !== targetId));
-            this.indegrees.set(targetId, this.indegrees.get(targetId) - 1);
-        }
+    /**
+     * Removes variable from registries
+     * @param {string} id
+     */
+    removeVariable(id) {
+        const variable = this.variables.get(id);
+        if (!variable) return;
+        this.variableToConstraints.delete(id);
+        this.constraintToVariable.values().forEach(set => set.delete(id));
+        this.variables.delete(id);
     }
 
     hasCycle() {
-        const visited = new Set();
-        const stack = new Set();
+        // TODO: detect cycle
+    }
 
-        const visit = (node) => {
-            if (stack.has(node)) return true;
-            if (visited.has(node)) return false;
-            visited.add(node);
-            stack.add(node);
+    getLinkedConstraints(changedVar) {
+        // TODO: get all constraints linked to changedVar (directly or indirectly)
+    }
 
-            const neighbors = this.neighbors.get(node) || [];
-            for (const n of neighbors) {
-                if (visit(n)) return true;
-            }
-
-            stack.delete(node);
-            return false;
-        };
-
-        for (const node of this.neighbors.keys()) {
-            if (visit(node)) return true;
-        }
-
-        return false;
+    chooseSolvers(changedVar) {
+        // TODO: choose solvers for linked constraint
     }
 
     topologicalOrder() {
-        const indegree = new Map(this.indegrees);
-        const queue = []; // FIFO
-        const result = [];
-
-        for (const [node, degree] of indegree.entries()) {
-            if (degree === 0) queue.push(node);
-        }
-
-        while (queue.length > 0) {
-            const node = queue.shift();
-            result.push(node);
-
-            for (const neighbor of this.neighbors.get(node) || []) {
-                indegree.set(neighbor, indegree.get(neighbor) - 1);
-                if (indegree.get(neighbor) === 0) queue.push(neighbor);
-            }
-        }
-
-        return result;
+        // TODO: topological order after picking solver for each constraint
     }
 
-    solveFrom(sourceId) {
-        // TODO :solve all constraint from a node (DAG)
+    solve(changedVar) {
+        // TODO: solve function that given a changed variable, picks the solver function for each linked constraints, and
+        // applies topoligical order on the solver-Graph, then applies solver in that order
     }
 
-    solve() {
-        // TODO: solva all constraints using topological order (DAG)
+    propagate(changedVars) {
+        // TODO : temporary function to be replaced with solve method
+        const solvers = [];
+        changedVars.forEach(v => {
+            this.variableToConstraints.get(v.id).forEach(cId => {
+                const solver = this.constraints.get(cId).chooseSolver();
+                solvers.push(solver);
+            });
+        });
+        solvers.forEach(solver => solver.solve());
     }
 
     save() {
@@ -150,4 +218,5 @@ class ConstraintManager {
     }
 }
 
-export default ConstraintManager;
+const constraintManager = new ConstraintManager();
+export default constraintManager;
