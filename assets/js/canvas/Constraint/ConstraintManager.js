@@ -209,12 +209,16 @@ class ConstraintManager {
         solvers.forEach(solver => solver.solve());
     }
 
-    save() {
-        // TODO: save constraint Data
+    getSaveData() {
+        return Array.from(this.constraints.values());
     }
 
-    load(constraintsData) {
-        // TODO: load constraint Data from saved Data
+    load(constraintsData, stage) {
+        for (const constraint of constraintsData) {
+            const shapeOne = stage.findOne(`#${constraint.shapeIds[0]}`);
+            const shapeTwo = stage.findOne(`#${constraint.shapeIds[1]}`);
+            this.addConstraint(constraint.type, shapeOne, shapeTwo);
+        }
     }
 }
 
