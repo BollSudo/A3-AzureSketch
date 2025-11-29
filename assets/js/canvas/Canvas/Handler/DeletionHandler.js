@@ -1,4 +1,5 @@
 import canvasState from "../CanvasState";
+import constraintManager from "../../Constraint/ConstraintManager";
 
 class DeletionHandler {
 
@@ -7,6 +8,7 @@ class DeletionHandler {
         const target = e.target;
         if (!target || target === stage || target === layer || !target.hasName('shape')) return;
 
+        constraintManager.handleShapeDeletion(target);
         target.destroy();
 
         if (currentSelectedGroup?.children.includes(target)) {

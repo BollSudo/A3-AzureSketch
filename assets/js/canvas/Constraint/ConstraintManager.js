@@ -153,6 +153,24 @@ class ConstraintManager {
     }
 
     /**
+     * Get all variables associated to a given shape
+     * @param {Konva.Node | Konva.Group} shape
+     * @returns {Variable[]}
+     */
+    getAllVariables(shape) {
+        return [...this.variables.values()].filter(variable => shape === variable.shape);
+    }
+
+    /**
+     * Removes all constraints and variables associated to a given shape
+     * @param {Konva.Node | Konva.Group} shape
+     */
+    handleShapeDeletion(shape) {
+        this.getAllVariables(shape).forEach(variable => this.removeVariable(variable.id));
+        this.getAllConstraints([shape.id()]).forEach(constraint => this.removeConstraint(constraint.id));
+    }
+
+    /**
      * Removes constraint from registries
      * @param {string} id
      */
