@@ -19,14 +19,14 @@ class ConstraintFactory {
      */
     createConstraint(type, shapeOne, shapeTwo) {
         if (shapeOne === shapeTwo) {
-            throw new Error("Cannot create constraint between the same node");
+            throw new Error("Cannot create constraint between the same shape");
         }
         const StrategyClass = ConstraintFactory.strategies[type];
         if (!StrategyClass)
             throw new Error("Unknown constraint type " + type);
         const strategy = new StrategyClass();
         if (!strategy.validate(shapeOne, shapeTwo)) {
-            throw new Error(`Constraint ${type} is invalid for the given source and target`);
+            throw new Error(`Constraint ${type} is invalid for the given shapes`);
         }
         return strategy.create(shapeOne, shapeTwo);
     }
