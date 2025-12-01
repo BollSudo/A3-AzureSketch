@@ -7,6 +7,8 @@ class SelectionHandler {
     constructor() {
         this.selectionStart = null;
         this.currentTextNode = null;
+        this.isDragging = false;
+        this.potentiallyADragStartPosition = null;
     }
 
     startSelection(e) {
