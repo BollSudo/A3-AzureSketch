@@ -24,6 +24,18 @@ class SelectionHandler {
     }
 
     updateSelection(e) {
+        if (this.potentiallyADragStartPosition !== null) {
+            const currentPosition = canvasState.getTransformedPointerPosition();
+            const horizontalDifference = Math.pow(currentPosition.x - this.potentiallyADragStartPosition.x, 2);
+            const verticalDifference = Math.pow(currentPosition.y - this.potentiallyADragStartPosition.y, 2);
+            const euclideanDistance = Math.sqrt(horizontalDifference + verticalDifference);
+
+            if (euclideanDistance > 3) {
+                this.isDragging = true;
+            }
+            return;
+        }
+
         if ((!canvasState.selectionRectangle.visible()) || this.selectionStart === null) return;
         const pos = canvasState.getTransformedPointerPosition();
         const { x: x1, y: y1 } = this.selectionStart;
