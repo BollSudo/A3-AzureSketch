@@ -53,7 +53,7 @@ class SelectionHandler {
     finishSelection(e) {
         if (this.potentiallyADragStartPosition !== null) {
             if (!this.isDragging) {
-                // implémenter fonction pour clique sur forme
+                this.handleShapeClick(e);
             }
             this.potentiallyADragStartPosition = null;
             this.isDragging = false;
@@ -76,6 +76,22 @@ class SelectionHandler {
         } else {
             this.selectSingle(selected[0]);
         }
+    }
+
+    handleShapeClick(e) {
+        const clickedShape = e.target;
+        if (!clickedShape.hasName('shape')) {
+            return;
+        }
+
+        if (clickedShape === canvasState.transformer || clickedShape === canvasState.selectionRectangle) {
+            return;
+        }
+
+        this.clearSelection();
+        this.selectSingle(clickedShape);
+
+        e.cancelBubble = true;
     }
 
     resetSelectedShapes() {
