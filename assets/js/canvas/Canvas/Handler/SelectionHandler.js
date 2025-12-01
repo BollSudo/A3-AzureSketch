@@ -12,7 +12,12 @@ class SelectionHandler {
     }
 
     startSelection(e) {
-        if (e.target !== canvasState.stage) return;
+        if (e.target !== canvasState.stage) {
+            this.potentiallyADragStartPosition = canvasState.getTransformedPointerPosition();
+            this.isDragging = false;
+            return;
+        }
+
         const pos = canvasState.getTransformedPointerPosition();
         this.selectionStart = pos;
         canvasState.selectionRectangle.setAttrs({ x: pos.x, y: pos.y, width: 0, height: 0, visible: true });
