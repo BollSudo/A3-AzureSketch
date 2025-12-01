@@ -51,6 +51,15 @@ class SelectionHandler {
     }
 
     finishSelection(e) {
+        if (this.potentiallyADragStartPosition !== null) {
+            if (!this.isDragging) {
+                // implémenter fonction pour clique sur forme
+            }
+            this.potentiallyADragStartPosition = null;
+            this.isDragging = false;
+            return;
+        }
+
         if (!canvasState.selectionRectangle.visible()) return;
         setTimeout(() => canvasState.selectionRectangle.visible(false));
         const box = canvasState.selectionRectangle.getClientRect();
