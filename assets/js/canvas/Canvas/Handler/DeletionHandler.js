@@ -8,8 +8,7 @@ class DeletionHandler {
         const target = e.target;
         if (!target || target === stage || target === layer || !target.hasName('shape')) return;
 
-        constraintManager.handleShapeDeletion(target);
-        target.destroy();
+        this.deleteShape(target);
 
         if (currentSelectedGroup?.children.includes(target)) {
             transformer.nodes([]);
@@ -17,6 +16,15 @@ class DeletionHandler {
         }
 
         layer.draw();
+    }
+
+    /**
+     * Deletes a given shape and removes all constraints and variables associated to it
+     * @param shape valid Konva shape
+     */
+    deleteShape(shape) {
+        constraintManager.handleShapeDeletion(shape);
+        shape.destroy();
     }
 
 }
