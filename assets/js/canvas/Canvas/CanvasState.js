@@ -1,5 +1,6 @@
 // Classe "singleton" qui représente l'etat du canvas
 import Position from "../Geometry2D/Position";
+import Konva from "konva";
 
 class CanvasState {
     constructor() {
@@ -30,9 +31,11 @@ class CanvasState {
         // Echelle
         this.scale = 1;
 
-        // Historique TODO
+        // Historique
         this.history = [];
         this.redoStack = [];
+        this.maxHistory = 100000;
+
 
         // Outils de collaboration
         this.userId = null;
