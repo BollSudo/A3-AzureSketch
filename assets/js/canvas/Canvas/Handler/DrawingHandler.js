@@ -23,6 +23,7 @@ class DrawingHandler {
 
     finishDrawing(e) {
         canvasState.isDrawing = false;
+        canvasState.saveHistory();
     }
 }
 
