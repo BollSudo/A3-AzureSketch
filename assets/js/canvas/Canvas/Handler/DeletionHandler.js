@@ -15,6 +15,8 @@ class DeletionHandler {
         }
 
         layer.draw();
+
+        canvasState.saveHistory();
     }
 
 }
