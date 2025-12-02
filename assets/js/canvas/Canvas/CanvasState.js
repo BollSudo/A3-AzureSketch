@@ -73,27 +73,33 @@ class CanvasState {
             this.history.shift();
         }
     }
-
     undo() {
-        if (this.history.length <= 1) return;
 
-        const current = this.stage.toJSON();
-        this.redoStack.push(current);
+        if (this.history.length <= 1) {
+            return;
+        }
 
-        const previous = this.history[this.history.length - 2];
+        const currentJson = this.stage.toJSON();
+        this.redoStack.push(currentJson);
+
         this.history.pop();
 
-        this.loadFromJSON(previous);
+        const previousState = this.history[this.history.length - 1];
+
+        this.loadFromJSON(previousState);
     }
 
     redo() {
-        if (this.redoStack.length === 0) return;
 
-        const next = this.redoStack.pop();
-        const current = this.stage.toJSON();
-        this.history.push(current);
+        if (this.redoStack.length === 0) {
+            return;
+        }
+        const currentJson = this.stage.toJSON();
+        this.history.push(currentJson);
 
-        this.loadFromJSON(next);
+        const nextState = this.redoStack.pop();
+
+        this.loadFromJSON(nextState);
     }
 
     loadFromJSON(json) {
