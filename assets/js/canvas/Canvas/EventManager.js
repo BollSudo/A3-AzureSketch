@@ -22,10 +22,26 @@ class EventManager {
         this.attachEvents();
     }
 
+    setStage(newStage) {
+
+        // Détache les anciens événements
+        if (this.stage) {
+            this.stage.off();
+        }
+
+        this.stage = newStage;
+        canvasState.stage = newStage;
+
+        this.attachEvents();
+
+
+    }
+
+
+
     attachEvents() {
         this.stage.on('click', (e) => this.handleMouseClick(e));
         // this.stage.on('dragstart', (e) => this.handleDragStart(e));
-        // this.stage.on('dragend', (e) => this.handleDragEnd(e));
         // this.stage.on('dragmove', (e) => this.handleDragMove(e));
         // this.stage.on('transformstart', (e) => this.handleTransformStart(e));
         // this.stage.on('transformend', (e) => this.handleTransformEnd(e));
@@ -36,14 +52,17 @@ class EventManager {
         this.stage.on('mousedown', (e) => this.handleMouseDown(e));
         this.stage.on('mousemove', (e) => this.handleMouseMove(e));
         this.stage.on('mouseup', (e) => this.handleMouseUp(e));
+        this.stage.on('dragend', (e) => this.handleDragEnd(e));
+
 
         //custom
         this.stage.on('toolchange', (e) => this.handleToolChange(e));
     }
 
-    handleToolChange(e) {
-        this.selectionHandler.clearSelection();
-    }
+        handleToolChange(e) {
+            this.resetSelection();
+        }
+
 
     handleWheel(e) {
         this.zoomHandler.zoomOnWheel(e);
@@ -159,6 +178,25 @@ class EventManager {
 
         canvasState.contextMenu.show(menuPosition, selectedNodes);
     }
+
+    handleDragEnd(e) {
+        const node = e.target;
+        if (!node || node === canvasState.stage) return;
+
+        if (node.getAttr && node.getAttr("locked")) return;
+
+        canvasState.saveHistory();
+    }
+    resetSelection() {
+        if (canvasState.transformer) {
+            canvasState.transformer.nodes([]);
+        }
+        canvasState.selectedShapeId = null;
+        canvasState.currentSelection = null;
+    }
+
+
 }
+
 
 export default EventManager;
