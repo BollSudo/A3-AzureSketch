@@ -6,7 +6,8 @@ class CanvasState {
         this.stage = null;
         this.layer = null;
         this.layerUI = null;
-
+        this.currentSelectedGroup = null;
+        this.constraintType = null;
 
         // Outils de dessin
         this.activeShapeTool = null;
@@ -58,6 +59,17 @@ class CanvasState {
             (pointer.x - stage.x()) / stage.scaleX(),
             (pointer.y - stage.y()) / stage.scaleY()
         );
+    }
+
+    getTransformedBoundingBox(node) {
+        const stage = canvasState.stage;
+        const rect = node.getClientRect();
+        return {
+            x: (rect.x - stage.x()) / stage.scaleX(),
+            y: (rect.y - stage.y()) / stage.scaleY(),
+            width: rect.width / stage.scaleX(),
+            height: rect.height / stage.scaleY()
+        };
     }
 }
 

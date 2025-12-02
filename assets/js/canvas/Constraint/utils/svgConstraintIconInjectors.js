@@ -1,0 +1,31 @@
+import ConstraintType from "../Enums/ConstraintType";
+
+// utilitaire pour injecter les icones d'outils dans une balise svg
+const SVG_NS = "http://www.w3.org/2000/svg";
+const svgConstraintIconInjectors = {
+    [ConstraintType.ALIGNMENT.constraints.ALIGN_X_LEFT]: (svgTag) => {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d', 'M4 4h12v6H4z M4 13h8v6H4z');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+
+        svgTag.appendChild(path);
+    },
+    [ConstraintType.ALIGNMENT.constraints.ALIGN_Y_TOP]: (svgTag) => {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d', 'M4 4h7v14H4z M14 4h7v8h-7z');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        svgTag.appendChild(path);
+    },
+};
+
+export default svgConstraintIconInjectors
+
+
