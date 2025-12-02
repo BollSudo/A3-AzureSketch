@@ -171,6 +171,31 @@ class CanvasState {
         this.selectionRectangle = this.stage.findOne('.selection-rect');
 
         this.stage.batchDraw();
+
+        setTimeout(() => {
+            this.reattachShapeEvents();
+        }, 50);
+    }
+
+    reattachShapeEvents() {
+        if (!this.layer) return;
+
+        this.layer.getChildren().forEach(shape => {
+            shape.off('click');
+
+            shape.on('click', (e) => {
+                if (this.activeActionTool === 'select') {
+                    e.cancelBubble = true;
+
+                    if (this.transformer) {
+                        this.transformer.nodes([shape]);
+                        this.transformer.visible(true);
+                    }
+                }
+            });
+
+            shape.draggable(true);
+        });
     }
 
 
