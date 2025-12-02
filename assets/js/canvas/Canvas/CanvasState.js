@@ -95,6 +95,79 @@ class CanvasState {
 
         this.loadFromJSON(next);
     }
+
+    loadFromJSON(json) {
+        const oldContainer = this.stage.container();
+        const oldScale = this.scale;
+        const oldPosition = { x: this.stage.x(), y: this.stage.y() };
+
+        const selectedShapeIds = this.transformer
+            ? this.transformer.nodes().map(node => node.id())
+            : [];
+
+        const newStage = Konva.Node.create(json, oldContainer);
+
+        this.stage.destroy();
+        this.stage = newStage;
+
+        this.stage.scale({ x: oldScale, y: oldScale });
+        this.stage.position(oldPosition);
+
+        this.layer = this.stage.findOne("#main-layer");
+        this.layerUI = this.stage.findOne("#ui-layer");
+
+        if (!this.layer) {
+            this.layer = new Konva.Layer({ id: "main-layer" });
+            this.stage.add(this.layer);
+        }
+
+        if (!this.layerUI) {
+            this.layerUI = new Konva.Layer({ id: "ui-layer" });
+            this.stage.add(this.layerUI);
+        }
+
+        if (this.transformer) {
+            this.transformer.destroy();
+            this.transformer = null;
+        }
+
+        if (window.eventManager) {
+            window.eventManager.setStage(this.stage);
+        }
+
+        this.transformer = new Konva.Transformer({
+            name: 'global-transformer',
+            keepRatio: false,
+            enabledAnchors: ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
+            boundBoxFunc: (oldBox, newBox) => {
+                // Limite la taille minimale
+                if (newBox.width < 5 || newBox.height < 5) {
+                    return oldBox;
+                }
+                return newBox;
+            }
+        });
+
+        this.layerUI.add(this.transformer);
+
+        setTimeout(() => {
+            if (selectedShapeIds.length > 0) {
+                const newSelectedNodes = selectedShapeIds
+                    .map(id => this.stage.findOne('#' + id))
+                    .filter(node => node !== undefined && node !== null);
+
+                if (newSelectedNodes.length > 0) {
+                    this.transformer.nodes(newSelectedNodes);
+                }
+            }
+        }, 10);
+
+        this.selectionRectangle = this.stage.findOne('.selection-rect');
+
+        this.stage.batchDraw();
+    }
+
+
 }
 
 const canvasState = new CanvasState();
