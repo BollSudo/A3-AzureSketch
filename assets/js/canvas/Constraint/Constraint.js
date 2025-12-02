@@ -37,6 +37,14 @@ class Constraint {
         this.currentInputs = solver.inputs;
         return solver;
     }
+
+    toJSON() {
+        return {
+            type: this.type,
+            shapeIds: this.shapeIds,
+            _type: "ConstraintData"
+        };
+    }
 }
 
 export default Constraint;

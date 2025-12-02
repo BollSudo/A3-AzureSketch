@@ -153,6 +153,24 @@ class ConstraintManager {
     }
 
     /**
+     * Get all variables associated to a given shape
+     * @param {Konva.Node | Konva.Group} shape
+     * @returns {Variable[]}
+     */
+    getAllVariables(shape) {
+        return [...this.variables.values()].filter(variable => shape === variable.shape);
+    }
+
+    /**
+     * Removes all constraints and variables associated to a given shape
+     * @param {Konva.Node | Konva.Group} shape
+     */
+    handleShapeDeletion(shape) {
+        this.getAllVariables(shape).forEach(variable => this.removeVariable(variable.id));
+        this.getAllConstraints([shape.id()]).forEach(constraint => this.removeConstraint(constraint.id));
+    }
+
+    /**
      * Removes constraint from registries
      * @param {string} id
      */
@@ -209,12 +227,16 @@ class ConstraintManager {
         solvers.forEach(solver => solver.solve());
     }
 
-    save() {
-        // TODO: save constraint Data
+    getSaveData() {
+        return Array.from(this.constraints.values());
     }
 
-    load(constraintsData) {
-        // TODO: load constraint Data from saved Data
+    load(constraintsData, stage) {
+        for (const constraint of constraintsData) {
+            const shapeOne = stage.findOne(`#${constraint.shapeIds[0]}`);
+            const shapeTwo = stage.findOne(`#${constraint.shapeIds[1]}`);
+            this.addConstraint(constraint.type, shapeOne, shapeTwo);
+        }
     }
 }
 

@@ -37,7 +37,7 @@ export default class AlignYTopStrategy extends AbstractConstraintStrategy {
             () => {y2.setValue(y2.value + getDeltaYBoundingBox(shapeOne, shapeTwo));
         });
 
-        constraint.solvers = [alignYTopSolverUsingBox, alignYTopSolver];
+        constraint.solvers = [alignYTopSolver, alignYTopSolverUsingBox];
         cm.registerConstraint(constraint);
         cm.link(y1.id, constraint.id);
         cm.link(y2.id, constraint.id);

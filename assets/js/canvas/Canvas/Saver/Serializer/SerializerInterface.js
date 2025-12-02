@@ -7,9 +7,10 @@ class SerializerInterface {
     }
 
     /**
-     * @param stage {Stage}
+     * @param obj {Object}
+     * @return {string}
      */
-    serialize(stage) {
+    serialize(obj) {
         throw new Error("Not implemented");
     }
 }

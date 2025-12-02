@@ -1,13 +1,14 @@
 import Konva from 'konva';
 import canvasState from './CanvasState.js';
 import KonvaJsonLoader from './Loader/KonvaJsonLoader.js';
-import KonvaJsonSerializer from './Saver/Serializer/KonvaJsonSerializer.js';
+import JsonSerializer from './Saver/Serializer/JsonSerializer.js';
 import RemoteSaver from "./Saver/RemoteSaver";
 import {debounce} from "../../utils/performance";
 import {MessageFlashTypes, showClientFlashMessage} from "../../flash";
 import SelectionRect from "./Component/SelectionRect";
 import Transformer from "./Component/Transformer";
 import TextStrategy from "../Shape/Strategy/TextStrategy.js";
+import constraintManager from "../Constraint/ConstraintManager";
 
 class CanvasManager {
 
@@ -23,14 +24,16 @@ class CanvasManager {
 
         this.saver = saver;
         this.loader = new KonvaJsonLoader();
-        this.serializer = new KonvaJsonSerializer();
-        this.container = container
+        this.serializer = new JsonSerializer();
+        this.container = container;
         this.canvasId = canvasId;
     }
 
-    initialize(canvasData = null) {
-        if (canvasData !== null) {
-            this.load(canvasData);
+    initialize(canvasDataJson = null) {
+        if (canvasDataJson !== null) {
+            const canvasData = JSON.parse(canvasDataJson);
+            this.loadStage(canvasData.stage);
+            this.loadConstraints(canvasData.constraints);
         } else {
             this.createNew();
         }
@@ -46,7 +49,6 @@ class CanvasManager {
             canvasState.stage.batchDraw();
         });
     }
-
 
     createNew() {
         const stage = new Konva.Stage({
@@ -81,9 +83,9 @@ class CanvasManager {
         canvasState.transformer = transformer;
     }
 
-    load(canvasData) {
+    loadStage(data) {
         try {
-            canvasState.stage = this.loader.load(canvasData, this.container.id);
+            canvasState.stage = this.loader.load(data, this.container.id);
             canvasState.layer = canvasState.stage.findOne('.main-layer');
             canvasState.selectionRectangle = canvasState.stage.findOne('.selection-rect');
 
@@ -95,6 +97,15 @@ class CanvasManager {
             console.error("Error loading canvas: ", error);
             canvasState.stage = null;
             showClientFlashMessage("Erreur lors du chargement du dessin", MessageFlashTypes.DANGER);
+        }
+    }
+
+    loadConstraints(data) {
+        try {
+            constraintManager.load(data, canvasState.stage);
+        } catch (error) {
+            console.error("Error loading constraints: ", error);
+            showClientFlashMessage("Erreur lors du chargement des contraintes", MessageFlashTypes.DANGER);
         }
     }
 
@@ -137,8 +148,15 @@ class CanvasManager {
             tempStage.scaleY(canvasState.stage.scaleY());
             shapeLayers.forEach(layer => tempStage.add(layer.clone({})));
 
-            const serializedData = this.serializer.serialize(tempStage);
-            await this.saver.save(serializedData, this.canvasId);
+            const constraintsData = constraintManager.getSaveData();
+            const stageJson = tempStage.toJSON();
+            const savedData = {
+                stage: JSON.parse(stageJson),
+                constraints: constraintsData,
+            };
+
+            const savedJSON = this.serializer.serialize(savedData);
+            await this.saver.save(savedJSON, this.canvasId);
             if (withFlash) showClientFlashMessage("Dessin sauvegardé", MessageFlashTypes.SUCCESS);
         } catch (error) {
             console.error("Error saving canvas: ", error);

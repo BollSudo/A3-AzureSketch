@@ -37,7 +37,7 @@ export default class AlignXLeftStrategy extends AbstractConstraintStrategy {
             () => {x2.setValue(x2.value + getDeltaXBoundingBox(shapeOne, shapeTwo));
         });
 
-        constraint.solvers = [alignXLeftSolverUsingBox, alignXLeftSolver];
+        constraint.solvers = [alignXLeftSolver, alignXLeftSolverUsingBox];
         cm.registerConstraint(constraint);
         cm.link(x1.id, constraint.id);
         cm.link(x2.id, constraint.id);
