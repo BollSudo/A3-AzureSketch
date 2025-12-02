@@ -85,6 +85,16 @@ class CanvasState {
 
         this.loadFromJSON(previous);
     }
+
+    redo() {
+        if (this.redoStack.length === 0) return;
+
+        const next = this.redoStack.pop();
+        const current = this.stage.toJSON();
+        this.history.push(current);
+
+        this.loadFromJSON(next);
+    }
 }
 
 const canvasState = new CanvasState();
