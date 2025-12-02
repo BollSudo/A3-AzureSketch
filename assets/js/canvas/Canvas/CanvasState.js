@@ -73,6 +73,18 @@ class CanvasState {
             this.history.shift();
         }
     }
+
+    undo() {
+        if (this.history.length <= 1) return;
+
+        const current = this.stage.toJSON();
+        this.redoStack.push(current);
+
+        const previous = this.history[this.history.length - 2];
+        this.history.pop();
+
+        this.loadFromJSON(previous);
+    }
 }
 
 const canvasState = new CanvasState();
