@@ -1,10 +1,11 @@
 import Konva from "konva";
 import AbstractComponent from "./AbstractComponent";
+import canvasState from "../CanvasState";
 
 class Transformer extends AbstractComponent {
     constructor() {
         super();
-        return new Konva.Transformer({
+        const transformer = new Konva.Transformer({
             ignoreStroke: true,
             anchorSize: 15,
             nodes: [],
@@ -15,6 +16,13 @@ class Transformer extends AbstractComponent {
             rotationSnap: 15,
             name: 'global-transformer'
         });
+
+        transformer.on("transformend", () => {
+            canvasState.saveHistory();
+        });
+
+        return transformer;
+
     }
 }
 
