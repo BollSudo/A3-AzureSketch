@@ -62,6 +62,17 @@ class CanvasState {
             (pointer.y - stage.y()) / stage.scaleY()
         );
     }
+
+    saveHistory() {
+        if (!this.stage) return;
+
+        const json = this.stage.toJSON();
+        this.history.push(json);
+
+        if (this.history.length > this.maxHistory) {
+            this.history.shift();
+        }
+    }
 }
 
 const canvasState = new CanvasState();
