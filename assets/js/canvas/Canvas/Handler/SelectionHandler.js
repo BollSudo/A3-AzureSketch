@@ -93,6 +93,9 @@ class SelectionHandler {
         this.currentTextNode = null;
 
         shape.draggable(true);
+        shape.on("dragend", () => {
+            canvasState.saveHistory();
+        });
         canvasState.transformer.nodes([shape]);
         canvasState.currentSelectedGroup = null;
         canvasState.layer.batchDraw();
@@ -104,7 +107,14 @@ class SelectionHandler {
         }
         this.currentTextNode = null;
 
-        selected.forEach(shape => shape.draggable(true));
+
+        selected.forEach(shape => {
+            shape.draggable(true);
+
+            shape.on("dragend", () => {
+                canvasState.saveHistory();
+            });
+        });
         canvasState.transformer.nodes(selected);
         canvasState.currentSelectedGroup = null;
 
@@ -128,6 +138,8 @@ class SelectionHandler {
         const shapes = this.getSelectableShapes();
         return shapes.filter(shape => Konva.Util.haveIntersection(box, shape.getClientRect()));
     }
+
+
 
 }
 
