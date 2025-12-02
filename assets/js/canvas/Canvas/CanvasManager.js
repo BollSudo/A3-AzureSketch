@@ -72,6 +72,7 @@ class CanvasManager {
         canvasState.layerUI = layerUI;
         canvasState.transformer = transformer;
         canvasState.selectionRectangle = selectionRectangle;
+        canvasState.saveHistory();
     }
 
     load(canvasData) {
