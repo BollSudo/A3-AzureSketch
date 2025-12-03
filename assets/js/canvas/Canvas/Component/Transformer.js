@@ -12,6 +12,7 @@ class Transformer extends AbstractComponent {
                 "top-left", "top-right", "bottom-left", "bottom-right",
                 "top-center", "bottom-center", "middle-left", "middle-right"
             ],
+            rotateEnabled: false,
             rotationSnap: 15,
             name: 'global-transformer'
         });
