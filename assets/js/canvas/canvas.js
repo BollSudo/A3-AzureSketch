@@ -8,7 +8,9 @@ import {debounce} from "../utils/performance";
 import canvasState from "./Canvas/CanvasState";
 
 setupToolbar();
+setupConstraintsTools();
 enableInlineEdit('title-editor-container');
+
 const canvas = document.getElementById('canvas-container');
 const saveBtn = document.getElementById('save-btn');
 const canvasId = canvas.dataset.canvasId;

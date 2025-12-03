@@ -1,13 +1,14 @@
 import Konva from 'konva';
 import canvasState from './CanvasState.js';
 import KonvaJsonLoader from './Loader/KonvaJsonLoader.js';
-import KonvaJsonSerializer from './Saver/Serializer/KonvaJsonSerializer.js';
+import JsonSerializer from './Saver/Serializer/JsonSerializer.js';
 import RemoteSaver from "./Saver/RemoteSaver";
 import {debounce} from "../../utils/performance";
 import {MessageFlashTypes, showClientFlashMessage} from "../../flash";
 import SelectionRect from "./Component/SelectionRect";
 import Transformer from "./Component/Transformer";
 import TextStrategy from "../Shape/Strategy/TextStrategy.js";
+import constraintManager from "../Constraint/ConstraintManager";
 
 class CanvasManager {
 
@@ -23,14 +24,16 @@ class CanvasManager {
 
         this.saver = saver;
         this.loader = new KonvaJsonLoader();
-        this.serializer = new KonvaJsonSerializer();
-        this.container = container
+        this.serializer = new JsonSerializer();
+        this.container = container;
         this.canvasId = canvasId;
     }
 
-    initialize(canvasData = null) {
-        if (canvasData !== null) {
-            this.load(canvasData);
+    initialize(canvasDataJson = null) {
+        if (canvasDataJson !== null) {
+            const canvasData = JSON.parse(canvasDataJson);
+            this.loadStage(canvasData.stage);
+            this.loadConstraints(canvasData.constraints);
         } else {
             this.createNew();
         }
@@ -47,7 +50,6 @@ class CanvasManager {
         });
     }
 
-
     createNew() {
         const stage = new Konva.Stage({
             container: this.container.id,
@@ -56,33 +58,37 @@ class CanvasManager {
             draggable: false,
         });
         const layer = new Konva.Layer({name: 'main-layer'});
-        const layerUI = new Konva.Layer({name: 'ui-layer'});
-        const transformer = new Transformer();
-        const transformerGroup = new Konva.Group({name: 'transformer-group'});
         const selectionRectangle = new SelectionRect();
 
-        transformerGroup.add(transformer);
-        layerUI.add(transformerGroup);
         layer.add(selectionRectangle);
         stage.add(layer);
-        stage.add(layerUI);
 
         canvasState.stage = stage;
         canvasState.layer = layer;
-        canvasState.layerUI = layerUI;
-        canvasState.transformer = transformer;
         canvasState.selectionRectangle = selectionRectangle;
         canvasState.saveHistory();
     }
 
-    load(canvasData) {
+    initializeUILayer(stage) {
+        const layerUI = new Konva.Layer({name: 'ui-layer'});
+        const transformer = new Transformer();
+        const transformerGroup = new Konva.Group({name: 'transformer-group'});
+
+        transformerGroup.add(transformer);
+        layerUI.add(transformerGroup);
+        stage.add(layerUI);
+
+        canvasState.layerUI = layerUI;
+        canvasState.transformer = transformer;
+    }
+
+    loadStage(data) {
         try {
-            canvasState.stage = this.loader.load(canvasData, this.container.id);
+            canvasState.stage = this.loader.load(data, this.container.id);
             canvasState.layer = canvasState.stage.findOne('.main-layer');
-            canvasState.layerUI = canvasState.stage.findOne('.ui-layer');
-            canvasState.transformer = canvasState.stage.findOne('.global-transformer');
             canvasState.selectionRectangle = canvasState.stage.findOne('.selection-rect');
 
+            this.initializeUILayer(canvasState.stage);
             // Reattach transformers and event handlers to text nodes
             // Text nodes lose their transformers and event handlers when loaded from JSON
             this.reattachTextNodes();
@@ -90,6 +96,15 @@ class CanvasManager {
             console.error("Error loading canvas: ", error);
             canvasState.stage = null;
             showClientFlashMessage("Erreur lors du chargement du dessin", MessageFlashTypes.DANGER);
+        }
+    }
+
+    loadConstraints(data) {
+        try {
+            constraintManager.load(data, canvasState.stage);
+        } catch (error) {
+            console.error("Error loading constraints: ", error);
+            showClientFlashMessage("Erreur lors du chargement des contraintes", MessageFlashTypes.DANGER);
         }
     }
 
@@ -113,8 +128,34 @@ class CanvasManager {
 
     async save(withFlash = false) {
         try {
-            const serializedData = this.serializer.serialize(canvasState.stage)
-            await this.saver.save(serializedData, this.canvasId);
+            // EXCLUDE UI LAYER FROM SAVE
+            const shapeLayers = canvasState.stage.children.filter(
+                layer => layer !== canvasState.layerUI
+            );
+
+            const tempContainer = document.createElement('div');
+            const tempStage = new Konva.Stage({
+                container: tempContainer,
+                width: canvasState.stage.width(),
+                height: canvasState.stage.height(),
+                draggable: false,
+            });
+
+            tempStage.x(canvasState.stage.x());
+            tempStage.y(canvasState.stage.y());
+            tempStage.scaleX(canvasState.stage.scaleX());
+            tempStage.scaleY(canvasState.stage.scaleY());
+            shapeLayers.forEach(layer => tempStage.add(layer.clone({})));
+
+            const constraintsData = constraintManager.getSaveData();
+            const stageJson = tempStage.toJSON();
+            const savedData = {
+                stage: JSON.parse(stageJson),
+                constraints: constraintsData,
+            };
+
+            const savedJSON = this.serializer.serialize(savedData);
+            await this.saver.save(savedJSON, this.canvasId);
             if (withFlash) showClientFlashMessage("Dessin sauvegardé", MessageFlashTypes.SUCCESS);
         } catch (error) {
             console.error("Error saving canvas: ", error);

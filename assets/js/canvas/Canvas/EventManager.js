@@ -6,6 +6,7 @@ import DrawingHandler from "./Handler/DrawingHandler";
 import SelectionHandler from "./Handler/SelectionHandler";
 import DeletionHandler from "./Handler/DeletionHandler";
 import ZoomHandler from "./Handler/ZoomHandler";
+import ConstraintHandler from "./Handler/ConstraintHandler";
 
 
 class EventManager {
@@ -16,6 +17,7 @@ class EventManager {
         this.drawingHandler = new DrawingHandler();
         this.deletionHandler = new DeletionHandler();
         this.zoomHandler = new ZoomHandler();
+        this.constraintHandler = new ConstraintHandler();
         canvasState.contextMenu = new ContextMenuManager();
         // TODO ContextMenuHandler (séparation of menu création and event handling)
 
@@ -138,6 +140,11 @@ class EventManager {
         const selectedNodes = canvasState.transformer.nodes();
         if (selectedNodes.includes(e.target)) {
             e.cancelBubble = true;
+            return;
+        }
+
+        if (canvasState.activeActionTool === ToolType.CONSTRAINT) {
+            this.constraintHandler.handleMouseClick(e);
             return;
         }
 

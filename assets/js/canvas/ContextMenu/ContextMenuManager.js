@@ -3,10 +3,12 @@ import Konva from 'konva';
 import ToolType from '../Tool/ToolType.js';
 import ZIndexHandler from "../Canvas/Handler/ZIndexHandler";
 import TextStrategy from "../Shape/Strategy/TextStrategy.js";
+import DeletionHandler from "../Canvas/Handler/DeletionHandler";
 
 class ContextMenuManager {
     constructor() {
         this.zIndexHandler = new ZIndexHandler();
+        this.deletionHandler = new DeletionHandler();
         this.menuElement = null;
         this.isVisible = false;
         this.items = [];
@@ -267,7 +269,11 @@ class ContextMenuManager {
 
     deleteSelection(selectedNodes) {
         selectedNodes.forEach(node => {
-            node.destroy();
+            if (node.hasName('shape')) {
+                this.deletionHandler.deleteShape(node);
+            } else {
+                node.destroy();
+            }
         });
         canvasState.transformer.nodes([]);
         canvasState.layer.batchDraw();
