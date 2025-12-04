@@ -3,6 +3,7 @@ import svgShapeIconInjectors from "./Shape/utils/svgShapeIconInjectors.js";
 import canvasState from "./Canvas/CanvasState.js";
 import ToolType from "./Tool/ToolType.js";
 import svgToolIconInjectors from "./Tool/utils/svgToolIconInjectors.js";
+import {updateConstraintLabel} from "./constraintsTools";
 
 const toolShapeButtonTemplate = document.getElementById('tool-shape-template');
 const toolActionButtonTemplate = document.getElementById('tool-action-template');
@@ -39,6 +40,7 @@ function createActionButtons() {
 function createActionButton(actionName) {
     const clone = toolActionButtonTemplate.content.cloneNode(true);
     const button = clone.querySelector('button.tool-action-btn');
+    button.id = `tool-${actionName}-btn`;
     button.dataset.actionName = actionName;
     const svg = button.querySelector('svg');
     const iconInjectorFn = svgToolIconInjectors[actionName];
@@ -53,6 +55,8 @@ function deactivateAllTools() {
     document.querySelectorAll('.tool-shape-btn, .tool-action-btn').forEach(btn => btn.classList.remove('active'));
     canvasState.activeShapeTool = null;
     canvasState.activeActionTool = null;
+    canvasState.constraintType = null;
+    updateConstraintLabel();
 }
 
 function activateTool(button, toolType, isActionTool) {
@@ -164,9 +168,8 @@ function setupToolbar() {
     // Gestion des clics sur les boutons d'action
     document.querySelectorAll('.tool-action-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            if (btn.classList.contains('active')) {
+            if (!btn.classList.contains('active')) {
                 deactivateAllTools();
-            } else {
                 activateTool(btn, btn.dataset.actionName, true);
             }
         });
