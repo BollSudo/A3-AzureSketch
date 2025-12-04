@@ -67,6 +67,7 @@ class SelectionHandler {
     finishSelection(e) {
         if (this.potentiallyADragStartPosition !== null && this.draggedShape !== null) {
             this.handleShapeClick(this.draggedShape, e.evt);
+            this.draggedShape.draggable(false);
             this.potentiallyADragStartPosition = null;
             this.draggedShape = null;
             this.isDragging = false;
@@ -137,6 +138,9 @@ class SelectionHandler {
 
     resetSelectedShapes() {
         if (!canvasState.currentSelection) return;
+        if (canvasState.currentSelection) {
+            canvasState.currentSelection.forEach(shape => shape.draggable(false));
+        }
         canvasState.currentSelection = null;
     }
 
