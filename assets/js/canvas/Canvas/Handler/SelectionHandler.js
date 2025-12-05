@@ -7,16 +7,49 @@ class SelectionHandler {
     constructor() {
         this.selectionStart = null;
         this.currentTextNode = null;
+        this.isDragging = false;
+        this.potentiallyADragStartPosition = null;
+        this.draggedShape = null;
     }
 
     startSelection(e) {
-        if (e.target !== canvasState.stage) return;
+        const clickedShape = e.target;
+
+        if (clickedShape !== canvasState.stage) {
+            if (clickedShape.hasName('shape')) {
+                this.potentiallyADragStartPosition = canvasState.getTransformedPointerPosition();
+                this.draggedShape = clickedShape;
+                this.isDragging = false;
+            }
+            return;
+        }
+
+        if (!e.evt.shiftKey && !e.evt.ctrlKey && !e.evt.metaKey) {
+            this.clearSelection();
+        }
         const pos = canvasState.getTransformedPointerPosition();
         this.selectionStart = pos;
         canvasState.selectionRectangle.setAttrs({ x: pos.x, y: pos.y, width: 0, height: 0, visible: true });
     }
 
     updateSelection(e) {
+        if (this.potentiallyADragStartPosition !== null && this.draggedShape !== null) {
+            const currentPosition = canvasState.getTransformedPointerPosition();
+            const horizontalDifference = Math.pow(currentPosition.x - this.potentiallyADragStartPosition.x, 2);
+            const verticalDifference = Math.pow(currentPosition.y - this.potentiallyADragStartPosition.y, 2);
+            const euclideanDistance = Math.sqrt(horizontalDifference + verticalDifference);
+
+            if (euclideanDistance > 3 && !this.isDragging) {
+                this.isDragging = true;
+                const currentlySelected = canvasState.transformer.nodes();
+                if (!currentlySelected.includes(this.draggedShape)) {
+                    this.selectSingle(this.draggedShape);
+                }
+                this.draggedShape.startDrag();
+            }
+            return;
+        }
+
         if ((!canvasState.selectionRectangle.visible()) || this.selectionStart === null) return;
         const pos = canvasState.getTransformedPointerPosition();
         const { x: x1, y: y1 } = this.selectionStart;
@@ -32,28 +65,81 @@ class SelectionHandler {
     }
 
     finishSelection(e) {
+        if (this.potentiallyADragStartPosition !== null && this.draggedShape !== null) {
+            this.handleShapeClick(this.draggedShape, e.evt);
+            this.draggedShape.draggable(false);
+            this.potentiallyADragStartPosition = null;
+            this.draggedShape = null;
+            this.isDragging = false;
+            return;
+        }
+
         if (!canvasState.selectionRectangle.visible()) return;
         setTimeout(() => canvasState.selectionRectangle.visible(false));
         const box = canvasState.selectionRectangle.getClientRect();
         const selected = this.getShapesInBox(box);
 
-        this.clearSelection();
+        const metaPressed = e.evt.shiftKey || e.evt.ctrlKey || e.evt.metaKey;
+
+        if (!metaPressed) {
+            this.clearSelection();
+        }
+
         if (selected.length === 0) {
             return;
         }
 
-        canvasState.currentSelection = selected;
-        if (selected.length > 1) {
-            this.selectMultiple(selected);
+        let finalSelection = selected;
+        if (metaPressed && canvasState.currentSelection) {
+            finalSelection = canvasState.currentSelection.concat(selected);
+        }
+
+        canvasState.currentSelection = finalSelection;
+        if (finalSelection.length >= 2) {
+            this.selectMultiple(finalSelection);
         } else {
-            this.selectSingle(selected[0]);
+            this.selectSingle(finalSelection[0]);
+        }
+    }
+
+    handleShapeClick(shape, nativeEvent) {
+        const currentlySelected = canvasState.transformer.nodes();
+        const metaPressed = nativeEvent.shiftKey || nativeEvent.ctrlKey || nativeEvent.metaKey;
+
+        if (metaPressed) {
+            const index = currentlySelected.indexOf(shape);
+            if (index >= 0) {
+                const newSelection = currentlySelected.filter(s => s !== shape);
+
+                if (newSelection.length === 0) {
+                    this.clearSelection();
+                } else if (newSelection.length === 1) {
+                    canvasState.currentSelection = newSelection;
+                    this.selectSingle(newSelection[0]);
+                } else {
+                    canvasState.currentSelection = newSelection;
+                    this.selectMultiple(newSelection);
+                }
+            } else {
+                const newSelection = currentlySelected.concat(shape);
+                canvasState.currentSelection = newSelection;
+
+                if (newSelection.length === 1) {
+                    this.selectSingle(newSelection[0]);
+                } else {
+                    this.selectMultiple(newSelection);
+                }
+            }
+        } else if (!currentlySelected.includes(shape)) {
+            this.clearSelection();
+            this.selectSingle(shape);
         }
     }
 
     resetSelectedShapes() {
         if (!canvasState.currentSelection) return;
-        for (const shape of canvasState.currentSelection) {
-            shape.draggable(false);
+        if (canvasState.currentSelection) {
+            canvasState.currentSelection.forEach(shape => shape.draggable(false));
         }
         canvasState.currentSelection = null;
     }

@@ -11,7 +11,7 @@ const svgShapeIconInjectors = {
         rect.setAttribute('height', '14');
         svgTag.appendChild(rect);
     },
-    [ShapeType.SQUARE]: (svgTag) => {
+    /*[ShapeType.SQUARE]: (svgTag) => {
         const square = document.createElementNS(SVG_NS, 'rect');
         square.setAttribute('x', '5');
         square.setAttribute('y', '5');
@@ -25,7 +25,7 @@ const svgShapeIconInjectors = {
         circle.setAttribute('cy', '12');
         circle.setAttribute('r', '6');
         svgTag.appendChild(circle);
-    },
+    },*/
     [ShapeType.ELLIPSE]: (svgTag) => {
         const ellipse = document.createElementNS(SVG_NS, 'ellipse');
         ellipse.setAttribute('cx', '12');
