@@ -2,6 +2,9 @@ import Konva from "konva";
 import AbstractComponent from "./AbstractComponent";
 import canvasState from "../CanvasState.js";
 import ToolType from "../../Tool/ToolType.js";
+import { getTextNodeWrapper } from "../../Shape/Strategy/TextStrategy.js";
+
+const TEXT_CONSTANTS = { MIN_WIDTH: 30 };
 
 class TextTransformer extends AbstractComponent {
     constructor(textNode, layer) {
@@ -24,10 +27,9 @@ class TextTransformer extends AbstractComponent {
                 'top-left', 'top-right', 'bottom-left', 'bottom-right',
                 'middle-left', 'middle-right'
             ],
-            rotateEnabled: true,
-            rotationHandleOffset: 30,
+            rotateEnabled: false,
             boundBoxFunc: (oldBox, newBox) => {
-                newBox.width = Math.max(30, newBox.width);
+                newBox.width = Math.max(TEXT_CONSTANTS.MIN_WIDTH, newBox.width);
                 return newBox;
             },
             visible: false,
@@ -42,6 +44,22 @@ class TextTransformer extends AbstractComponent {
         return transformer;
     }
 
+    resetScale() {
+        this.textNode.scaleX(1);
+        this.textNode.scaleY(1);
+    }
+
+    setCenterOffset(width, height) {
+        this.textNode.offsetX(width / 2);
+        this.textNode.offsetY(height / 2);
+    }
+
+    adjustPositionForOffsetChange(prevRect) {
+        const newRect = this.textNode.getClientRect();
+        this.textNode.x(this.textNode.x() + prevRect.x - newRect.x);
+        this.textNode.y(this.textNode.y() + prevRect.y - newRect.y);
+    }
+
     attachTransformHandlers() {
         this.transformer.on('transformstart', () => {
             this.isTransforming = true;
@@ -49,7 +67,7 @@ class TextTransformer extends AbstractComponent {
             this.originalWidth = this.textNode.width();
             this.originalHeight = this.textNode.height();
             this.originalAspectRatio = this.originalWidth / this.originalHeight;
-            this.resizeType = null; // Will be determined on first transform event
+            this.resizeType = null;
         });
 
         this.textNode.on('transform', () => {
@@ -85,19 +103,11 @@ class TextTransformer extends AbstractComponent {
                 
                 this.textNode.fontSize(newFontSize);
                 this.textNode.width(newWidth);
-                this.textNode.scaleX(1);
-                this.textNode.scaleY(1);
+                this.resetScale();
                 
                 const actualHeight = this.textNode.height();
-                
-                this.textNode.offsetX(newWidth / 2);
-                this.textNode.offsetY(actualHeight / 2);
-                
-                const newRect = this.textNode.getClientRect();
-                const dx = prevRect.x - newRect.x;
-                const dy = prevRect.y - newRect.y;
-                this.textNode.x(this.textNode.x() + dx);
-                this.textNode.y(this.textNode.y() + dy);
+                this.setCenterOffset(newWidth, actualHeight);
+                this.adjustPositionForOffsetChange(prevRect);
                 
                 this.transformer.forceUpdate();
                 
@@ -106,36 +116,23 @@ class TextTransformer extends AbstractComponent {
                 this.originalHeight = actualHeight;
             } else if (this.resizeType === 'width-only' && Math.abs(scaleX - 1) > 0.01) {
                 this.textNode.width(newWidth);
-                this.textNode.scaleX(1);
-                this.textNode.scaleY(1);
+                this.resetScale();
                 
                 const newHeight = this.textNode.height();
-                
-                const newOffsetX = newWidth / 2;
-                const newOffsetY = newHeight / 2;
-                
-                this.textNode.offsetX(newOffsetX);
-                this.textNode.offsetY(newOffsetY);
-                
-                const newRect = this.textNode.getClientRect();
-                const dx = prevRect.x - newRect.x;
-                const dy = prevRect.y - newRect.y;
-                this.textNode.x(this.textNode.x() + dx);
-                this.textNode.y(this.textNode.y() + dy);
+                this.setCenterOffset(newWidth, newHeight);
+                this.adjustPositionForOffsetChange(prevRect);
                 
                 this.transformer.forceUpdate();
                 
                 this.originalWidth = newWidth;
                 this.originalHeight = newHeight;
             } else {
-                this.textNode.scaleX(1);
-                this.textNode.scaleY(1);
+                this.resetScale();
             }
 
-            if (this.textNode.isEditing && 
-                this.textNode._activeTextarea && 
-                this.textNode.updateTextareaPosition) {
-                this.textNode.updateTextareaPosition();
+            const wrapper = getTextNodeWrapper(this.textNode);
+            if (wrapper.isEditing && wrapper.activeTextarea && wrapper.updateTextareaPosition) {
+                wrapper.updateTextareaPosition();
             }
 
             this.layer.batchDraw();
@@ -144,8 +141,7 @@ class TextTransformer extends AbstractComponent {
         this.transformer.on('transformend', () => {
             this.isTransforming = false;
             this.resizeType = null;
-            this.textNode.scaleX(1);
-            this.textNode.scaleY(1);
+            this.resetScale();
             this.transformer.forceUpdate();
             this.layer.batchDraw();
         });
