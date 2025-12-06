@@ -1,6 +1,6 @@
 import canvasState from "../CanvasState";
 import Konva from "konva";
-import TextStrategy from "../../Shape/Strategy/TextStrategy.js";
+import TextStrategy, { getTextNodeWrapper, hasTextNodeWrapper } from "../../Shape/Strategy/TextStrategy.js";
 
 class SelectionHandler {
 
@@ -147,8 +147,11 @@ class SelectionHandler {
 
     clearSelection() {
         this.resetSelectedShapes();
-        if (this.currentTextNode?._hideLocalTransformer) {
-            this.currentTextNode._hideLocalTransformer();
+        if (this.currentTextNode && hasTextNodeWrapper(this.currentTextNode)) {
+            const wrapper = getTextNodeWrapper(this.currentTextNode);
+            if (wrapper.hideLocalTransformer) {
+                wrapper.hideLocalTransformer();
+            }
         }
         this.currentTextNode = null;
         canvasState.transformer.nodes([]);
@@ -161,20 +164,23 @@ class SelectionHandler {
         if (shape.getClassName && shape.getClassName() === 'Text') {
             TextStrategy.attachToTextNode(shape, false);
 
-            if (this.currentTextNode && this.currentTextNode !== shape) {
-                this.currentTextNode._hideLocalTransformer?.();
+            if (this.currentTextNode && this.currentTextNode !== shape && hasTextNodeWrapper(this.currentTextNode)) {
+                getTextNodeWrapper(this.currentTextNode).hideLocalTransformer?.();
             }
 
             this.currentTextNode = shape;
-            shape._showLocalTransformer?.(true);
+            getTextNodeWrapper(shape).showLocalTransformer?.(true);
             canvasState.transformer.nodes([]);
             canvasState.currentSelectedGroup = null;
             canvasState.layer.batchDraw();
             return;
         }
 
-        if (this.currentTextNode?._hideLocalTransformer) {
-            this.currentTextNode._hideLocalTransformer();
+        if (this.currentTextNode && hasTextNodeWrapper(this.currentTextNode)) {
+            const wrapper = getTextNodeWrapper(this.currentTextNode);
+            if (wrapper.hideLocalTransformer) {
+                wrapper.hideLocalTransformer();
+            }
         }
         this.currentTextNode = null;
 
@@ -185,8 +191,8 @@ class SelectionHandler {
     }
 
     selectMultiple(selected) {
-        if (this.currentTextNode?._hideLocalTransformer) {
-            this.currentTextNode._hideLocalTransformer();
+        if (this.currentTextNode && hasTextNodeWrapper(this.currentTextNode)) {
+            getTextNodeWrapper(this.currentTextNode).hideLocalTransformer?.();
         }
         this.currentTextNode = null;
 
