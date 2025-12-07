@@ -20,10 +20,5 @@ export default class Variable {
         if (this.onChange) {
             this.onChange(value);
         }
-        this.propagate();
-    }
-
-    propagate() {
-        constraintManager.propagate([this]);
     }
 }
