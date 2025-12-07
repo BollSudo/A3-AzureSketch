@@ -3,30 +3,92 @@ import Konva from "konva";
 import canvasState from "../../Canvas/CanvasState.js";
 import ToolType from "../../Tool/ToolType.js";
 import TextTransformer from "../../Canvas/Component/TextTransformer.js";
-import { createTextOverlay } from "./Text/TextOverlay.js";
+import TextOverlayManager from "./TextOverlayManager.js";
+import { v4 as uuidv4 } from 'uuid';
+
+const TEXT_CONSTANTS = {
+    MIN_WIDTH: 30,
+    MIN_HEIGHT: 24,
+    DEFAULT_FONT_SIZE: 24,
+    DEFAULT_WIDTH: 200,
+    DEFAULT_LINE_HEIGHT: 1.2,
+    DEFAULT_FONT_FAMILY: 'Arial',
+    DEFAULT_ALIGN: 'left',
+    DEFAULT_PADDING: 0,
+    OVERLAY_Z_INDEX: 9999,
+};
+
+// Text node wrapper (prevents property pollution)
+const nodeWrapperMap = new WeakMap();
+function getTextNodeWrapper(textNode) {
+    if (!nodeWrapperMap.has(textNode)) {
+        nodeWrapperMap.set(textNode, {
+            id: uuidv4(),
+            isInitialized: false,
+            isEditing: false,
+            localTransformer: null,
+            activeTextarea: null,
+            updateTextareaPosition: null,
+            exitEditMode: null,
+            enterEditMode: null,
+            showLocalTransformer: null,
+            hideLocalTransformer: null,
+        });
+    }
+    return nodeWrapperMap.get(textNode);
+}
+function hasTextNodeWrapper(textNode) {
+    return nodeWrapperMap.has(textNode);
+}
+
+function getTextMetrics(textNode) {
+    const stage = canvasState.stage;
+    if (!stage) throw new Error("Canvas stage is not initialized");
+
+    const stageBox = stage.container().getBoundingClientRect();
+    const stageScale = stage.scaleX();
+    const stagePos = stage.position();
+    const nodeScaleX = textNode.scaleX() || 1;
+    const nodeScaleY = textNode.scaleY() || 1;
+    const width = textNode.width() * nodeScaleX;
+    const height = textNode.height() * nodeScaleY;
+    const rawOffsetX = textNode.offsetX() || 0;
+    const rawOffsetY = textNode.offsetY() || 0;
+    const offsetX = rawOffsetX * nodeScaleX;
+    const offsetY = rawOffsetY * nodeScaleY;
+    const position = textNode.position();
+    const padding = textNode.padding() || 0;
+    const topLeft = { x: position.x - offsetX, y: position.y - offsetY };
+    const screenTopLeft = {
+        x: stageBox.left + (topLeft.x * stageScale) + stagePos.x + (padding * stageScale),
+        y: stageBox.top + (topLeft.y * stageScale) + stagePos.y + (padding * stageScale),
+    };
+
+    return {
+        screenTopLeft,
+        textareaWidth: Math.max(TEXT_CONSTANTS.MIN_WIDTH, (width - (padding * 2)) * stageScale),
+        textareaHeight: Math.max(TEXT_CONSTANTS.MIN_HEIGHT, (height - (padding * 2)) * stageScale),
+        screenFontSize: textNode.fontSize() * nodeScaleX * stageScale,
+    };
+}
 
 class TextStrategy extends AbstractShapeStrategy {
-    /**
-     * Attach transformer and event handlers to a text node
-     * @param {Konva.Text} textNode - The text node to attach functionality to
-     * @param {boolean} openEditorImmediately - Whether to open the editor immediately (for new text)
-     */
     static attachToTextNode(textNode, openEditorImmediately = false) {
         TextStrategy.ensureTextNodeInitialization(textNode);
 
         if (openEditorImmediately) {
-            setTimeout(() => {
+            requestAnimationFrame(() => {
                 if (canvasState.activeActionTool !== ToolType.SELECT) {
-                    textNode._enterEditMode?.();
+                    const wrapper = getTextNodeWrapper(textNode);
+                    wrapper.enterEditMode?.();
                 }
-            }, 0);
+            });
         }
     }
 
     static ensureTextNodeInitialization(textNode) {
-        if (textNode._textInitialized) {
-            return;
-        }
+        const wrapper = getTextNodeWrapper(textNode);
+        if (wrapper.isInitialized) return;
 
         const layer = canvasState.layer;
         const textTransformer = new TextTransformer(textNode, layer);
@@ -35,22 +97,22 @@ class TextStrategy extends AbstractShapeStrategy {
         const showLocalTransformer = (force = false) => transformerInstance?.show(force);
         const hideLocalTransformer = () => transformerInstance?.hide();
 
-        textNode._localTransformer = textTransformer;
-        textNode.draggable(false);
-        textNode.isEditing = false;
-        textNode._activeTextarea = null;
-        textNode.updateTextareaPosition = null;
-        textNode.exitEditMode = null;
-        textNode._showLocalTransformer = showLocalTransformer;
-        textNode._hideLocalTransformer = hideLocalTransformer;
+        wrapper.localTransformer = textTransformer;
+        wrapper.showLocalTransformer = showLocalTransformer;
+        wrapper.hideLocalTransformer = hideLocalTransformer;
+        wrapper.isEditing = false;
+        wrapper.activeTextarea = null;
+        wrapper.updateTextareaPosition = null;
+        wrapper.exitEditMode = null;
 
         const enterEditMode = TextStrategy.createEnterEditMode(
             textNode,
+            wrapper,
             showLocalTransformer,
             hideLocalTransformer
         );
 
-        textNode._enterEditMode = enterEditMode;
+        wrapper.enterEditMode = enterEditMode;
 
         textNode.off('dblclick dbltap');
         textNode.on('dblclick dbltap', () => {
@@ -67,7 +129,7 @@ class TextStrategy extends AbstractShapeStrategy {
         });
         textNode.on('mouseup', () => textNode.draggable(false));
 
-        textNode._textInitialized = true;
+        wrapper.isInitialized = true;
     }
 
     static deactivateSelectTool() {
@@ -90,110 +152,75 @@ class TextStrategy extends AbstractShapeStrategy {
             });
     }
 
-    /**
-     * Create the enterEditMode function for a text node
-     * @param {Konva.Text} textNode - The text node
-     * @param {Function} showLocalTransformer - Function to show the transformer
-     * @param {Function} hideLocalTransformer - Function to hide the transformer
-     * @returns {Function} The enterEditMode function
-     */
-    static createEnterEditMode(textNode, showLocalTransformer, hideLocalTransformer) {
-        const layer = canvasState.layer;
-
+    static createEnterEditMode(textNode, wrapper, showLocalTransformer, hideLocalTransformer) {
         return () => {
-            if (canvasState.activeActionTool === ToolType.SELECT) {
-                return;
-            }
+            if (canvasState.activeActionTool === ToolType.SELECT || wrapper.isEditing) return;
+            wrapper.isEditing = true;
 
-            if (textNode.isEditing) {
-                return;
-            }
-
-            textNode.isEditing = true;
-
-            const overlay = createTextOverlay({
+            const overlay = new TextOverlayManager({
                 textNode,
-                layer,
+                wrapper,
+                layer: canvasState.layer,
                 showTransformer: showLocalTransformer,
                 hideTransformer: hideLocalTransformer,
-            });
+            }).create();
 
-            textNode.updateTextareaPosition = overlay.updatePosition;
-            textNode.exitEditMode = overlay.exitEditMode;
+            wrapper.updateTextareaPosition = overlay.updatePosition;
+            wrapper.exitEditMode = overlay.exitEditMode;
         };
     }
 
     create(position, options = {}) {
         const stage = canvasState.stage;
         const layer = canvasState.layer;
-        const defaultFontSize = options.fontSize || 24;
+        const defaultFontSize = options.fontSize || TEXT_CONSTANTS.DEFAULT_FONT_SIZE;
 
         const text = new Konva.Text({
             x: position.x,
             y: position.y,
             text: options.text || '',
             fontSize: defaultFontSize,
-            fontFamily: options.fontFamily || 'Arial',
+            fontFamily: options.fontFamily || TEXT_CONSTANTS.DEFAULT_FONT_FAMILY,
             fill: options.fill || this.commonOptions.fill || 'black',
             draggable: false,
             name: this.commonOptions.name || 'shape',
-            width: options.width || 200,
-            padding: options.padding || 0,
-            lineHeight: options.lineHeight || 1.2,
-            align: options.align || 'left',
+            width: options.width || TEXT_CONSTANTS.DEFAULT_WIDTH,
+            padding: options.padding || TEXT_CONSTANTS.DEFAULT_PADDING,
+            lineHeight: options.lineHeight || TEXT_CONSTANTS.DEFAULT_LINE_HEIGHT,
+            align: options.align || TEXT_CONSTANTS.DEFAULT_ALIGN,
         });
 
-        const setRotationOffset = () => {
-            const width = text.width();
-            const height = text.height();
-            
-            const currentAbsolutePos = text.getAbsolutePosition();
-            
-            text.offsetX(width / 2);
-            text.offsetY(height / 2);
-            
-            text.position({
-                x: currentAbsolutePos.x,
-                y: currentAbsolutePos.y
-            });
-        };
-        
-        setTimeout(() => {
-            if (text.getLayer()) {
-                setRotationOffset();
-                if (text._localTransformer) {
-                    text._localTransformer.forceUpdate();
-                }
-                layer.batchDraw();
+        const setCenterOffset = () => {
+            if (!text.getLayer() || text.width() <= 0 || text.height() <= 0) {
+                requestAnimationFrame(setCenterOffset);
+                return;
             }
-        }, 0);
+            const pos = text.getAbsolutePosition();
+            text.offsetX(text.width() / 2);
+            text.offsetY(text.height() / 2);
+            text.position({ x: pos.x, y: pos.y });
+            getTextNodeWrapper(text).localTransformer?.forceUpdate();
+            layer.batchDraw();
+        };
+        requestAnimationFrame(setCenterOffset);
 
-        // Attach transformer and event handlers
-        TextStrategy.attachToTextNode(text, true); // true = open editor immediately for new text
+        TextStrategy.attachToTextNode(text, true);
 
-        // Text has fixed size on creation - finish drawing immediately
-        // This prevents mouse movement from resizing the text
+        // Prevents mouse movement from resizing the text
         canvasState.isDrawing = false;
 
         return text;
     }
 
     update(shape, startPos, currPos) {
-        // Text has fixed size on creation - don't update based on mouse movement
-        // This method is called but we ignore it for text
+        // Text has fixed size - ignore mouse movement updates
         return;
     }
 
-    /**
-     * Reattach transformer and event handlers to an existing text node
-     * This is used when loading drawings from JSON, as transformers and event handlers
-     * are not serialized with Konva nodes
-     * @param {Konva.Text} textNode - The text node to reattach functionality to
-     */
     static reattachToTextNode(textNode) {
-        // Just call attachToTextNode - it handles everything
-        TextStrategy.attachToTextNode(textNode, false); // false = don't open editor immediately for loaded text
+        TextStrategy.attachToTextNode(textNode, false);
     }
 }
 
 export default TextStrategy;
+export { getTextNodeWrapper, hasTextNodeWrapper, getTextMetrics, TEXT_CONSTANTS };
