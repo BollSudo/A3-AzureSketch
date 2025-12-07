@@ -1,5 +1,7 @@
 import AlignYTopStrategy from "../Strategy/Alignment/AlignYTopStrategy";
 import AlignXLeftStrategy from "../Strategy/Alignment/AlignXLeftStrategy";
+import HorizontalCenteringStrategy from "../Strategy/Centering/HorizontalCenteringStrategy";
+import VerticalCenteringStrategy from "../Strategy/Centering/VerticalCenteringStrategy";
 import ConstraintType from "../Enums/ConstraintType";
 
 /**
@@ -9,6 +11,8 @@ class ConstraintFactory {
     static strategies = {
         [ConstraintType.ALIGNMENT.constraints.ALIGN_X_LEFT]: AlignXLeftStrategy,
         [ConstraintType.ALIGNMENT.constraints.ALIGN_Y_TOP]: AlignYTopStrategy,
+        [ConstraintType.CENTERING.constraints.HORIZONTAL_CENTERING]: HorizontalCenteringStrategy,
+        [ConstraintType.CENTERING.constraints.VERTICAL_CENTERING]: VerticalCenteringStrategy,
     };
 
     /**
