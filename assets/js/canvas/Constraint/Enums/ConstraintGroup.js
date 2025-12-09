@@ -1,5 +1,6 @@
 const ConstraintGroup = {
-    ALIGNEMENT: 'alignment'
+    ALIGNEMENT: 'alignment',
+    CENTERING: 'centering',
 }
 
 export default ConstraintGroup;

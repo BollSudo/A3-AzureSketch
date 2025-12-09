@@ -8,6 +8,13 @@ const ConstraintType = {
             ALIGN_Y_BOTTOM: 'align-y-bottom',
         }
     },
+    CENTERING: {
+        name: 'Centering',
+        constraints: {
+            HORIZONTAL_CENTERING: 'horizontal-centering',
+            VERTICAL_CENTERING: 'vertical-centering',
+        }
+    },
     DIMENSION: {
         name: 'Dimension',
         constraints: {

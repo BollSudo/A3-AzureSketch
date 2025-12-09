@@ -1,5 +1,7 @@
 import AlignYTopStrategy from "../Strategy/Alignment/AlignYTopStrategy";
 import AlignXLeftStrategy from "../Strategy/Alignment/AlignXLeftStrategy";
+import HorizontalCenteringStrategy from "../Strategy/Centering/HorizontalCenteringStrategy";
+import VerticalCenteringStrategy from "../Strategy/Centering/VerticalCenteringStrategy";
 import ConstraintType from "../Enums/ConstraintType";
 import AlignXRightStrategy from "../Strategy/Alignment/AlignXRightStrategy";
 import AlignYBottomStrategy from "../Strategy/Alignment/AlignYBottomStrategy";
@@ -13,6 +15,8 @@ class ConstraintFactory {
         [ConstraintType.ALIGNMENT.constraints.ALIGN_Y_TOP]: AlignYTopStrategy,
         [ConstraintType.ALIGNMENT.constraints.ALIGN_X_RIGHT]: AlignXRightStrategy,
         [ConstraintType.ALIGNMENT.constraints.ALIGN_Y_BOTTOM]: AlignYBottomStrategy,
+        [ConstraintType.CENTERING.constraints.HORIZONTAL_CENTERING]: HorizontalCenteringStrategy,
+        [ConstraintType.CENTERING.constraints.VERTICAL_CENTERING]: VerticalCenteringStrategy,
     };
 
     /**

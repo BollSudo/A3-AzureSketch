@@ -44,6 +44,26 @@ const svgConstraintIconInjectors = {
         path.setAttribute('stroke-linejoin', 'round');
         svgTag.appendChild(path);
     },
+    [ConstraintType.CENTERING.constraints.HORIZONTAL_CENTERING]: (svgTag) => {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d', 'M5 5h4v14H5z M15 7h4v10H15z M3 12h18');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        svgTag.appendChild(path);
+    },
+    [ConstraintType.CENTERING.constraints.VERTICAL_CENTERING]: (svgTag) => {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d', 'M5 5h14v4H5z M7 15h10v4H7z M12 3v18');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        svgTag.appendChild(path);
+    },
 };
 
 export default svgConstraintIconInjectors
