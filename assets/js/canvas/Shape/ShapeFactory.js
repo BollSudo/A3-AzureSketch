@@ -10,8 +10,8 @@ import TextStrategy from "./Strategy/TextStrategy";
 class ShapeFactory {
     static strategies = {
         [ShapeType.RECT]: RectangleStrategy,
-        [ShapeType.SQUARE]: SquareStrategy,
-        [ShapeType.CIRCLE]: CircleStrategy,
+        //[ShapeType.SQUARE]: SquareStrategy,
+        //[ShapeType.CIRCLE]: CircleStrategy,
         [ShapeType.ELLIPSE]: EllipseStrategy,
         [ShapeType.LINE]: LineStrategy,
         [ShapeType.TEXT]: TextStrategy

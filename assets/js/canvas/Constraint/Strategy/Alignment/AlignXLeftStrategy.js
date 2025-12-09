@@ -32,7 +32,9 @@ export default class AlignXLeftStrategy extends AbstractConstraintStrategy {
         const x2 = cm.bindProperty(shapeTwo, "x", constraint.triggers);
 
         // Define solvers
-        const alignXLeftSolver = new Solver([x1], [x2], () => {x2.setValue(x1.value);});
+        const alignXLeftSolver = new Solver([x1], [x2], 
+            () => {x2.setValue(x1.value);});
+            
         const alignXLeftSolverUsingBox = new Solver([x1], [x2],
             () => {x2.setValue(x2.value + getDeltaXBoundingBox(shapeOne, shapeTwo));
         });

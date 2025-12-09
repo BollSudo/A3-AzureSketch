@@ -1,8 +1,8 @@
 const ShapeType = {
     RECT: 'rect',
-    SQUARE: 'square',
+    //SQUARE: 'square',
     ELLIPSE: 'ellipse',
-    CIRCLE: 'circle',
+    //CIRCLE: 'circle',
     LINE: 'line',
     TEXT: 'text'
 }
