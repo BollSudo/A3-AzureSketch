@@ -1,6 +1,8 @@
 import AlignYTopStrategy from "../Strategy/Alignment/AlignYTopStrategy";
 import AlignXLeftStrategy from "../Strategy/Alignment/AlignXLeftStrategy";
 import ConstraintType from "../Enums/ConstraintType";
+import AlignXRightStrategy from "../Strategy/Alignment/AlignXRightStrategy";
+import AlignYBottomStrategy from "../Strategy/Alignment/AlignYBottomStrategy";
 
 /**
  * Classe centralizing constraint creation and binding logic
@@ -9,6 +11,8 @@ class ConstraintFactory {
     static strategies = {
         [ConstraintType.ALIGNMENT.constraints.ALIGN_X_LEFT]: AlignXLeftStrategy,
         [ConstraintType.ALIGNMENT.constraints.ALIGN_Y_TOP]: AlignYTopStrategy,
+        [ConstraintType.ALIGNMENT.constraints.ALIGN_X_RIGHT]: AlignXRightStrategy,
+        [ConstraintType.ALIGNMENT.constraints.ALIGN_Y_BOTTOM]: AlignYBottomStrategy,
     };
 
     /**
