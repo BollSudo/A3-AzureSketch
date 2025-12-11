@@ -4,18 +4,36 @@ import AbstractComponent from "./AbstractComponent";
 class Transformer extends AbstractComponent {
     constructor() {
         super();
-        return new Konva.Transformer({
+        const transformer = new Konva.Transformer({
             ignoreStroke: true,
             anchorSize: 15,
             nodes: [],
             enabledAnchors: [
                 "top-left", "top-right", "bottom-left", "bottom-right",
-                "top-center", "bottom-center", "middle-left", "middle-right"
+                "top-center", "bottom-center",
+                "middle-left", "middle-right"
             ],
             rotateEnabled: false,
             rotationSnap: 15,
-            name: 'global-transformer'
+            name: "global-transformer"
         });
+
+        transformer.on("transformend", () => {
+            const nodes = transformer.nodes();
+            if (!nodes.length) return;
+
+            nodes.forEach((node) => {
+                if (typeof node.width === "function" && typeof node.height === "function") {
+                    node.width(node.width() * node.scaleX());
+                    node.height(node.height() * node.scaleY());
+
+                    node.scaleX(1);
+                    node.scaleY(1);
+                }
+            });
+        });
+
+        return transformer;
     }
 }
 
