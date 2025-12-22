@@ -1,0 +1,26 @@
+import constraintManager from "../../../ConstraintManager";
+import Solver from "../../../Solver";
+import VerticalCenteringStrategy from "./VerticalCenteringStrategy";
+
+export default class VerticalCenteringStrategyElliElli extends VerticalCenteringStrategy {
+    bind(constraint, shapeOne, shapeTwo) {
+        const cm = constraintManager;
+
+        // Bind variables
+        const ellipseX1 = cm.bindProperty(shapeOne, "x", constraint.triggers);
+        const ellipseX2 = cm.bindProperty(shapeTwo, "x", constraint.triggers);
+
+        // Define solvers
+        const horizontalCenteringX1Solver = new Solver([ellipseX2], [ellipseX1], () => {
+            ellipseX1.setValue(ellipseX2.value);
+        });
+        const horizontalCenteringX2Solver = new Solver([ellipseX2], [ellipseX1], () => {
+            ellipseX2.setValue(ellipseX1.value);
+        });
+
+        constraint.solvers = [horizontalCenteringX1Solver, horizontalCenteringX2Solver];
+        cm.registerConstraint(constraint);
+        cm.link(ellipseX1.id, constraint.id);
+        cm.link(ellipseX2.id, constraint.id);
+    }
+}

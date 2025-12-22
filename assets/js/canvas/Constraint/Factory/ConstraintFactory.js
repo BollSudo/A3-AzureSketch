@@ -4,6 +4,8 @@ import AlignXRightStrategy from "../Strategy/Alignment/AlignXRight/AlignXRightSt
 import AlignYBottomStrategy from "../Strategy/Alignment/AlignYBottom/AlignYBottomStrategy";
 import AlignYTopStrategy from "../Strategy/Alignment/AlignYTop/AlignYTopStrategy";
 import HorizontalCenteringStrategy from "../Strategy/Centering/HorizontalCentering/HorizontalCenteringStrategy";
+import VerticalCenteringStrategy from "../Strategy/Centering/VerticalCentering/VerticalCenteringStrategy";
+
 import AlignXLeftStrategyRectRect from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategyRectRect";
 import AlignXLeftStrategyRectElli from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategyRectElli";
 import AlignXLeftStrategyElliRect from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategyElliRect";
@@ -28,6 +30,14 @@ import HorizontalCenteringStrategyElliRect
     from "../Strategy/Centering/HorizontalCentering/HorizontalCenteringStrategyElliRect";
 import HorizontalCenteringStrategyElliElli
     from "../Strategy/Centering/HorizontalCentering/HorizontalCenteringStrategyElliElli";
+import VerticalCenteringStrategyRectRect
+    from "../Strategy/Centering/VerticalCentering/VerticalCenteringStrategyRectRect";
+import VerticalCenteringStrategyRectElli
+    from "../Strategy/Centering/VerticalCentering/VerticalCenteringStrategyRectElli";
+import VerticalCenteringStrategyElliRect
+    from "../Strategy/Centering/VerticalCentering/VerticalCenteringStrategyElliRect";
+import VerticalCenteringStrategyElliElli
+    from "../Strategy/Centering/VerticalCentering/VerticalCenteringStrategyElliElli";
 
 /**
  * Classe centralizing constraint creation and binding logic
