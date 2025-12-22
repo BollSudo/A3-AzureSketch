@@ -1,7 +1,3 @@
-import AlignYTopStrategy from "../Strategy/Alignment/AlignYTopStrategy";
-import AlignXLeftStrategy from "../Strategy/Alignment/AlignXLeftStrategy";
-import HorizontalCenteringStrategy from "../Strategy/Centering/HorizontalCenteringStrategy";
-import VerticalCenteringStrategy from "../Strategy/Centering/VerticalCenteringStrategy";
 import ConstraintType from "../Enums/ConstraintType";
 import AlignXRightStrategy from "../Strategy/Alignment/AlignXRightStrategy";
 import AlignYBottomStrategy from "../Strategy/Alignment/AlignYBottomStrategy";
@@ -19,6 +15,55 @@ class ConstraintFactory {
         [ConstraintType.CENTERING.constraints.VERTICAL_CENTERING]: VerticalCenteringStrategy,
     };
 
+
+    /**
+     * Get the shape type identifier
+     * @param {Konva.Shape | Konva.Group} shape
+     * @returns {string} "Rect" or "Ellipse"
+     */
+    static getShapeType(shape) {
+        const className = shape.getClassName();
+
+        if (className === 'Rect') {
+            return 'Rect';
+        } else if (className === 'Group') {
+            const shapeType = shape.getAttr('shapeType');
+            return shapeType === 'ellipse' ? 'Ellipse' : 'Rect';
+        } else if (className === 'Ellipse') {
+            return 'Ellipse';
+        }
+
+        throw new Error(`Unknown shape type: ${className}`);
+    }
+
+    /**
+     * Get the appropriate strategy class for given constraint type and shapes
+     * @param {string} type constraint type
+     * @param {Konva.Shape | Konva.Group} shapeOne
+     * @param {Konva.Shape | Konva.Group} shapeTwo
+     * @returns {class} Strategy class constructor
+     */
+    static getStrategyClass(type, shapeOne, shapeTwo) {
+        const specificStrategiesForType = ConstraintFactory.specificStrategies[type];
+
+        if (specificStrategiesForType) {
+            const typeOne = ConstraintFactory.getShapeType(shapeOne);
+            const typeTwo = ConstraintFactory.getShapeType(shapeTwo);
+            const key = `${typeOne}-${typeTwo}`;
+
+            const SpecificStrategyClass = specificStrategiesForType[key];
+            if (SpecificStrategyClass) {
+                return SpecificStrategyClass;
+            }
+        }
+        const BaseStrategyClass = ConstraintFactory.strategies[type];
+        if (!BaseStrategyClass) {
+            throw new Error("Unknown constraint type " + type);
+        }
+
+        return BaseStrategyClass;
+    }
+
     /**
      * @param {string} type
      * @param {Konva.Shape | Konva.Group} shapeOne
@@ -29,9 +74,7 @@ class ConstraintFactory {
         if (shapeOne === shapeTwo) {
             throw new Error("Cannot create constraint between the same shape");
         }
-        const StrategyClass = ConstraintFactory.strategies[type];
-        if (!StrategyClass)
-            throw new Error("Unknown constraint type " + type);
+        const StrategyClass = ConstraintFactory.getStrategyClass(type, shapeOne, shapeTwo);
         const strategy = new StrategyClass();
         if (!strategy.validate(shapeOne, shapeTwo)) {
             throw new Error(`Constraint ${type} is invalid for the given shapes`);
@@ -45,13 +88,10 @@ class ConstraintFactory {
      * @param {Konva.Shape | Konva.Group} shapeTwo
      */
     bindConstraint(constraint, shapeOne, shapeTwo) {
-        const StrategyClass = ConstraintFactory.strategies[constraint.type];
-        if (!StrategyClass)
-            throw new Error("Unknown constraint type " + constraint.type);
+        const StrategyClass = ConstraintFactory.getStrategyClass(constraint.type, shapeOne, shapeTwo);
         const strategy = new StrategyClass();
         strategy.bind(constraint, shapeOne, shapeTwo);
     }
 }
-
 
 export default ConstraintFactory;
