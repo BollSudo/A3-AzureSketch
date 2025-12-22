@@ -2,6 +2,7 @@ import ConstraintType from "../Enums/ConstraintType";
 import AlignXLeftStrategy from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategy";
 import AlignXRightStrategy from "../Strategy/Alignment/AlignXRight/AlignXRightStrategy";
 import AlignYBottomStrategy from "../Strategy/Alignment/AlignYBottom/AlignYBottomStrategy";
+import AlignYTopStrategy from "../Strategy/Alignment/AlignYTop/AlignYTopStrategy";
 import AlignXLeftStrategyRectRect from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategyRectRect";
 import AlignXLeftStrategyRectElli from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategyRectElli";
 import AlignXLeftStrategyElliRect from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategyElliRect";
@@ -14,6 +15,10 @@ import AlignYBottomStrategyRectRect from "../Strategy/Alignment/AlignYBottom/Ali
 import AlignYBottomStrategyRectElli from "../Strategy/Alignment/AlignYBottom/AlignYBottomStrategyRectElli";
 import AlignYBottomStrategyElliRect from "../Strategy/Alignment/AlignYBottom/AlignYBottomStrategyElliRect";
 import AlignYBottomStrategyElliElli from "../Strategy/Alignment/AlignYBottom/AlignYBottomStrategyElliElli";
+import AlignYTopStrategyRectRect from "../Strategy/Alignment/AlignYTop/AlignYTopStrategyRectRect";
+import AlignYTopStrategyRectElli from "../Strategy/Alignment/AlignYTop/AlignYTopStrategyRectElli";
+import AlignYTopStrategyElliRect from "../Strategy/Alignment/AlignYTop/AlignYTopStrategyElliRect";
+import AlignYTopStrategyElliElli from "../Strategy/Alignment/AlignYTop/AlignYTopStrategyElliElli";
 
 /**
  * Classe centralizing constraint creation and binding logic
