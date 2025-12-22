@@ -1,0 +1,31 @@
+import constraintManager from "../../../ConstraintManager";
+import Solver from "../../../Solver";
+import AlignYBottomStrategy from "./AlignYBottomStrategy";
+
+export default class AlignYBottomStrategyRectRect extends AlignYBottomStrategy {
+    bind(constraint, shapeOne, shapeTwo) {
+        const cm = constraintManager;
+
+        // Bind variables
+        const rectangleY1 = cm.bindProperty(shapeOne, "y", constraint.triggers);
+        const rectangleHeight1 = cm.bindProperty(shapeOne, "height", constraint.triggers);
+        const rectangleY2 = cm.bindProperty(shapeTwo, "y", constraint.triggers);
+        const rectangleHeight2 = cm.bindProperty(shapeTwo, "height", constraint.triggers);
+
+        // Define solvers
+        const alignY1BottomSolver = new Solver([rectangleY2, rectangleHeight2, rectangleHeight1], [rectangleY1], () => {
+            rectangleY1.setValue(rectangleY2.value + rectangleHeight2.value - rectangleHeight1.value);
+        });
+
+        const alignY2BottomSolver = new Solver([rectangleY1, rectangleHeight1, rectangleHeight2], [rectangleY2], () => {
+            rectangleY2.setValue(rectangleY1.value + rectangleHeight1.value - rectangleHeight2.value);
+        });
+
+        constraint.solvers = [alignY1BottomSolver, alignY2BottomSolver];
+        cm.registerConstraint(constraint);
+        cm.link(rectangleY1.id, constraint.id);
+        cm.link(rectangleHeight1.id, constraint.id);
+        cm.link(rectangleY2.id, constraint.id);
+        cm.link(rectangleHeight2.id, constraint.id);
+    }
+}
