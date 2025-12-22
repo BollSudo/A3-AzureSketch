@@ -93,7 +93,6 @@ export class ConstraintDebugPanel {
             const rect = this.panel.getBoundingClientRect();
             initialLeft = rect.left;
             initialTop = rect.top;
-            this.panel.style.right = 'auto';
             this.panel.style.width = `${rect.width}px`;
 
             document.addEventListener('mousemove', onMouseMove);
