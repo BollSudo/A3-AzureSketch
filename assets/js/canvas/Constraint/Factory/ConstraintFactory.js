@@ -1,6 +1,11 @@
 import ConstraintType from "../Enums/ConstraintType";
 import AlignXRightStrategy from "../Strategy/Alignment/AlignXRightStrategy";
 import AlignYBottomStrategy from "../Strategy/Alignment/AlignYBottomStrategy";
+import AlignXLeftStrategy from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategy";
+import AlignXLeftStrategyRectRect from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategyRectRect";
+import AlignXLeftStrategyRectElli from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategyRectElli";
+import AlignXLeftStrategyElliRect from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategyElliRect";
+import AlignXLeftStrategyElliElli from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategyElliElli";
 
 /**
  * Classe centralizing constraint creation and binding logic
@@ -15,6 +20,13 @@ class ConstraintFactory {
         [ConstraintType.CENTERING.constraints.VERTICAL_CENTERING]: VerticalCenteringStrategy,
     };
 
+    static specificStrategies = {
+        [ConstraintType.ALIGNMENT.constraints.ALIGN_X_LEFT]: {
+            'Rect-Rect': AlignXLeftStrategyRectRect,
+            'Rect-Ellipse': AlignXLeftStrategyRectElli,
+            'Ellipse-Rect': AlignXLeftStrategyElliRect,
+            'Ellipse-Ellipse': AlignXLeftStrategyElliElli,
+        },
 
     /**
      * Get the shape type identifier
