@@ -13,12 +13,12 @@ export default class AlignYBottomStrategyElliRect extends AlignYBottomStrategy {
         const rectangleHeight = cm.bindProperty(shapeTwo, "height", constraint.triggers);
 
         // Define solvers
-        const alignRectYBottomSolver = new Solver([ellipseY, ellipseRadiusY, rectangleHeight], [rectangleY], () => {
+        const alignRectYBottomSolver = new Solver("alignRectYBottomSolver", [ellipseY, ellipseRadiusY, rectangleHeight], [rectangleY], () => {
             rectangleY.setValue(ellipseY.value + ellipseRadiusY.value - rectangleHeight.value);
         });
 
-        const alignElliYBottomSolver = new Solver([rectangleY, rectangleHeight, ellipseRadiusY], [ellipseY], () => {
-            ellipseY.setValue(rectangleY.value + rectangleHeight - ellipseRadiusY.value);
+        const alignElliYBottomSolver = new Solver("alignElliYBottomSolver", [rectangleY, rectangleHeight, ellipseRadiusY], [ellipseY], () => {
+            ellipseY.setValue(rectangleY.value + rectangleHeight.value - ellipseRadiusY.value);
         });
 
         constraint.solvers = [alignRectYBottomSolver, alignElliYBottomSolver];

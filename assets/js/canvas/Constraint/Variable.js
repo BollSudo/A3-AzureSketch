@@ -1,5 +1,3 @@
-import constraintManager from "./ConstraintManager";
-
 export default class Variable {
 
     /**

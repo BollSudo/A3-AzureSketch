@@ -30,6 +30,13 @@ class Transformer extends AbstractComponent {
                     node.scaleX(1);
                     node.scaleY(1);
                 }
+                if (typeof node.radiusX === "function" && typeof node.radiusY === "function") {
+                    node.radiusX(node.radiusX() * node.scaleX());
+                    node.radiusY(node.radiusY() * node.scaleY());
+
+                    node.scaleX(1);
+                    node.scaleY(1);
+                }
             });
         });
 

@@ -13,14 +13,14 @@ export default class VerticalCenteringStrategyRectRect extends VerticalCentering
         const rectangleWidth2 = cm.bindProperty(shapeTwo, "width", constraint.triggers);
 
         // Define solvers
-        const verticalCenteringX1Solver = new Solver([rectangleX2, rectangleWidth2, rectangleWidth1], [rectangleX1], () => {
+        const verticalCenteringX1Solver = new Solver("verticalCenteringX1Solver", [rectangleX2, rectangleWidth2, rectangleWidth1], [rectangleX1], () => {
             rectangleX1.setValue((rectangleX2.value + rectangleWidth2.value / 2) - rectangleWidth1.value / 2);
         });
-        const verticalCenteringX2Solver = new Solver([rectangleX1, rectangleWidth1, rectangleWidth2], [rectangleX2], () => {
+        const verticalCenteringX2Solver = new Solver("verticalCenteringX2Solver", [rectangleX1, rectangleWidth1, rectangleWidth2], [rectangleX2], () => {
             rectangleX2.setValue((rectangleX1.value + rectangleWidth1.value / 2) - rectangleWidth2.value / 2);
         });
 
-        constraint.solvers = [verticalCenteringX1Solver, verticalCenteringX2Solver];
+        constraint.solvers = [verticalCenteringX2Solver, verticalCenteringX1Solver];
         cm.registerConstraint(constraint);
         cm.link(rectangleX1.id, constraint.id);
         cm.link(rectangleWidth1.id, constraint.id);

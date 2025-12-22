@@ -13,15 +13,15 @@ export default class AlignYBottomStrategyRectRect extends AlignYBottomStrategy {
         const rectangleHeight2 = cm.bindProperty(shapeTwo, "height", constraint.triggers);
 
         // Define solvers
-        const alignY1BottomSolver = new Solver([rectangleY2, rectangleHeight2, rectangleHeight1], [rectangleY1], () => {
+        const alignY1BottomSolver = new Solver("alignY1BottomSolver", [rectangleY2, rectangleHeight2, rectangleHeight1], [rectangleY1], () => {
             rectangleY1.setValue(rectangleY2.value + rectangleHeight2.value - rectangleHeight1.value);
         });
 
-        const alignY2BottomSolver = new Solver([rectangleY1, rectangleHeight1, rectangleHeight2], [rectangleY2], () => {
+        const alignY2BottomSolver = new Solver("alignY2BottomSolver", [rectangleY1, rectangleHeight1, rectangleHeight2], [rectangleY2], () => {
             rectangleY2.setValue(rectangleY1.value + rectangleHeight1.value - rectangleHeight2.value);
         });
 
-        constraint.solvers = [alignY1BottomSolver, alignY2BottomSolver];
+        constraint.solvers = [alignY2BottomSolver, alignY1BottomSolver];
         cm.registerConstraint(constraint);
         cm.link(rectangleY1.id, constraint.id);
         cm.link(rectangleHeight1.id, constraint.id);

@@ -13,14 +13,14 @@ export default class HorizontalCenteringStrategyRectRect extends HorizontalCente
         const rectangleHeight2 = cm.bindProperty(shapeTwo, "height", constraint.triggers);
 
         // Define solvers
-        const horizontalCenteringY1Solver = new Solver([rectangleY2, rectangleHeight2, rectangleHeight1], [rectangleY1], () => {
+        const horizontalCenteringY1Solver = new Solver("horizontalCenteringY1Solver", [rectangleY2, rectangleHeight2, rectangleHeight1], [rectangleY1], () => {
             rectangleY1.setValue((rectangleY2.value + rectangleHeight2.value / 2) - rectangleHeight1.value / 2);
         });
-        const horizontalCenteringY2Solver = new Solver([rectangleY1, rectangleHeight1, rectangleHeight2], [rectangleY2], () => {
+        const horizontalCenteringY2Solver = new Solver("horizontalCenteringY2Solver", [rectangleY1, rectangleHeight1, rectangleHeight2], [rectangleY2], () => {
             rectangleY2.setValue((rectangleY1.value + rectangleHeight1.value / 2) - rectangleHeight2.value / 2);
         });
 
-        constraint.solvers = [horizontalCenteringY1Solver, horizontalCenteringY2Solver];
+        constraint.solvers = [horizontalCenteringY2Solver, horizontalCenteringY1Solver];
         cm.registerConstraint(constraint);
         cm.link(rectangleY1.id, constraint.id);
         cm.link(rectangleHeight1.id, constraint.id);

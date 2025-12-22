@@ -12,11 +12,11 @@ export default class AlignXLeftStrategyElliRect extends AlignXLeftStrategy {
         const rectangleX = cm.bindProperty(shapeTwo, "x", constraint.triggers);
 
         // Define solvers
-        const alignRectXLeftSolver = new Solver([ellipseX, ellipseRadiusX], [rectangleX], () => {
+        const alignRectXLeftSolver = new Solver("alignRectXLeftSolver", [ellipseX, ellipseRadiusX], [rectangleX], () => {
             rectangleX.setValue(ellipseX.value - ellipseRadiusX.value);
         });
 
-        const alignElliXLeftSolver = new Solver([rectangleX, ellipseRadiusX], [ellipseX], () => {
+        const alignElliXLeftSolver = new Solver("alignElliXLeftSolver", [rectangleX, ellipseRadiusX], [ellipseX], () => {
             ellipseX.setValue(rectangleX.value + ellipseRadiusX.value);
         });
 

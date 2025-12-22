@@ -11,10 +11,10 @@ export default class AlignYTopStrategyRectRect extends AlignYTopStrategy {
         const rectangleY2 = cm.bindProperty(shapeTwo, "y", constraint.triggers);
 
         // Define solvers
-        const alignY1TopSolver = new Solver([rectangleY2], [rectangleY1], () => {rectangleY1.setValue(rectangleY2.value);});
-        const alignY2TopSolver = new Solver([rectangleY1], [rectangleY2], () => {rectangleY2.setValue(rectangleY1.value);});
+        const alignY1TopSolver = new Solver("alignY1TopSolver", [rectangleY2], [rectangleY1], () => {rectangleY1.setValue(rectangleY2.value);});
+        const alignY2TopSolver = new Solver("alignY2TopSolver", [rectangleY1], [rectangleY2], () => {rectangleY2.setValue(rectangleY1.value);});
 
-        constraint.solvers = [alignY1TopSolver, alignY2TopSolver];
+        constraint.solvers = [alignY2TopSolver, alignY1TopSolver];
         cm.registerConstraint(constraint);
         cm.link(rectangleY1.id, constraint.id);
         cm.link(rectangleY2.id, constraint.id);

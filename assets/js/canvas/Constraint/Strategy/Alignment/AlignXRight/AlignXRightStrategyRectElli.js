@@ -13,15 +13,15 @@ export default class AlignXRightStrategyRectElli extends AlignXRightStrategy {
         const ellipseRadiusX = cm.bindProperty(shapeTwo, "radiusX", constraint.triggers);
 
         // Define solvers
-        const alignRectXRightSolver = new Solver([ellipseX, ellipseRadiusX, rectangleWidth], [rectangleX], () => {
+        const alignRectXRightSolver = new Solver("alignRectXRightSolver", [ellipseX, ellipseRadiusX, rectangleWidth], [rectangleX], () => {
             rectangleX.setValue(ellipseX.value + ellipseRadiusX.value - rectangleWidth.value);
         });
 
-        const alignElliXRightSolver = new Solver([rectangleX, rectangleWidth, ellipseRadiusX], [ellipseX], () => {
-            ellipseX.setValue(rectangleX.value + rectangleWidth - ellipseRadiusX.value);
+        const alignElliXRightSolver = new Solver("alignElliXRightSolver", [rectangleX, rectangleWidth, ellipseRadiusX], [ellipseX], () => {
+            ellipseX.setValue(rectangleX.value + rectangleWidth.value - ellipseRadiusX.value);
         });
 
-        constraint.solvers = [alignRectXRightSolver, alignElliXRightSolver];
+        constraint.solvers = [alignElliXRightSolver, alignRectXRightSolver];
         cm.registerConstraint(constraint);
         cm.link(rectangleX.id, constraint.id);
         cm.link(rectangleWidth.id, constraint.id);

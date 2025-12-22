@@ -1,5 +1,6 @@
 import ConstraintFactory from "./Factory/ConstraintFactory";
 import Variable from "./Variable";
+import canvasState from "../Canvas/CanvasState";
 
 class ConstraintManager {
     constructor(canvasState) {
@@ -333,5 +334,5 @@ class ConstraintManager {
     }
 }
 
-const constraintManager = new ConstraintManager();
+const constraintManager = new ConstraintManager(canvasState);
 export default constraintManager;

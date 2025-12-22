@@ -13,14 +13,14 @@ export default class AlignYTopStrategyElliElli extends AlignYTopStrategy {
         const ellipseRadiusY2 = cm.bindProperty(shapeTwo, "radiusY", constraint.triggers);
 
         // Define solvers
-        const alignY1TopSolver = new Solver([ellipseY2, ellipseRadiusY2, ellipseRadiusY1], [ellipseY1], () => {
+        const alignY1TopSolver = new Solver("alignY1TopSolver", [ellipseY2, ellipseRadiusY2, ellipseRadiusY1], [ellipseY1], () => {
             ellipseY1.setValue(ellipseY2.value - ellipseRadiusY2.value + ellipseRadiusY1.value);
         });
-        const alignY2TopSolver = new Solver([ellipseY1, ellipseRadiusY1, ellipseRadiusY2], [ellipseY2], () => {
+        const alignY2TopSolver = new Solver("alignY2TopSolver", [ellipseY1, ellipseRadiusY1, ellipseRadiusY2], [ellipseY2], () => {
             ellipseY2.setValue(ellipseY1.value - ellipseRadiusY1.value + ellipseRadiusY2.value);
         });
 
-        constraint.solvers = [alignY1TopSolver, alignY2TopSolver];
+        constraint.solvers = [alignY2TopSolver, alignY1TopSolver];
         cm.registerConstraint(constraint);
         cm.link(ellipseY1.id, constraint.id);
         cm.link(ellipseRadiusY1.id, constraint.id);

@@ -11,10 +11,10 @@ export default class AlignXLeftStrategyRectRect extends AlignXLeftStrategy {
         const rectangleX2 = cm.bindProperty(shapeTwo, "x", constraint.triggers);
 
         // Define solvers
-        const alignX1LeftSolver = new Solver([rectangleX2], [rectangleX1], () => {rectangleX1.setValue(rectangleX2.value);});
-        const alignX2LeftSolver = new Solver([rectangleX1], [rectangleX2], () => {rectangleX2.setValue(rectangleX1.value);});
+        const alignX1LeftSolver = new Solver("alignX1LeftSolver",[rectangleX2], [rectangleX1], () => {rectangleX1.setValue(rectangleX2.value);});
+        const alignX2LeftSolver = new Solver("alignX2LeftSolver",[rectangleX1], [rectangleX2], () => {rectangleX2.setValue(rectangleX1.value);});
 
-        constraint.solvers = [alignX1LeftSolver, alignX2LeftSolver];
+        constraint.solvers = [alignX2LeftSolver, alignX1LeftSolver];
         cm.registerConstraint(constraint);
         cm.link(rectangleX1.id, constraint.id);
         cm.link(rectangleX2.id, constraint.id);

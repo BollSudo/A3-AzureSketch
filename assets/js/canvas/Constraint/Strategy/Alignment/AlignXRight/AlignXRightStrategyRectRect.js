@@ -13,14 +13,14 @@ export default class AlignXRightStrategyRectRect extends AlignXRightStrategy {
         const rectangleWidth2 = cm.bindProperty(shapeTwo, "width", constraint.triggers);
 
         // Define solvers
-        const alignX1RightSolver = new Solver([rectangleX2, rectangleWidth2, rectangleWidth1], [rectangleX1], () => {
+        const alignX1RightSolver = new Solver("alignX1RightSolver", [rectangleX2, rectangleWidth2, rectangleWidth1], [rectangleX1], () => {
             rectangleX1.setValue(rectangleX2.value + rectangleWidth2.value - rectangleWidth1.value);
         });
-        const alignX2RightSolver = new Solver([rectangleX1, rectangleWidth1, rectangleWidth2], [rectangleX2], () => {
+        const alignX2RightSolver = new Solver("alignX2RightSolver", [rectangleX1, rectangleWidth1, rectangleWidth2], [rectangleX2], () => {
             rectangleX2.setValue(rectangleX1.value + rectangleWidth1.value - rectangleWidth2.value);
         });
 
-        constraint.solvers = [alignX1RightSolver, alignX2RightSolver];
+        constraint.solvers = [alignX2RightSolver, alignX1RightSolver];
         cm.registerConstraint(constraint);
         cm.link(rectangleX1.id, constraint.id);
         cm.link(rectangleWidth1.id, constraint.id);
