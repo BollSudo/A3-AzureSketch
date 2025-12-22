@@ -38,7 +38,7 @@ class CanvasManager {
         } else {
             this.createNew();
         }
-        if (process.env.NODE_ENV === 'development') {
+        if (APP_DEBUG) {
             this.initializeDebugTools();
         }
         // auto-save
