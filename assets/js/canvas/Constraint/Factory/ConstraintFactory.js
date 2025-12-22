@@ -1,11 +1,14 @@
 import ConstraintType from "../Enums/ConstraintType";
-import AlignXRightStrategy from "../Strategy/Alignment/AlignXRightStrategy";
-import AlignYBottomStrategy from "../Strategy/Alignment/AlignYBottomStrategy";
 import AlignXLeftStrategy from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategy";
+import AlignXRightStrategy from "../Strategy/Alignment/AlignXRight/AlignXRightStrategy";
 import AlignXLeftStrategyRectRect from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategyRectRect";
 import AlignXLeftStrategyRectElli from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategyRectElli";
 import AlignXLeftStrategyElliRect from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategyElliRect";
 import AlignXLeftStrategyElliElli from "../Strategy/Alignment/AlignXLeft/AlignXLeftStrategyElliElli";
+import AlignXRightStrategyRectRect from "../Strategy/Alignment/AlignXRight/AlignXRightStrategyRectRect";
+import AlignXRightStrategyRectElli from "../Strategy/Alignment/AlignXRight/AlignXRightStrategyRectElli";
+import AlignXRightStrategyElliRect from "../Strategy/Alignment/AlignXRight/AlignXRightStrategyElliRect";
+import AlignXRightStrategyElliElli from "../Strategy/Alignment/AlignXRight/AlignXRightStrategyElliElli";
 
 /**
  * Classe centralizing constraint creation and binding logic
@@ -27,6 +30,37 @@ class ConstraintFactory {
             'Ellipse-Rect': AlignXLeftStrategyElliRect,
             'Ellipse-Ellipse': AlignXLeftStrategyElliElli,
         },
+        [ConstraintType.ALIGNMENT.constraints.ALIGN_X_RIGHT]: {
+            'Rect-Rect': AlignXRightStrategyRectRect,
+            'Rect-Ellipse': AlignXRightStrategyRectElli,
+            'Ellipse-Rect': AlignXRightStrategyElliRect,
+            'Ellipse-Ellipse': AlignXRightStrategyElliElli,
+        },
+        [ConstraintType.ALIGNMENT.constraints.ALIGN_Y_BOTTOM]: {
+            'Rect-Rect': AlignYBottomStrategyRectRect,
+            'Rect-Ellipse': AlignYBottomStrategyRectElli,
+            'Ellipse-Rect': AlignYBottomStrategyElliRect,
+            'Ellipse-Ellipse': AlignYBottomStrategyElliElli,
+        },
+        [ConstraintType.ALIGNMENT.constraints.ALIGN_Y_TOP]: {
+            'Rect-Rect': AlignYTopStrategyRectRect,
+            'Rect-Ellipse': AlignYTopStrategyRectElli,
+            'Ellipse-Rect': AlignYTopStrategyElliRect,
+            'Ellipse-Ellipse': AlignYTopStrategyElliElli,
+        },
+        [ConstraintType.CENTERING.constraints.HORIZONTAL_CENTERING]: {
+            'Rect-Rect': HorizontalCenteringStrategyRectRect,
+            'Rect-Ellipse': HorizontalCenteringStrategyRectElli,
+            'Ellipse-Rect': HorizontalCenteringStrategyElliRect,
+            'Ellipse-Ellipse': HorizontalCenteringStrategyElliElli,
+        },
+        [ConstraintType.CENTERING.constraints.VERTICAL_CENTERING]: {
+            'Rect-Rect': VerticalCenteringStrategyRectRect,
+            'Rect-Ellipse': VerticalCenteringStrategyRectElli,
+            'Ellipse-Rect': VerticalCenteringStrategyElliRect,
+            'Ellipse-Ellipse': VerticalCenteringStrategyElliElli,
+        },
+    };
 
     /**
      * Get the shape type identifier
