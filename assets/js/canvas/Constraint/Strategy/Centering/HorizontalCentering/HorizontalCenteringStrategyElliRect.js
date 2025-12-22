@@ -1,0 +1,28 @@
+import constraintManager from "../../../ConstraintManager";
+import Solver from "../../../Solver";
+import HorizontalCenteringStrategy from "./HorizontalCenteringStrategy";
+
+export default class HorizontalCenteringStrategyElliRect extends HorizontalCenteringStrategy {
+    bind(constraint, shapeOne, shapeTwo) {
+        const cm = constraintManager;
+
+        // Bind variables
+        const ellipseY = cm.bindProperty(shapeOne, "y", constraint.triggers);
+        const rectangleY = cm.bindProperty(shapeTwo, "y", constraint.triggers);
+        const rectangleHeight = cm.bindProperty(shapeTwo, "height", constraint.triggers);
+
+        // Define solvers
+        const horizontalCenteringRectYSolver = new Solver([ellipseY, rectangleHeight], [rectangleY], () => {
+            rectangleY.setValue(ellipseY.value - rectangleHeight.value / 2);
+        });
+        const horizontalCenteringElliYSolver = new Solver([rectangleY, rectangleHeight], [ellipseY], () => {
+            ellipseY.setValue(rectangleY.value + rectangleHeight.value / 2);
+        });
+
+        constraint.solvers = [horizontalCenteringRectYSolver, horizontalCenteringElliYSolver];
+        cm.registerConstraint(constraint);
+        cm.link(ellipseY.id, constraint.id);
+        cm.link(rectangleY.id, constraint.id);
+        cm.link(rectangleHeight.id, constraint.id);
+    }
+}
