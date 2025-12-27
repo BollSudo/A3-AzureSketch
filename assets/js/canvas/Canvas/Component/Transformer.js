@@ -1,5 +1,6 @@
 import Konva from "konva";
 import AbstractComponent from "./AbstractComponent";
+import canvasState from "../CanvasState";
 
 class Transformer extends AbstractComponent {
     constructor() {

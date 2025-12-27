@@ -185,6 +185,7 @@ class ContextMenuManager {
 
         lockedGroup.setAttr('groupTransformer', groupTransformer);
         layer.batchDraw();
+        canvasState.saveHistory();
     }
     unlockGroup(lockedGroup) {
         const layer = canvasState.layer;
@@ -217,6 +218,7 @@ class ContextMenuManager {
         canvasState.transformer.rotateEnabled(true);
 
         layer.batchDraw();
+        canvasState.saveHistory();
     }
 
 
