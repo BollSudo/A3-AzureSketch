@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block main %}
+    <div class="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 flex items-center justify-center p-4">
+        <div class="max-w-4xl w-full">
+            <!-- Hero Section -->
+            <div class="text-center mb-16">
+                <h1 class="text-5xl md:text-6xl font-bold text-gray-800 mb-6">
+                    Créez vos
+                    <span class="text-blue-600">plus belles œuvres</span>
+                </h1>
+                <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                    Une plateforme simple et intuitive pour dessinateurs de tous niveaux.
+                    Exprimez votre créativité sans limites.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="{{ path('connexion') }}" class="bg-blue-600 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-blue-700 transition shadow-lg">
+                        Commencer à dessiner
+                    </a>
+                </div>
+            </div>
+
+            <!-- Features Grid -->
+            <div class="grid md:grid-cols-3 gap-8 mb-16">
+                <div class="bg-white p-6 rounded-xl shadow-md text-center">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl">🎨</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Outils simples</h3>
+                    <p class="text-gray-600">Interface intuitive adaptée aux débutants comme aux experts</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-md text-center">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl">👥</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Communauté</h3>
+                    <p class="text-gray-600">Partagez et échangez avec d'autres passionnés de dessin</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-md text-center">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-2xl">💡</span>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Inspiration</h3>
+                    <p class="text-gray-600">Découvrez des œuvres incroyables pour vous inspirer</p>
+                </div>
+            </div>
+
+            <!-- Recent Artworks -->
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-gray-800 mb-8">Quelques réalisations</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto">
+                    <div class="aspect-square bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg shadow-md"></div>
+                    <div class="aspect-square bg-gradient-to-br from-green-400 to-green-600 rounded-lg shadow-md"></div>
+                    <div class="aspect-square bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg shadow-md"></div>
+                    <div class="aspect-square bg-gradient-to-br from-orange-400 to-orange-600 rounded-lg shadow-md"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

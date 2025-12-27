@@ -1,0 +1,68 @@
+<div class="flex flex-col items-center bg-white shadow-sm border-r border-gray-200 p-3 space-y-4 overflow-y-auto overflow-x-hidden flex-none w-30 pb-50">
+    <div class="text-xs uppercase tracking-wide text-gray-500 font-semibold m-0 py-1">
+        Outils
+    </div>
+    <div id="tool-action-container" class="flex flex-col items-center space-y-3 bg-gray-50 rounded-lg p-2 w-full">
+        <template id="tool-action-template">
+            <button class="tool-action-btn bg-white w-10 h-10 rounded-md flex justify-center items-center shadow-sm hover:bg-gray-100 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                </svg>
+            </button>
+        </template>
+    </div>
+
+    <div class="text-xs uppercase tracking-wide text-gray-500 font-semibold m-0 py-1">
+        Formes
+    </div>
+    <div id="tool-shape-container" class="flex flex-col items-center space-y-3 bg-gray-50 rounded-lg p-2 w-full">
+        <!-- Ligne -->
+        <template id="tool-shape-template">
+            <button class="tool-shape-btn bg-white w-10 h-10 rounded-md flex justify-center items-center shadow-sm hover:bg-gray-100 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                </svg>
+            </button>
+        </template>
+    </div>
+    <div class="text-xs uppercase tracking-wide text-gray-500 font-semibold m-0 py-1">
+        Épaisseurs
+    </div>
+    <div id="stroke-width-container" class="flex flex-col items-center space-y-3 bg-gray-50 rounded-lg p-2 w-full">
+        <div class="flex flex-col items-center w-full">
+            <div class="stroke-width-options space-y-1 w-full">
+                <div class="stroke-option stroke-option-1" data-width="1">
+                    <div class="stroke-line"></div>
+                </div>
+                <div class="stroke-option stroke-option-2" data-width="2">
+                    <div class="stroke-line"></div>
+                </div>
+                <div class="stroke-option stroke-option-3 active" data-width="3">
+                    <div class="stroke-line"></div>
+                </div>
+                <div class="stroke-option stroke-option-5" data-width="5">
+                    <div class="stroke-line"></div>
+                </div>
+                <div class="stroke-option stroke-option-8" data-width="8">
+                    <div class="stroke-line"></div>
+                </div>
+                <div class="stroke-option stroke-option-10" data-width="10">
+                    <div class="stroke-line"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="text-xs uppercase tracking-wide text-gray-500 font-semibold m-0 py-1">
+        Couleurs
+    </div>
+    <div class="flex flex-col items-center space-y-3 bg-gray-50 rounded-lg p-2 w-full">
+        <div class="flex flex-col items-center">
+            <label for="fill-color-picker" class="text-xs text-gray-600 mb-1">Fond</label>
+            <!-- https://developer.mozilla.org/fr/docs/Web/HTML/Reference/Elements/input/color -->
+            <input type="color" id="fill-color-picker" value="#5c6dff" class="w-10 h-10 rounded cursor-pointer">
+        </div>
+        <div class="flex flex-col items-center">
+            <label for="stroke-color-picker" class="text-xs text-gray-600 mb-1">Contour</label>
+            <input type="color" id="stroke-color-picker" value="#000000" class="w-10 h-10 rounded cursor-pointer">
+        </div>
+    </div>
+    {% include 'canvas/toolbar/modal_constraints.html.twig' %}
+</div>

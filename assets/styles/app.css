@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "./flash.css";
+
+@source not "../../public";
+
+body {
+    background-color: #c5c5c5;
+}

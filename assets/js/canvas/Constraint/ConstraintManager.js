@@ -1,0 +1,244 @@
+import ConstraintFactory from "./Factory/ConstraintFactory";
+import Variable from "./Variable";
+
+class ConstraintManager {
+    constructor(canvasState) {
+        this.constraintFactory = new ConstraintFactory();
+        this.canvasState = canvasState;
+
+        this.variables = new Map();                 // varId -> Variable
+        this.constraints = new Map();               // constraintId -> ConstraintObject
+        this.variableToConstraints = new Map();     // varId -> Set<constraintId>
+        this.constraintToVariable = new Map();      // constraintId -> Set<varId>
+    }
+
+    /**
+     * Registers variable in the variable registry
+     * @param {Variable} variable
+     */
+    registerVariable(variable) {
+        this.variables.set(variable.id, variable);
+
+        if (!this.variableToConstraints.has(variable.id)) {
+            this.variableToConstraints.set(variable.id, new Set());
+        }
+    }
+
+    /**
+     * Ensures that variable is created and registered if not
+     * @param {string} id varId
+     * @param value value of variable
+     * @param {Konva.Group | Konva.Shape} shape Konva shape or group whose property is linked to variable
+     * @returns {Variable}
+     */
+    ensureVariable(id, value, shape) {
+        if (!this.variables.has(id)) {
+            const variable = new Variable(id, value, shape);
+            this.registerVariable(variable);
+        }
+        return this.variables.get(id);
+    }
+
+    /**
+     * Registers contraint in the constraint registry
+     * @param {Constraint} constraint
+     */
+    registerConstraint(constraint) {
+        this.constraints.set(constraint.id, constraint);
+        this.constraintToVariable.set(constraint.id, new Set());
+    }
+
+    /**
+     * Links a variable to a constraint and vice versa. Add them in corresponding registries
+     * @param {string} varId
+     * @param {string} constraintId
+     */
+    link(varId, constraintId) {
+        this.variableToConstraints.get(varId).add(constraintId);
+        this.constraintToVariable.get(constraintId).add(varId);
+    }
+
+    /**
+     * Creates a new constraint between to nodes of a given type and binds the mathematical variables to the nodes
+     * @param {string} type
+     * @param {Konva.Group | Konva.Shape} shapeOne
+     * @param {Konva.Group | Konva.Shape} shapeTwo
+     * @return true if constraint was added, false otherwise
+     */
+    addConstraint(type, shapeOne, shapeTwo) {
+        const constraint = this.constraintFactory.createConstraint(type, shapeOne, shapeTwo);
+        if (this.canAdd(constraint)) {
+            this.constraintFactory.bindConstraint(constraint, shapeOne, shapeTwo);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Binds node property to a variable (creates a new variable if needed)
+     * @param {Konva.Group | Konva.Shape} shape
+     * @param {string} prop property name in Konva API
+     * @param {string[]} triggers event names to listen when binding node to variable
+     * @returns {Variable|any}
+     */
+    bindProperty(shape, prop, triggers) {
+        const varId = `${shape.id()}:${prop}`;
+        if (this.variables.has(varId)) {
+            return this.variables.get(varId);
+        }
+
+        const variable = this.ensureVariable(varId, shape.getAttr(prop), shape);
+
+        // Binding Shape to Variable
+        for (const trigger of triggers) {
+            shape.on(trigger, () => {
+                const newVal = shape.getAttr(prop);
+                variable.setValue(newVal);
+            });
+        }
+
+        shape.on("constraint-apply", () => {
+            variable.propagate();
+            shape.getLayer()?.batchDraw();
+        });
+
+        // Binding Variable to Shape
+        variable.onChange = (newVal) => {
+            shape.setAttr(prop, newVal);
+            shape.getLayer()?.batchDraw();
+        };
+
+        return variable;
+    }
+
+    /**
+     * Checks whether constraint can be added
+     * @param {Constraint} constraint
+     * @returns {boolean} true if constraint can be added, false otherwise
+     */
+    canAdd(constraint) {
+        if (!this.checkConstraintGroup(constraint)) {
+            console.error('Same group constraint detected... Rejecting constraint: ', constraint);
+            return false;
+        }
+        if (this.hasCycle()) {
+            console.error('Constraint cycle detected... Rejecting constraint: ', constraint);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Check whether constraint group is not in conflict with another constraint.
+     * @param {Constraint} constraintToAdd
+     * @returns {boolean} false if two shapes have two constraints belonging in the same group, true otherwise.
+     */
+    checkConstraintGroup(constraintToAdd) {
+        const constraints = this.getAllConstraints(constraintToAdd.shapeIds);
+        for (const constraint of constraints) {
+            if (constraint.group === constraintToAdd.group) return false;
+        }
+        return true;
+    }
+
+    /**
+     * Get all constraints that affect the given shapes
+     * @param {string[]} shapeIds
+     * @returns {Constraint[]}
+     */
+    getAllConstraints(shapeIds) {
+        return [...this.constraints.values()].filter(constraint =>
+            shapeIds.every(id => constraint.shapeIds.includes(id))
+        );
+    }
+
+    /**
+     * Get all variables associated to a given shape
+     * @param {Konva.Node | Konva.Group} shape
+     * @returns {Variable[]}
+     */
+    getAllVariables(shape) {
+        return [...this.variables.values()].filter(variable => shape === variable.shape);
+    }
+
+    /**
+     * Removes all constraints and variables associated to a given shape
+     * @param {Konva.Node | Konva.Group} shape
+     */
+    handleShapeDeletion(shape) {
+        this.getAllVariables(shape).forEach(variable => this.removeVariable(variable.id));
+        this.getAllConstraints([shape.id()]).forEach(constraint => this.removeConstraint(constraint.id));
+    }
+
+    /**
+     * Removes constraint from registries
+     * @param {string} id
+     */
+    removeConstraint(id) {
+        const constraint = this.constraints.get(id);
+        if (!constraint) return;
+        this.constraintToVariable.delete(id);
+        this.variableToConstraints.values().forEach(set => set.delete(id));
+        this.constraints.delete(id);
+    }
+
+    /**
+     * Removes variable from registries
+     * @param {string} id
+     */
+    removeVariable(id) {
+        const variable = this.variables.get(id);
+        if (!variable) return;
+        this.variableToConstraints.delete(id);
+        this.constraintToVariable.values().forEach(set => set.delete(id));
+        this.variables.delete(id);
+    }
+
+    hasCycle() {
+        // TODO: detect cycle
+    }
+
+    getLinkedConstraints(changedVar) {
+        // TODO: get all constraints linked to changedVar (directly or indirectly)
+    }
+
+    chooseSolvers(changedVar) {
+        // TODO: choose solvers for linked constraint
+    }
+
+    topologicalOrder() {
+        // TODO: topological order after picking solver for each constraint
+    }
+
+    solve(changedVar) {
+        // TODO: solve function that given a changed variable, picks the solver function for each linked constraints, and
+        // applies topoligical order on the solver-Graph, then applies solver in that order
+    }
+
+    propagate(changedVars) {
+        // TODO : temporary function to be replaced with solve method
+        const solvers = [];
+        changedVars.forEach(v => {
+            this.variableToConstraints.get(v.id).forEach(cId => {
+                const solver = this.constraints.get(cId).chooseSolver();
+                solvers.push(solver);
+            });
+        });
+        solvers.forEach(solver => solver.solve());
+    }
+
+    getSaveData() {
+        return Array.from(this.constraints.values());
+    }
+
+    load(constraintsData, stage) {
+        for (const constraint of constraintsData) {
+            const shapeOne = stage.findOne(`#${constraint.shapeIds[0]}`);
+            const shapeTwo = stage.findOne(`#${constraint.shapeIds[1]}`);
+            this.addConstraint(constraint.type, shapeOne, shapeTwo);
+        }
+    }
+}
+
+const constraintManager = new ConstraintManager();
+export default constraintManager;

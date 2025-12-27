@@ -1,0 +1,33 @@
+<div id="flashes-container" class="fixed top-2 left-1/2 transform -translate-x-1/2 z-50 space-y-3 w-80">
+{% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="flash-message animate-fade-in
+                {% if label == 'success' %}
+                    flash-success
+                {% elseif label == 'error' %}
+                    flash-danger
+                {% elseif label == 'warning' %}
+                    flasg-warning
+                {% else %}
+                    flash-info
+                {% endif %} ">
+                <div class="flex items-center space-x-2">
+                    <span>{{ message }}</span>
+                </div>
+                <button class="flash-message-close ml-2
+                    {% if label == 'success' %}
+                        flash-btn-success
+                    {% elseif label == 'error' %}
+                        flash-btn-danger
+                    {% elseif label == 'warning' %}
+                        flash-btn-warning
+                    {% else %}
+                        flash-btn-info
+                    {% endif %}
+                    ">&times;
+                </button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+</div>
+<div id="flashes-container-client"></div>
