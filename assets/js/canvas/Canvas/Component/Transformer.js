@@ -23,6 +23,10 @@ class Transformer extends AbstractComponent {
             if (!nodes.length) return;
 
             nodes.forEach((node) => {
+                if (typeof node.points === "function") {
+                    return;
+                }
+
                 if (typeof node.width === "function" && typeof node.height === "function") {
                     node.width(node.width() * node.scaleX());
                     node.height(node.height() * node.scaleY());
