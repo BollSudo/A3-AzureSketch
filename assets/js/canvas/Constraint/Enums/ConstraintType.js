@@ -9,7 +9,7 @@ const ConstraintType = {
         }
     },
     CENTERING: {
-        name: 'Centering',
+        name: 'Centrage',
         constraints: {
             HORIZONTAL_CENTERING: 'horizontal-centering',
             VERTICAL_CENTERING: 'vertical-centering',
@@ -23,7 +23,7 @@ const ConstraintType = {
         }
     },
     CONNECTOR: {
-        name: 'Connector',
+        name: 'Connecteur',
         constraints: {
             LINE_CONNECTOR: 'line-connector',
         }
