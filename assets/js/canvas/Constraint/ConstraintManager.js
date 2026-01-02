@@ -143,13 +143,16 @@ class ConstraintManager {
     }
 
     /**
-     * Get all constraints that affect the given shapes
+     * Get all constraints that only affect the given shapes (excluding connector lines)
      * @param {string[]} shapeIds
      * @returns {Constraint[]}
      */
     getAllConstraints(shapeIds) {
         return [...this.constraints.values()].filter(constraint =>
-            shapeIds.every(id => constraint.shapeIds.includes(id))
+            shapeIds.every(id =>  {
+                if (id.startsWith("connector-")) return true;
+                return constraint.shapeIds.includes(id)
+            })
         );
     }
 
@@ -168,7 +171,10 @@ class ConstraintManager {
      */
     handleShapeDeletion(shape) { // TODO fix
         this.getAllVariables(shape).forEach(variable => this.removeVariable(variable.id));
-        this.getAllConstraints([shape.id()]).forEach(constraint => this.removeConstraint(constraint.id));
+        this.getAllConstraints([shape.id()]).forEach(constraint => {
+            constraint.cleanerFn(canvasState.stage);
+            this.removeConstraint(constraint.id)
+        });
     }
 
     /**

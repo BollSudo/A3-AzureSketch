@@ -22,6 +22,12 @@ const ConstraintType = {
             EQUAL_HEIGHT: 'equal_height',
         }
     },
+    CONNECTOR: {
+        name: 'Connector',
+        constraints: {
+            LINE_CONNECTOR: 'line-connector',
+        }
+    },
 }
 
 export default ConstraintType;
