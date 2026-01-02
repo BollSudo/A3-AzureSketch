@@ -3,7 +3,7 @@ import Solver from "../../../Solver";
 import VerticalCenteringStrategy from "./VerticalCenteringStrategy";
 
 export default class VerticalCenteringStrategyRectElli extends VerticalCenteringStrategy {
-    bind(constraint, shapeOne, shapeTwo) {
+    _bind(constraint, shapeOne, shapeTwo) {
         const cm = constraintManager;
 
         // Bind variables

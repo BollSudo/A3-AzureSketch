@@ -3,7 +3,7 @@ import Solver from "../../../Solver";
 import AlignXLeftStrategy from "./AlignXLeftStrategy";
 
 export default class AlignXLeftStrategyRectElli extends AlignXLeftStrategy {
-    bind(constraint, shapeOne, shapeTwo) {
+    _bind(constraint, shapeOne, shapeTwo) {
         const cm = constraintManager;
 
         // shapeOne = Rectangle, shapeTwo = Ellipse

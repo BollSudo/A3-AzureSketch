@@ -9,32 +9,29 @@ class AbstractConstraintStrategy {
     }
 
     /**
-     * Validation of params (if needed to check compatibility between shapeOne, shapeTwo and ConstraintType)
-     * @param {Konva.Shape | Konva.Group} shapeOne
-     * @param {Konva.Shape | Konva.Group} shapeTwo
+     * Validation of params (if needed to check compatibility between shapes and ConstraintType)
+     * @param {Array<Konva.Shape | Konva.Group>} shapes
      * @return {boolean}
      */
-    validate(shapeOne, shapeTwo) {
+    validate(shapes) {
         return true;
     }
 
     /**
-     * @param {Konva.Shape | Konva.Group} shapeOne
-     * @param {Konva.Shape | Konva.Group} shapeTwo
+     * @param {Array<Konva.Shape | Konva.Group>} shapes
      * @return {Constraint}
      */
-    create(shapeOne, shapeTwo) {
+    create(shapes) {
         throw new Error('Not implemented');
     }
 
     /**
      * Bind variables to Konva shape or group properties and add constraint and variabels to global registries
      * @param {Constraint} constraint
-     * @param {Konva.Shape | Konva.Group} shapeOne
-     * @param {Konva.Shape | Konva.Group} shapeTwo
+     * @param {Array<Konva.Shape | Konva.Group>} shapes
      * @return {void}
      */
-    bind(constraint, shapeOne, shapeTwo) {
+    bind(constraint, shapes) {
         throw new Error('Not implemented');
     }
 }

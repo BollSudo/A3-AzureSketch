@@ -1,11 +1,11 @@
-import AbstractConstraintStrategy from "../../AbstractConstraintStrategy.js";
 import Constraint from "../../../Constraint.js";
 import ConstraintType from "../../../Enums/ConstraintType";
 import ConstraintGroup from "../../../Enums/ConstraintGroup";
 import TriggerType from "../../../Enums/TriggerType";
+import AbstractTwoShapesConstraintStartegy from "../../AbstractTwoShapesConstraintStartegy";
 
-export default class AlignXLeftStrategy extends AbstractConstraintStrategy {
-    create(shapeOne, shapeTwo) {
+export default class AlignXLeftStrategy extends AbstractTwoShapesConstraintStartegy {
+    _create(shapeOne, shapeTwo) {
         const type = ConstraintType.ALIGNMENT.constraints.ALIGN_X_LEFT;
         const shapeOneId = shapeOne.id();
         const shapeTwoId = shapeTwo.id();

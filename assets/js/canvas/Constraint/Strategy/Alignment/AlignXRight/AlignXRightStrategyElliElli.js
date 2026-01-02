@@ -3,7 +3,7 @@ import Solver from "../../../Solver";
 import AlignXRightStrategy from "./AlignXRightStrategy";
 
 export default class AlignXRightStrategyElliElli extends AlignXRightStrategy {
-    bind(constraint, shapeOne, shapeTwo) {
+    _bind(constraint, shapeOne, shapeTwo) {
         const cm = constraintManager;
 
         // Bind variables
