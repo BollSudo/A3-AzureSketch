@@ -67,6 +67,8 @@ class CanvasManager {
         canvasState.layer = layer;
         canvasState.selectionRectangle = selectionRectangle;
         canvasState.saveHistory();
+
+        this.initializeUILayer(stage);
     }
 
     initializeUILayer(stage) {

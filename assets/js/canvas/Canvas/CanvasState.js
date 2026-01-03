@@ -35,7 +35,7 @@ class CanvasState {
         // Historique
         this.history = [];
         this.redoStack = [];
-        this.maxHistory = 100000;
+        this.maxHistory = 5;
 
 
         // Outils de collaboration
@@ -64,6 +64,17 @@ class CanvasState {
         );
     }
 
+    getTransformedBoundingBox(node) {
+        const stage = canvasState.stage;
+        const rect = node.getClientRect();
+        return {
+            x: (rect.x - stage.x()) / stage.scaleX(),
+            y: (rect.y - stage.y()) / stage.scaleY(),
+            width: rect.width / stage.scaleX(),
+            height: rect.height / stage.scaleY()
+        };
+    }
+
     saveHistory() {
         if (!this.stage) return;
 
@@ -74,11 +85,9 @@ class CanvasState {
             this.history.shift();
         }
     }
-    undo() {
 
-        if (this.history.length <= 1) {
-            return;
-        }
+    undo() {
+        if (this.history.length <= 1) return;
 
         const currentJson = this.stage.toJSON();
         this.redoStack.push(currentJson);
@@ -91,10 +100,8 @@ class CanvasState {
     }
 
     redo() {
+        if (this.redoStack.length === 0) return;
 
-        if (this.redoStack.length === 0) {
-            return;
-        }
         const currentJson = this.stage.toJSON();
         this.history.push(currentJson);
 
@@ -103,10 +110,11 @@ class CanvasState {
         this.loadFromJSON(nextState);
     }
 
+
     loadFromJSON(json) {
         const oldContainer = this.stage.container();
         const oldScale = this.scale;
-        const oldPosition = { x: this.stage.x(), y: this.stage.y() };
+        const oldPosition = {x: this.stage.x(), y: this.stage.y()};
 
         const selectedShapeIds = this.transformer
             ? this.transformer.nodes().map(node => node.id())
@@ -117,19 +125,19 @@ class CanvasState {
         this.stage.destroy();
         this.stage = newStage;
 
-        this.stage.scale({ x: oldScale, y: oldScale });
+        this.stage.scale({x: oldScale, y: oldScale});
         this.stage.position(oldPosition);
 
         this.layer = this.stage.findOne("#main-layer");
         this.layerUI = this.stage.findOne("#ui-layer");
 
         if (!this.layer) {
-            this.layer = new Konva.Layer({ id: "main-layer" });
+            this.layer = new Konva.Layer({id: "main-layer"});
             this.stage.add(this.layer);
         }
 
         if (!this.layerUI) {
-            this.layerUI = new Konva.Layer({ id: "ui-layer" });
+            this.layerUI = new Konva.Layer({id: "ui-layer"});
             this.stage.add(this.layerUI);
         }
 
@@ -142,10 +150,41 @@ class CanvasState {
             window.eventManager.setStage(this.stage);
         }
 
+
+        const removeLockedTransformers = (layer) => {
+            layer.find('Transformer').forEach(tr => {
+                let node = tr.nodes()[0];
+                if (!node) return;
+
+                let parent = node.getParent();
+                let lockedParent = node.getAttr('locked') || false;
+
+                while (parent) {
+                    if (parent.getAttr && parent.getAttr('locked')) {
+                        lockedParent = true;
+                        break;
+                    }
+                    parent = parent.getParent();
+                }
+
+                if (lockedParent) {
+                    tr.destroy();
+                }
+            });
+        };
+
+        removeLockedTransformers(this.layer);
+        removeLockedTransformers(this.layerUI);
+
+
         this.transformer = new Konva.Transformer({
             name: 'global-transformer',
             keepRatio: false,
-            enabledAnchors: ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
+            anchorSize: 15,
+            enabledAnchors: [
+                "top-left", "top-right", "bottom-left", "bottom-right",
+                "top-center", "bottom-center", "middle-left", "middle-right"
+            ],
             boundBoxFunc: (oldBox, newBox) => {
                 // Limite la taille minimale
                 if (newBox.width < 5 || newBox.height < 5) {
@@ -178,26 +217,40 @@ class CanvasState {
         }, 50);
     }
 
+
+
+
+
+
     reattachShapeEvents() {
         if (!this.layer) return;
 
         this.layer.getChildren().forEach(shape => {
-            shape.off('click');
 
-            shape.on('click', (e) => {
-                if (this.activeActionTool === 'select') {
-                    e.cancelBubble = true;
+        shape.on('click', (e) => {
+            if (this.activeActionTool === 'select') {
+                e.cancelBubble = true;
 
-                    if (this.transformer) {
-                        this.transformer.nodes([shape]);
-                        this.transformer.visible(true);
+                // Ne jamais transformer un shape ou groupe locké
+                let lockedParent = shape.getAttr('locked');
+                let parent = shape.getParent();
+                while (parent) {
+                    if (parent.getAttr && parent.getAttr('locked')) {
+                        lockedParent = true;
+                        break;
                     }
+                    parent = parent.getParent();
                 }
-            });
 
-            shape.draggable(true);
+                if (!lockedParent && this.transformer) {
+                    this.transformer.nodes([shape]);
+                    this.transformer.visible(true);
+                }
+            }
+        });
         });
     }
+
 
 
 }

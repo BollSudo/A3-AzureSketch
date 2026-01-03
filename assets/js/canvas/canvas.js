@@ -5,6 +5,7 @@ import {setupToolbar} from "./toolbar.js";
 import CanvasManager from "./Canvas/CanvasManager.js";
 import EventManager from "./Canvas/EventManager.js";
 import {debounce} from "../utils/performance";
+import {setupConstraintsTools} from "./constraintsTools";
 import canvasState from "./Canvas/CanvasState";
 
 setupToolbar();

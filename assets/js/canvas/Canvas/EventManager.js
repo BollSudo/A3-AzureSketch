@@ -61,9 +61,11 @@ class EventManager {
         this.stage.on('toolchange', (e) => this.handleToolChange(e));
     }
 
-        handleToolChange(e) {
-            this.resetSelection();
-        }
+    handleToolChange(e) {
+        this.resetSelection();
+        this.selectionHandler.clearSelection();
+        this.constraintHandler.resetTool();
+    }
 
 
     handleWheel(e) {
