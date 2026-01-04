@@ -3,7 +3,7 @@ import Solver from "../../../Solver";
 import AlignYTopStrategy from "./AlignYTopStrategy";
 
 export default class AlignYTopStrategyElliRect extends AlignYTopStrategy {
-    bind(constraint, shapeOne, shapeTwo) {
+    _bind(constraint, shapeOne, shapeTwo) {
         const cm = constraintManager;
 
         // shapeOne = Rectangle, shapeTwo = Ellipse

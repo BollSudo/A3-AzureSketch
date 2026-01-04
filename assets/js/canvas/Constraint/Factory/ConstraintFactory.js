@@ -38,6 +38,7 @@ import VerticalCenteringStrategyElliRect
     from "../Strategy/Centering/VerticalCentering/VerticalCenteringStrategyElliRect";
 import VerticalCenteringStrategyElliElli
     from "../Strategy/Centering/VerticalCentering/VerticalCenteringStrategyElliElli";
+import LineConnectorStrategy from "../Strategy/Connector/Line/LineConnectorStrategy";
 
 /**
  * Classe centralizing constraint creation and binding logic
@@ -50,6 +51,7 @@ class ConstraintFactory {
         [ConstraintType.ALIGNMENT.constraints.ALIGN_Y_BOTTOM]: AlignYBottomStrategy,
         [ConstraintType.CENTERING.constraints.HORIZONTAL_CENTERING]: HorizontalCenteringStrategy,
         [ConstraintType.CENTERING.constraints.VERTICAL_CENTERING]: VerticalCenteringStrategy,
+        [ConstraintType.CONNECTOR.constraints.LINE_CONNECTOR]: LineConnectorStrategy,
     };
 
     static specificStrategies = {
@@ -114,23 +116,26 @@ class ConstraintFactory {
     /**
      * Get the appropriate strategy class for given constraint type and shapes
      * @param {string} type constraint type
-     * @param {Konva.Shape | Konva.Group} shapeOne
-     * @param {Konva.Shape | Konva.Group} shapeTwo
+     * @param {Array<Konva.Shape | Konva.Group>} shapes
      * @returns {class} Strategy class constructor
      */
-    static getStrategyClass(type, shapeOne, shapeTwo) {
-        const specificStrategiesForType = ConstraintFactory.specificStrategies[type];
+    static getStrategyClass(type, shapes) {
+        if(shapes.length === 2) {
+            const [shapeOne, shapeTwo] = shapes;
+            const specificStrategiesForType = ConstraintFactory.specificStrategies[type];
 
-        if (specificStrategiesForType) {
-            const typeOne = ConstraintFactory.getShapeType(shapeOne);
-            const typeTwo = ConstraintFactory.getShapeType(shapeTwo);
-            const key = `${typeOne}-${typeTwo}`;
+            if (specificStrategiesForType) {
+                const typeOne = ConstraintFactory.getShapeType(shapeOne);
+                const typeTwo = ConstraintFactory.getShapeType(shapeTwo);
+                const key = `${typeOne}-${typeTwo}`;
 
-            const SpecificStrategyClass = specificStrategiesForType[key];
-            if (SpecificStrategyClass) {
-                return SpecificStrategyClass;
+                const SpecificStrategyClass = specificStrategiesForType[key];
+                if (SpecificStrategyClass) {
+                    return SpecificStrategyClass;
+                }
             }
         }
+
         const BaseStrategyClass = ConstraintFactory.strategies[type];
         if (!BaseStrategyClass) {
             throw new Error("Unknown constraint type " + type);
@@ -141,31 +146,29 @@ class ConstraintFactory {
 
     /**
      * @param {string} type
-     * @param {Konva.Shape | Konva.Group} shapeOne
-     * @param {Konva.Shape | Konva.Group} shapeTwo
+     * @param {Array<Konva.Shape | Konva.Group>} shapes
      * @returns {Constraint}
      */
-    createConstraint(type, shapeOne, shapeTwo) {
-        if (shapeOne === shapeTwo) {
-            throw new Error("Cannot create constraint between the same shape");
+    createConstraint(type, shapes) {
+        if (shapes.length < 2) {
+            throw new Error("Cannot create constraint with less than 2 shapes");
         }
-        const StrategyClass = ConstraintFactory.getStrategyClass(type, shapeOne, shapeTwo);
+        const StrategyClass = ConstraintFactory.getStrategyClass(type, shapes);
         const strategy = new StrategyClass();
-        if (!strategy.validate(shapeOne, shapeTwo)) {
+        if (!strategy.validate(shapes)) {
             throw new Error(`Constraint ${type} is invalid for the given shapes`);
         }
-        return strategy.create(shapeOne, shapeTwo);
+        return strategy.create(shapes);
     }
 
     /**
      * @param {Constraint} constraint
-     * @param {Konva.Shape | Konva.Group} shapeOne
-     * @param {Konva.Shape | Konva.Group} shapeTwo
+     * @param {Array<Konva.Shape | Konva.Group>} shapes
      */
-    bindConstraint(constraint, shapeOne, shapeTwo) {
-        const StrategyClass = ConstraintFactory.getStrategyClass(constraint.type, shapeOne, shapeTwo);
+    bindConstraint(constraint, shapes) {
+        const StrategyClass = ConstraintFactory.getStrategyClass(constraint.type, shapes);
         const strategy = new StrategyClass();
-        strategy.bind(constraint, shapeOne, shapeTwo);
+        strategy.bind(constraint, shapes);
     }
 }
 

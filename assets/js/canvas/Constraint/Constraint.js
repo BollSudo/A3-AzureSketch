@@ -12,8 +12,9 @@ class Constraint {
      * @param {string[]} triggers array of Konva trigger events name from TriggerType to listen to
      * @param {int} priority priority of the constraint
      * @param {boolean} isVolatile true if the constraint is volatile
+     * @param {function} cleanerFn cleaner function to remove linked shapes from the canvas if needed (needs current stage as parameter)
      */
-    constructor({ id, type, group, shapeIds, solvers, triggers, priority = 0, isVolatile = false }) {
+    constructor({ id, type, group, shapeIds, solvers, triggers, priority = 0, isVolatile = false, cleanerFn = null }) {
         this.id = id;
         this.type = type;
         this.group = group;
@@ -27,6 +28,7 @@ class Constraint {
 
         this.currentInputs = []; // faciliter la détermination du graphe des r-méthodes
         this.currentOutputs = [];
+        this.cleanerFn = cleanerFn;
     }
 
     /**

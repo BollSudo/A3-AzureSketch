@@ -62,14 +62,13 @@ class ConstraintManager {
     /**
      * Creates a new constraint between to nodes of a given type and binds the mathematical variables to the nodes
      * @param {string} type
-     * @param {Konva.Group | Konva.Shape} shapeOne
-     * @param {Konva.Group | Konva.Shape} shapeTwo
+     * @param {Array<Konva.Group | Konva.Shape>} shapes
      * @return true if constraint was added, false otherwise
      */
-    addConstraint(type, shapeOne, shapeTwo) {
-        const constraint = this.constraintFactory.createConstraint(type, shapeOne, shapeTwo);
+    addConstraint(type, shapes) {
+        const constraint = this.constraintFactory.createConstraint(type, shapes);
         if (this.canAdd(constraint)) {
-            this.constraintFactory.bindConstraint(constraint, shapeOne, shapeTwo);
+            this.constraintFactory.bindConstraint(constraint, shapes);
             return true;
         }
         return false;
@@ -144,13 +143,16 @@ class ConstraintManager {
     }
 
     /**
-     * Get all constraints that affect the given shapes
+     * Get all constraints that only affect the given shapes (excluding connector lines)
      * @param {string[]} shapeIds
      * @returns {Constraint[]}
      */
     getAllConstraints(shapeIds) {
         return [...this.constraints.values()].filter(constraint =>
-            shapeIds.every(id => constraint.shapeIds.includes(id))
+            shapeIds.every(id =>  {
+                if (id.startsWith("connector-")) return true;
+                return constraint.shapeIds.includes(id)
+            })
         );
     }
 
@@ -169,7 +171,10 @@ class ConstraintManager {
      */
     handleShapeDeletion(shape) { // TODO fix
         this.getAllVariables(shape).forEach(variable => this.removeVariable(variable.id));
-        this.getAllConstraints([shape.id()]).forEach(constraint => this.removeConstraint(constraint.id));
+        this.getAllConstraints([shape.id()]).forEach(constraint => {
+            constraint.cleanerFn(canvasState.stage);
+            this.removeConstraint(constraint.id)
+        });
     }
 
     /**
@@ -327,9 +332,8 @@ class ConstraintManager {
 
     load(constraintsData, stage) {
         for (const constraint of constraintsData) {
-            const shapeOne = stage.findOne(`#${constraint.shapeIds[0]}`);
-            const shapeTwo = stage.findOne(`#${constraint.shapeIds[1]}`);
-            this.addConstraint(constraint.type, shapeOne, shapeTwo);
+            const shapes = constraint.shapeIds.map(id => stage.findOne(`#${id}`));
+            this.addConstraint(constraint.type, shapes);
         }
     }
 }

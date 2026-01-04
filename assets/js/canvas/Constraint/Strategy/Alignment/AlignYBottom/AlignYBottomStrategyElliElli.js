@@ -3,7 +3,7 @@ import Solver from "../../../Solver";
 import AlignYBottomStrategy from "./AlignYBottomStrategy";
 
 export default class AlignYBottomStrategyElliElli extends AlignYBottomStrategy {
-    bind(constraint, shapeOne, shapeTwo) {
+    _bind(constraint, shapeOne, shapeTwo) {
         const cm = constraintManager;
 
         // Bind variables

@@ -3,7 +3,7 @@ import Solver from "../../../Solver";
 import HorizontalCenteringStrategy from "./HorizontalCenteringStrategy";
 
 export default class HorizontalCenteringStrategyElliElli extends HorizontalCenteringStrategy {
-    bind(constraint, shapeOne, shapeTwo) {
+    _bind(constraint, shapeOne, shapeTwo) {
         const cm = constraintManager;
 
         // Bind variables

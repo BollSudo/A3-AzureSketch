@@ -1,11 +1,16 @@
 import canvasState from "../CanvasState.js";
 import constraintManager from "../../Constraint/ConstraintManager";
+import ShapeFactory from "../../Shape/ShapeFactory.js";
+import ShapeType from "../../Shape/ShapeType.js";
+import ConstraintType from "../../Constraint/Enums/ConstraintType.js";
+import Position from "../../Geometry2D/Position.js";
 
 class ConstraintHandler {
     constructor() {
         this.highlightShapes = [];
         this.currentSelectedShapes = [];
         this.constraintManager = constraintManager;
+        this.shapeFactory = new ShapeFactory();
     }
 
     hightlightShape(shape) {
@@ -58,13 +63,8 @@ class ConstraintHandler {
             return;
         }
 
-        // TODO: multiple selection ?
         if (selectedShapes.length < 2) {
             selectedShapes.push(shape);
-        } else {
-            // TODO: multiple selection ?
-            // selectedShapes.shift();
-            // selectedShapes.push(shape);
         }
 
         this.updateHighlights();
@@ -72,22 +72,37 @@ class ConstraintHandler {
 
     applyConstraint() {
         const constraintType = canvasState.constraintType;
-        const shapeOne = this?.currentSelectedShapes[0];
-        const shapeTwo = this?.currentSelectedShapes[1];
+        const shapes = this.currentSelectedShapes;
 
         if (!constraintType) {
             console.error('No constraint type selected');
             return;
         }
-        if (!shapeOne || !shapeTwo) {
+        if (shapes.length < 2) {
             console.error('No source or target node selected');
             return;
         }
 
-        if(this.constraintManager.addConstraint(constraintType, shapeOne, shapeTwo)) {
-            shapeOne.fire("constraint-apply", { constraintType: constraintType, shapeOne: shapeOne, shapeTwo: shapeTwo });
+        if (constraintType === ConstraintType.CONNECTOR.constraints.LINE_CONNECTOR) {
+            const [shapeOne, shapeTwo] = shapes;
+            const line = this.shapeFactory.createShape(ShapeType.LINE, new Position(0, 0),
+                { points: [0, 0, 0, 0], name: "connector-line" });
+            const connectorId = 'connector-' + line.id();
+            line.id(connectorId);
+            if (this.constraintManager.addConstraint(constraintType, [shapeOne, shapeTwo, line])) {
+                canvasState.layer.add(line);
+                line.moveToBottom();
+                canvasState.layer.batchDraw();
+                shapes[0].fire("constraint-apply", { constraintType: constraintType, shapes: shapes });
+            } else {
+                console.error('Failed to add constraint');
+            }
         } else {
-            console.error('Failed to add constraint');
+            if(this.constraintManager.addConstraint(constraintType, shapes)) {
+                shapes[0].fire("constraint-apply", { constraintType: constraintType, shapes: shapes });
+            } else {
+                console.error('Failed to add constraint');
+            }
         }
     }
 
