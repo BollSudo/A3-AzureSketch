@@ -1,5 +1,5 @@
 /**
- * Classe representing a constraint
+ * Class representing a constraint
  */
 class Constraint {
 
@@ -23,8 +23,20 @@ class Constraint {
         this.triggers = triggers // evenements déclencheurs
         this.isVolatile = isVolatile;
 
+        this.activeSolverIndex = 0;
+
         this.currentInputs = []; // faciliter la détermination du graphe des r-méthodes
         this.currentOutputs = [];
+    }
+
+    /**
+     * Set the active solver by index
+     * @param {number} index
+     */
+    setActiveSolver(index) {
+        if (index >= 0 && index < this.solvers.length) {
+            this.activeSolverIndex = index;
+        }
     }
 
     /**
@@ -32,7 +44,11 @@ class Constraint {
      * @returns {Solver}
      */
     chooseSolver() {
-        const solver = this.solvers[0];
+        const solver = this.solvers[this.activeSolverIndex];
+        if (!solver) {
+            console.error(`No solver found at index ${this.activeSolverIndex} for constraint ${this.id}`);
+            return null;
+        }
         this.currentOutputs = solver.outputs;
         this.currentInputs = solver.inputs;
         return solver;

@@ -64,6 +64,10 @@ Encore
         config.corejs = '3.38';
     })
 
+    .configureDefinePlugin((options) => {
+        options.APP_DEBUG = JSON.stringify(process.env.APP_DEBUG === '1');
+    })
+
     .enablePostCssLoader()
 
     // enables Sass/SCSS support

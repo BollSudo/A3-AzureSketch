@@ -9,6 +9,7 @@ import SelectionRect from "./Component/SelectionRect";
 import Transformer from "./Component/Transformer";
 import TextStrategy from "../Shape/Strategy/TextStrategy.js";
 import constraintManager from "../Constraint/ConstraintManager";
+import {ConstraintDebugPanel} from "../Constraint/debug/ConstraintDebugPanel";
 
 class CanvasManager {
 
@@ -37,7 +38,9 @@ class CanvasManager {
         } else {
             this.createNew();
         }
-
+        if (APP_DEBUG) {
+            this.initializeDebugTools();
+        }
         // auto-save
         const autoSaveHandler = debounce(() => this.save(), 2000);
         canvasState.stage.on('mousedown mouseup touchstart touchend', autoSaveHandler);
@@ -82,6 +85,10 @@ class CanvasManager {
 
         canvasState.layerUI = layerUI;
         canvasState.transformer = transformer;
+    }
+
+    initializeDebugTools() {
+        new ConstraintDebugPanel(constraintManager);
     }
 
     loadStage(data) {

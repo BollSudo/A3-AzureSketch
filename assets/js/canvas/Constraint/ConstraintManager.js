@@ -1,5 +1,6 @@
 import ConstraintFactory from "./Factory/ConstraintFactory";
 import Variable from "./Variable";
+import canvasState from "../Canvas/CanvasState";
 
 class ConstraintManager {
     constructor(canvasState) {
@@ -94,11 +95,12 @@ class ConstraintManager {
             shape.on(trigger, () => {
                 const newVal = shape.getAttr(prop);
                 variable.setValue(newVal);
+                this.solve(variable);
             });
         }
 
         shape.on("constraint-apply", () => {
-            variable.propagate();
+            this.solve(variable);
             shape.getLayer()?.batchDraw();
         });
 
@@ -165,7 +167,7 @@ class ConstraintManager {
      * Removes all constraints and variables associated to a given shape
      * @param {Konva.Node | Konva.Group} shape
      */
-    handleShapeDeletion(shape) {
+    handleShapeDeletion(shape) { // TODO fix
         this.getAllVariables(shape).forEach(variable => this.removeVariable(variable.id));
         this.getAllConstraints([shape.id()]).forEach(constraint => this.removeConstraint(constraint.id));
     }
@@ -198,33 +200,125 @@ class ConstraintManager {
         // TODO: detect cycle
     }
 
+    /**
+     * Return all constraints that are directly or indirectly affected by a changed variable while choosing the solver
+     * for each constraint.
+     * @param {Variable} changedVar
+     * @returns {Set<string>} constraintIds
+     */
     getLinkedConstraints(changedVar) {
-        // TODO: get all constraints linked to changedVar (directly or indirectly)
+        const visitedConstraints = new Set();
+        const visitedVars = new Set();
+        const queue = [changedVar.id];
+
+        while (queue.length > 0) {
+            const varId = queue.shift();
+            if (visitedVars.has(varId)) continue;
+            visitedVars.add(varId);
+
+            const constraintIds = this.variableToConstraints.get(varId) || new Set();
+            for (const cId of constraintIds) {
+                if (!visitedConstraints.has(cId)) {
+                    visitedConstraints.add(cId);
+
+                    const constraint = this.constraints.get(cId);
+                    if (!constraint) continue;
+
+                    const solver = constraint.chooseSolver();
+                    for (const outputVar of solver.outputs) {
+                        if (!visitedVars.has(outputVar.id)) {
+                            queue.push(outputVar.id);
+                        }
+                    }
+                }
+            }
+        }
+
+        return visitedConstraints;
     }
+
+    /**
+     * Build the dependency graph of constraints (DAG).
+     * Note: each constraint must have a chosen solver
+     * @param {Set<string>} constraints set<constraintId>
+     * @returns {{ constraints: Set<string>, edges: Map<string, Set<string>>, indegree: Map<string, number> }}
+     */
+    buildConstraintGraph(constraints) {
+        const edges = new Map();    // constraintId -> set<constraintId>
+        const indegree = new Map(); // constraintId -> number
+
+        // build graph of constraint based on variable outputs
+        constraints.forEach(id => {
+            edges.set(id, new Set());
+            indegree.set(id, 0);
+        });
+
+        for (const cId of constraints) {
+            const c1 = this.constraints.get(cId);
+
+            for (const outputVar of c1.currentOutputs) {
+                const dependents = this.variableToConstraints.get(outputVar.id) || new Set();
+
+                for (const c2id of dependents) {
+                    if (!constraints.has(c2id) || c2id === cId) continue;
+                    edges.get(cId).add(c2id);
+                    indegree.set(c2id, indegree.get(c2id) + 1);
+                }
+            }
+        }
+
+        return { constraints, edges, indegree };
+    }
+
 
     chooseSolvers(changedVar) {
         // TODO: choose solvers for linked constraint
     }
 
-    topologicalOrder() {
-        // TODO: topological order after picking solver for each constraint
+    /**
+     * Topological ordering of solvers based on dependency direction in the DAG of constraints using Kahn’s Algorithm.
+     * @param {Set<String>} constraints ids in the DAG
+     * @param {Map<string, Set<string>>} edges adjacency list : constraintId -> set<constraintId>
+     * @param {Map<string, number>} indegree number of incoming edges : constraintId -> number
+     * @returns {Solver[]} ordered solvers
+     */
+    topologicalOrder(constraints, edges, indegree) {
+        const queue = [...[...constraints].filter(id => indegree.get(id) === 0)];
+        const orderedSolvers = [];
+
+        while (queue.length > 0) {
+            const cId = queue.shift();
+            const constraint = this.constraints.get(cId);
+            orderedSolvers.push(constraint.chooseSolver());
+
+            for (const next of edges.get(cId)) {
+                indegree.set(next, indegree.get(next) - 1);
+                if (indegree.get(next) === 0) {
+                    queue.push(next);
+                }
+            }
+        }
+
+        return orderedSolvers;
     }
 
+    /**
+     * Solve for all constraints affected by a changed variable
+     * @param {Variable} changedVar
+     */
     solve(changedVar) {
         // TODO: solve function that given a changed variable, picks the solver function for each linked constraints, and
         // applies topoligical order on the solver-Graph, then applies solver in that order
-    }
 
-    propagate(changedVars) {
-        // TODO : temporary function to be replaced with solve method
-        const solvers = [];
-        changedVars.forEach(v => {
-            this.variableToConstraints.get(v.id).forEach(cId => {
-                const solver = this.constraints.get(cId).chooseSolver();
-                solvers.push(solver);
-            });
-        });
-        solvers.forEach(solver => solver.solve());
+        const c = this.getLinkedConstraints(changedVar);
+        // console.log(c);
+        const graph = this.buildConstraintGraph(c);
+        // console.log(graph);
+        const t = this.topologicalOrder(graph.constraints, graph.edges, graph.indegree);
+        // console.log(t);
+        for (const solver of t) {
+            solver.solve();
+        }
     }
 
     getSaveData() {
@@ -240,5 +334,5 @@ class ConstraintManager {
     }
 }
 
-const constraintManager = new ConstraintManager();
+const constraintManager = new ConstraintManager(canvasState);
 export default constraintManager;
