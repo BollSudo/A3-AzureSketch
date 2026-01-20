@@ -43,7 +43,7 @@ class CanvasManager {
         }
         // auto-save
         const autoSaveHandler = debounce(() => this.save(), 2000);
-        canvasState.stage.on('mousedown mouseup touchstart touchend', autoSaveHandler);
+        canvasState.stage.on('state:changed', autoSaveHandler);
 
         // Canvas responsive
         window.addEventListener('resize', () => {
@@ -69,7 +69,6 @@ class CanvasManager {
         canvasState.stage = stage;
         canvasState.layer = layer;
         canvasState.selectionRectangle = selectionRectangle;
-        canvasState.saveHistory();
 
         this.initializeUILayer(stage);
     }

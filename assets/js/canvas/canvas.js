@@ -28,25 +28,11 @@ saveBtn.addEventListener('click', debounce(() => manager.save(true), 500));
 window.addEventListener("keydown", (e) => {
     if (e.ctrlKey && e.key === "z") {
         e.preventDefault();
-
-        if (canvasState.transformer) {
-            canvasState.transformer.visible(false);
-            canvasState.transformer.nodes([]);
-        }
-
         canvasState.undo();
-
     }
 
     if (e.ctrlKey && e.key === "y") {
         e.preventDefault();
-
-        if (canvasState.transformer) {
-            canvasState.transformer.visible(false);
-            canvasState.transformer.nodes([]);
-        }
-
         canvasState.redo();
-
   }
 });

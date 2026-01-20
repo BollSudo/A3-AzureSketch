@@ -32,10 +32,9 @@ class CanvasState {
         // Echelle
         this.scale = 1;
 
-        // Historique
-        this.history = [];
+        // Command History
+        this.undoStack = [];
         this.redoStack = [];
-        this.maxHistory = 10000;
 
 
         // Outils de collaboration
@@ -75,157 +74,36 @@ class CanvasState {
         };
     }
 
-    saveHistory() {
-        if (!this.stage) return;
-
-        const json = this.stage.toJSON();
-        this.history.push(json);
-
-        if (this.history.length > this.maxHistory) {
-            this.history.shift();
-        }
+    execute(command) {
+        command.execute();
+        this.undoStack.push(command);
+        this.redoStack = []; // Clear redo stack on new action
+        this.saveState();
     }
 
     undo() {
-        if (this.history.length <= 1) return;
+        if (this.undoStack.length === 0) return;
 
-        const currentJson = this.stage.toJSON();
-        this.redoStack.push(currentJson);
-
-        this.history.pop();
-
-        const previousState = this.history[this.history.length - 1];
-
-        this.loadFromJSON(previousState);
+        const command = this.undoStack.pop();
+        command.undo();
+        this.redoStack.push(command);
+        this.saveState();
     }
 
     redo() {
         if (this.redoStack.length === 0) return;
 
-        const currentJson = this.stage.toJSON();
-        this.history.push(currentJson);
-
-        const nextState = this.redoStack.pop();
-
-        this.loadFromJSON(nextState);
+        const command = this.redoStack.pop();
+        command.execute();
+        this.undoStack.push(command);
+        this.saveState();
     }
 
-
-    loadFromJSON(json) {
-        const oldContainer = this.stage.container();
-        const oldScale = this.scale;
-        const oldPosition = {x: this.stage.x(), y: this.stage.y()};
-
-        const selectedShapeIds = this.transformer
-            ? this.transformer.nodes().map(node => node.id())
-            : [];
-
-        const newStage = Konva.Node.create(json, oldContainer);
-
-        this.stage.destroy();
-        this.stage = newStage;
-
-        this.stage.scale({x: oldScale, y: oldScale});
-        this.stage.position(oldPosition);
-
-        this.layer = this.stage.findOne("#main-layer");
-        this.layerUI = this.stage.findOne("#ui-layer");
-
-        if (!this.layer) {
-            this.layer = new Konva.Layer({id: "main-layer"});
-            this.stage.add(this.layer);
+    saveState() {
+        if (this.stage) {
+            this.stage.fire('state:changed');
         }
-
-        if (!this.layerUI) {
-            this.layerUI = new Konva.Layer({id: "ui-layer"});
-            this.stage.add(this.layerUI);
-        }
-
-        if (this.transformer) {
-            this.transformer.destroy();
-            this.transformer = null;
-        }
-
-        if (window.eventManager) {
-            window.eventManager.setStage(this.stage);
-        }
-
-        this.transformer = new Konva.Transformer({
-            name: 'global-transformer',
-            keepRatio: false,
-            anchorSize: 15,
-            enabledAnchors: [
-                "top-left", "top-right", "bottom-left", "bottom-right",
-                "top-center", "bottom-center", "middle-left", "middle-right"
-            ],
-            boundBoxFunc: (oldBox, newBox) => {
-                // Limite la taille minimale
-                if (newBox.width < 5 || newBox.height < 5) {
-                    return oldBox;
-                }
-                return newBox;
-            }
-        });
-
-        this.layerUI.add(this.transformer);
-
-        setTimeout(() => {
-            if (selectedShapeIds.length > 0) {
-                const newSelectedNodes = selectedShapeIds
-                    .map(id => this.stage.findOne('#' + id))
-                    .filter(node => node !== undefined && node !== null);
-
-                if (newSelectedNodes.length > 0) {
-                    this.transformer.nodes(newSelectedNodes);
-                }
-            }
-        }, 10);
-
-        this.selectionRectangle = this.stage.findOne('.selection-rect');
-
-        this.stage.batchDraw();
-
-        setTimeout(() => {
-            this.reattachShapeEvents();
-        }, 50);
     }
-
-
-
-
-
-
-    reattachShapeEvents() {
-        if (!this.layer) return;
-
-        this.layer.getChildren().forEach(shape => {
-
-        shape.on('click', (e) => {
-            if (this.activeActionTool === 'select') {
-                e.cancelBubble = true;
-
-                // Ne jamais transformer un shape ou groupe locké
-                let lockedParent = shape.getAttr('locked');
-                let parent = shape.getParent();
-                while (parent) {
-                    if (parent.getAttr && parent.getAttr('locked')) {
-                        lockedParent = true;
-                        break;
-                    }
-                    parent = parent.getParent();
-                }
-
-                if (!lockedParent && this.transformer) {
-                    this.transformer.nodes([shape]);
-                    this.transformer.visible(true);
-                }
-            }
-        });
-        });
-    }
-
-
-
 }
 
 const canvasState = new CanvasState();
