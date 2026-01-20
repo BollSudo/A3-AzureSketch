@@ -35,7 +35,7 @@ class CanvasState {
         // Historique
         this.history = [];
         this.redoStack = [];
-        this.maxHistory = 5;
+        this.maxHistory = 10000;
 
 
         // Outils de collaboration
@@ -149,33 +149,6 @@ class CanvasState {
         if (window.eventManager) {
             window.eventManager.setStage(this.stage);
         }
-
-
-        const removeLockedTransformers = (layer) => {
-            layer.find('Transformer').forEach(tr => {
-                let node = tr.nodes()[0];
-                if (!node) return;
-
-                let parent = node.getParent();
-                let lockedParent = node.getAttr('locked') || false;
-
-                while (parent) {
-                    if (parent.getAttr && parent.getAttr('locked')) {
-                        lockedParent = true;
-                        break;
-                    }
-                    parent = parent.getParent();
-                }
-
-                if (lockedParent) {
-                    tr.destroy();
-                }
-            });
-        };
-
-        removeLockedTransformers(this.layer);
-        removeLockedTransformers(this.layerUI);
-
 
         this.transformer = new Konva.Transformer({
             name: 'global-transformer',
