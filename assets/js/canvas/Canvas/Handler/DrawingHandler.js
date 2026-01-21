@@ -1,6 +1,8 @@
 import canvasState from "../CanvasState.js";
 import ShapeFactory from "../../Shape/ShapeFactory.js";
 
+import AddShapeCommand from "../../Command/AddShapeCommand";
+
 class DrawingHandler {
     constructor() {
     }
@@ -10,10 +12,12 @@ class DrawingHandler {
         canvasState.startPosition = canvasState.getTransformedPointerPosition();
         const shapeFactory = new ShapeFactory();
         canvasState.currentShape = shapeFactory.createShape(canvasState.activeShapeTool, canvasState.startPosition, {});
-        canvasState.layer.add(canvasState.currentShape);
     }
 
     updateDrawing(e) {
+        if (!canvasState.currentShape.getLayer()) {
+            canvasState.layer.add(canvasState.currentShape);
+        }
         const currentPos = canvasState.getTransformedPointerPosition();
         const ShapeStrategyClass = ShapeFactory.strategies[canvasState.activeShapeTool];
         if (!ShapeStrategyClass) return;
@@ -22,8 +26,11 @@ class DrawingHandler {
     }
 
     finishDrawing(e) {
+        if (!canvasState.isDrawing) return;
         canvasState.isDrawing = false;
-        canvasState.saveHistory();
+        canvasState.currentShape.remove();
+        canvasState.execute(new AddShapeCommand(canvasState.currentShape));
+        canvasState.currentShape = null;
     }
 }
 

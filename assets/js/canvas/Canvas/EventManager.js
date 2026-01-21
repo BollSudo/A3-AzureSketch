@@ -6,6 +6,7 @@ import DrawingHandler from "./Handler/DrawingHandler";
 import SelectionHandler from "./Handler/SelectionHandler";
 import DeletionHandler from "./Handler/DeletionHandler";
 import ZoomHandler from "./Handler/ZoomHandler";
+import MoveShapeCommand from "../Command/MoveShapeCommand";
 import ConstraintHandler from "./Handler/ConstraintHandler";
 
 
@@ -19,6 +20,7 @@ class EventManager {
         this.zoomHandler = new ZoomHandler();
         this.constraintHandler = new ConstraintHandler();
         canvasState.contextMenu = new ContextMenuManager();
+        this.dragStartPositions = new Map();
         // TODO ContextMenuHandler (séparation of menu création and event handling)
 
         this.attachEvents();
@@ -43,18 +45,13 @@ class EventManager {
 
     attachEvents() {
         this.stage.on('click', (e) => this.handleMouseClick(e));
-        // this.stage.on('dragstart', (e) => this.handleDragStart(e));
-        // this.stage.on('dragmove', (e) => this.handleDragMove(e));
-        // this.stage.on('transformstart', (e) => this.handleTransformStart(e));
-        // this.stage.on('transformend', (e) => this.handleTransformEnd(e));
-        // this.stage.on('transform', (e) => this.handleTransform(e));
-        // this.stage.on('dblclick', (e) => this.handleDoubleClick(e));
+        this.stage.on('dragstart', (e) => this.handleDragStart(e));
+        this.stage.on('dragend', (e) => this.handleDragEnd(e));
         this.stage.on('contextmenu', (e) => this.handleContextMenu(e));
         this.stage.on('wheel', (e) => this.handleWheel(e));
         this.stage.on('mousedown', (e) => this.handleMouseDown(e));
         this.stage.on('mousemove', (e) => this.handleMouseMove(e));
         this.stage.on('mouseup', (e) => this.handleMouseUp(e));
-        this.stage.on('dragend', (e) => this.handleDragEnd(e));
 
 
         //custom
@@ -63,8 +60,8 @@ class EventManager {
 
     handleToolChange(e) {
         this.resetSelection();
-        // this.selectionHandler.clearSelection();
-        // this.constraintHandler.resetTool();
+        this.selectionHandler.clearSelection();
+        this.constraintHandler.resetTool();
     }
 
 
@@ -188,14 +185,41 @@ class EventManager {
         canvasState.contextMenu.show(menuPosition, selectedNodes);
     }
 
-    handleDragEnd(e) {
-        const node = e.target;
-        if (!node || node === canvasState.stage) return;
+    handleDragStart(e) {
+        const draggedNode = e.target;
+        if (!draggedNode || draggedNode === this.stage || (draggedNode.getAttr && draggedNode.getAttr("locked"))) {
+            return;
+        }
 
-        if (node.getAttr && node.getAttr("locked")) return;
-
-        canvasState.saveHistory();
+        const nodes = canvasState.transformer.nodes().length > 0 ? canvasState.transformer.nodes() : [draggedNode];
+        nodes.forEach(node => {
+            this.dragStartPositions.set(node, { x: node.x(), y: node.y() });
+        });
     }
+
+    handleDragEnd(e) {
+        const draggedNode = e.target;
+        if (!draggedNode || draggedNode === this.stage || (draggedNode.getAttr && draggedNode.getAttr("locked"))) {
+            return;
+        }
+        const nodes = canvasState.transformer.nodes().length > 0 ? canvasState.transformer.nodes() : [draggedNode];
+        const oldPositions = [];
+        const newPositions = [];
+
+        nodes.forEach(node => {
+            if (this.dragStartPositions.has(node)) {
+                oldPositions.push(this.dragStartPositions.get(node));
+                newPositions.push({ x: node.x(), y: node.y() });
+            }
+        });
+
+        if (oldPositions.length > 0) {
+            canvasState.execute(new MoveShapeCommand(nodes, oldPositions, newPositions));
+        }
+
+        this.dragStartPositions.clear();
+    }
+
     resetSelection() {
         if (canvasState.transformer) {
             canvasState.transformer.nodes([]);

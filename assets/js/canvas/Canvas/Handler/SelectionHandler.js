@@ -185,9 +185,6 @@ class SelectionHandler {
         this.currentTextNode = null;
 
         shape.draggable(true);
-        shape.on("dragend", () => {
-            canvasState.saveHistory();
-        });
         canvasState.transformer.nodes([shape]);
         canvasState.currentSelectedGroup = null;
         canvasState.layer.batchDraw();
@@ -202,10 +199,6 @@ class SelectionHandler {
 
         selected.forEach(shape => {
             shape.draggable(true);
-
-            shape.on("dragend", () => {
-                canvasState.saveHistory();
-            });
         });
         canvasState.transformer.nodes(selected);
         canvasState.currentSelectedGroup = null;
