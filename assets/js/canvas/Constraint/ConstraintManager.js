@@ -157,6 +157,17 @@ class ConstraintManager {
     }
 
     /**
+     * Get all constraints involving a specific shape
+     * @param {string} shapeId
+     * @returns {Constraint[]}
+     */
+    getConstraintsForShape(shapeId) {
+        return [...this.constraints.values()].filter(
+            constraint => constraint.shapeIds.includes(shapeId)
+        );
+    }
+
+    /**
      * Get all variables associated to a given shape
      * @param {Konva.Node | Konva.Group} shape
      * @returns {Variable[]}

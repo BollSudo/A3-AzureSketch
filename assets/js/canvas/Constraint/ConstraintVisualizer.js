@@ -54,7 +54,7 @@ export default class ConstraintVisualizer {
         const selectedShape = currentNodes[0];
         const selectedId = selectedShape.id();
 
-        const relatedConstraints = this.getConstraintsForShape(selectedId);
+        const relatedConstraints = this.constraintManager.getConstraintsForShape(selectedId);
         if (relatedConstraints.length === 0) return;
 
         const relatedShapeIds = new Set();
@@ -66,17 +66,6 @@ export default class ConstraintVisualizer {
             }
         }
         this.highlightShapes(relatedShapeIds);
-    }
-
-    /**
-     * Finds all constraints involving a given shape.
-     * @param {string} shapeId
-     * @returns {Constraint[]}
-     */
-    getConstraintsForShape(shapeId) {
-        return [...this.constraintManager.constraints.values()].filter(
-            constraint => constraint.shapeIds.includes(shapeId)
-        );
     }
 
     /**
