@@ -15,6 +15,17 @@ const STROKE_COLOR = '#fdfdfd';
 
 class CustomText extends Konva.Group {
 
+    static getParentNode(childNode) {
+        if (childNode.hasName("text") || childNode.hasName('background')) {
+            while (childNode && !childNode.hasName('shape')) {
+                childNode = childNode.getParent();
+            }
+            return childNode;
+        } else {
+            return undefined;
+        }
+    }
+
     constructor(config) {
         super(config);
         this.className = 'CustomText';
@@ -141,41 +152,40 @@ class CustomText extends Konva.Group {
         background.hide();
         layer.batchDraw();
 
-        const textPosition = this.getAbsolutePosition();
+        const textPosition = textNode.getAbsolutePosition();
+        const totalScale = textNode.getAbsoluteScale().x;
         const stageBox = stage.container().getBoundingClientRect();
-        const scale = stage.scaleX();
 
         const areaPosition = {
-            x: stageBox.left + textPosition.x * scale + stage.x(),
-            y: stageBox.top + textPosition.y * scale + stage.y()
+            x: stageBox.left + textPosition.x + window.scrollX,
+            y: stageBox.top + textPosition.y + window.scrollY
         };
 
         const textarea = document.createElement('textarea');
         document.body.appendChild(textarea);
 
-        // Apply Constants & Styles
         textarea.value = textNode.text() === 'text' ? '' : textNode.text();
         textarea.style.position = 'absolute';
         textarea.style.top = areaPosition.y + 'px';
         textarea.style.left = areaPosition.x + 'px';
-        textarea.style.width = (this.width() * scale) - (textNode.padding() * 2) + 'px';
-        textarea.style.height = (this.height() * scale) - (textNode.padding() * 2) + 'px';
-        textarea.style.fontSize = (textNode.fontSize() * scale) + 'px';
         textarea.style.zIndex = OVERLAY_Z_INDEX.toString();
-        textarea.style.border = 'none';
+        textarea.style.boxSizing = 'border-box';
+        textarea.style.width = textNode.width() + 'px';
+        textarea.style.height = textNode.height() + 'px';
         textarea.style.padding = textNode.padding() + 'px';
-        textarea.style.margin = '0px';
-        textarea.style.overflow = 'hidden';
-        textarea.style.background = 'none';
-        textarea.style.outline = 'none';
-        textarea.style.resize = 'none';
+        textarea.style.fontSize = textNode.fontSize() + 'px';
         textarea.style.lineHeight = textNode.lineHeight();
         textarea.style.fontFamily = textNode.fontFamily();
         textarea.style.textAlign = textNode.align();
         textarea.style.color = textNode.fill();
+        textarea.style.border = 'none';
+        textarea.style.margin = '0px';
+        textarea.style.background = 'none';
+        textarea.style.outline = 'none';
+        textarea.style.resize = 'none';
+        textarea.style.overflow = 'hidden';
         textarea.style.transformOrigin = 'left top';
-        textarea.style.transform = `scale(${scale})`;
-
+        textarea.style.transform = `scale(${totalScale})`;
         textarea.focus();
         textarea.select();
 

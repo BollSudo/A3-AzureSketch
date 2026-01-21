@@ -1,5 +1,6 @@
 import canvasState from "../CanvasState";
 import RemoveShapeCommand from "../../Command/RemoveShapeCommand";
+import CustomText from "../../Shape/CustomText";
 
 class DeletionHandler {
 
@@ -11,9 +12,10 @@ class DeletionHandler {
             //transformer.nodes().forEach(node => canvasState.execute(new RemoveShapeCommand(node)));
             transformer.nodes([]);
         } else {
-            const target = e.target;
-            if (!target || target === stage || target === layer || !target.hasName('shape')) return;
-            this.deleteShape(target);
+            let target = e.target;
+            if (!target || target === stage || target === layer || !(target.hasName('shape') || target.hasName('text')) ) return;
+            const newTarget = CustomText.getParentNode(target);
+            this.deleteShape(newTarget ?? target);
         }
 
         layer.draw();

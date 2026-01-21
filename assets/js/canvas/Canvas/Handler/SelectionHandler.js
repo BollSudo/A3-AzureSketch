@@ -1,5 +1,6 @@
 import canvasState from "../CanvasState";
 import Konva from "konva";
+import CustomText from "../../Shape/CustomText";
 
 class SelectionHandler {
 
@@ -13,12 +14,8 @@ class SelectionHandler {
 
     startSelection(e) {
         let clickedShape = e.target;
-        if (clickedShape.hasName("text")) {
-            while (clickedShape && !clickedShape.hasName('shape') && clickedShape !== canvasState.stage) {
-                clickedShape = clickedShape.getParent();
-            }
-        }
-
+        const newTarget = CustomText.getParentNode(clickedShape);
+        clickedShape = newTarget ?? clickedShape;
 
         if (clickedShape && clickedShape !== canvasState.stage) {
             if (clickedShape.hasName('shape')) {
