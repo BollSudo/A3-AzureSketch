@@ -90,14 +90,16 @@ class ContextMenuManager {
                 action: () => this.zIndexHandler.moveToBottom(selectedNodes)
             })
 
-            this.items.push({
-                label: 'Supprimer',
-                enabled: true,
-                action: () => this.deleteSelection(selectedNodes)
-            });
+
             const lockItem = this.createLockMenuItems(selectedNodes);
             if (lockItem) {
                 this.items.push(lockItem);
+            } else {
+                this.items.push({
+                    label: 'Supprimer',
+                    enabled: true,
+                    action: () => this.deleteSelection(selectedNodes)
+                });
             }
         }
 

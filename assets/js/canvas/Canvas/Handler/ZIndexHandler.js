@@ -16,8 +16,6 @@ class ZIndexHandler {
         });
 
         canvasState.layer.batchDraw();
-        canvasState.saveHistory();
-
     }
 
     moveToBottom(nodes) {
@@ -35,8 +33,6 @@ class ZIndexHandler {
         });
 
         canvasState.layer.batchDraw();
-        canvasState.saveHistory();
-
     }
 }
 

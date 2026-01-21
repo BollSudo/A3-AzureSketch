@@ -37,7 +37,6 @@ class GroupCommand extends Command {
         });
 
         group.destroy();
-        canvasState.transformer.nodes(children);
         layer.batchDraw();
     }
 }

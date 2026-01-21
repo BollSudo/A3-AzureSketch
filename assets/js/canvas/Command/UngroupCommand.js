@@ -28,7 +28,6 @@ class UngroupCommand extends Command {
         });
 
         group.destroy();
-        canvasState.transformer.nodes(childrenToFree);
         layer.batchDraw();
     }
 
