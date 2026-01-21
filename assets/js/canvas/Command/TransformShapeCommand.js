@@ -24,11 +24,12 @@ class TransformShapeCommand extends Command {
         this.shapes.forEach(shape => {
             const finalTransform = this.finalTransforms.get(shape.id());
 
+            shape.x(finalTransform.x);
+            shape.y(finalTransform.y);
             shape.scaleX(finalTransform.scaleX);
             shape.scaleY(finalTransform.scaleY);
             shape.rotation(finalTransform.rotation);
             this.updateShapeProps(shape);
-
         });
         this.updateConstraintSystem();
     }
@@ -41,8 +42,9 @@ class TransformShapeCommand extends Command {
             shape.scaleX(initialTransform.scaleX);
             shape.scaleY(initialTransform.scaleY);
             shape.rotation(initialTransform.rotation);
-            shape.width(initialTransform.width);
-            shape.height(initialTransform.height);
+
+            if (initialTransform.width) shape.width(initialTransform.width);
+            if (initialTransform.height) shape.height(initialTransform.height);
         });
         this.updateConstraintSystem();
     }
@@ -53,17 +55,25 @@ class TransformShapeCommand extends Command {
      * @param shape
      */
     updateShapeProps(shape) {
-        if (typeof shape.width === "function" && typeof shape.height === "function") {
-            shape.width(shape.width() * shape.scaleX());
-            shape.height(shape.height() * shape.scaleY());
-            shape.scaleX(1);
-            shape.scaleY(1);
-        }
+        const sX = shape.scaleX();
+        const sY = shape.scaleY();
+
+        if (sX === 1 && sY === 1) return;
+
+        // Ellipse
         if (typeof shape.radiusX === "function" && typeof shape.radiusY === "function") {
-            shape.radiusX(shape.radiusX() * shape.scaleX());
-            shape.radiusY(shape.radiusY() * shape.scaleY());
-            shape.scaleX(1);
-            shape.scaleY(1);
+            shape.radiusX(shape.radiusX() * Math.abs(sX));
+            shape.radiusY(shape.radiusY() * Math.abs(sY));
+            shape.scaleX(sX < 0 ? -1 : 1);
+            shape.scaleY(sY < 0 ? -1 : 1);
+        }
+
+        //  Rects, Text
+        else if (typeof shape.width === "function" && typeof shape.height === "function") {
+            shape.width(shape.width() * Math.abs(sX));
+            shape.height(shape.height() * Math.abs(sY));
+            shape.scaleX(sX < 0 ? -1 : 1);
+            shape.scaleY(sY < 0 ? -1 : 1);
         }
     }
 
