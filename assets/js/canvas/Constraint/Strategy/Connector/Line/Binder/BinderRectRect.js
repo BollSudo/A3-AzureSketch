@@ -40,8 +40,8 @@ export default class BinderRectRect {
                 );
 
                 const rectsOverlap = geometryUtilityFunctions.rectsOverlap(
-                    x1.value, y1.value, width1.value, height1.value,
-                    x2.value, y2.value, width2.value, height2.value
+                    center1.x, center1.y, width1.value, height1.value,
+                    center2.x, center2.y, width2.value, height2.value
                 );
 
                 visible.setValue(!rectsOverlap);
