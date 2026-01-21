@@ -1,6 +1,7 @@
 import Konva from "konva";
 import AbstractComponent from "./AbstractComponent";
 import canvasState from "../CanvasState";
+import TransformShapeCommand from "../../Command/TransformShapeCommand";
 
 class Transformer extends AbstractComponent {
     constructor() {
@@ -19,30 +20,48 @@ class Transformer extends AbstractComponent {
             name: "global-transformer"
         });
 
+        let initialTransforms = new Map();
+
+        transformer.on("transformstart", () => {
+            const nodes = transformer.nodes();
+            if (!nodes.length) return;
+            initialTransforms.clear();
+            nodes.forEach(node => {
+                initialTransforms.set(node.id(), {
+                    x: node.x(),
+                    y: node.y(),
+                    scaleX: node.scaleX(),
+                    scaleY: node.scaleY(),
+                    rotation: node.rotation(),
+                    width: node.width(),
+                    height: node.height(),
+                });
+            });
+        });
+
         transformer.on("transformend", () => {
             const nodes = transformer.nodes();
             if (!nodes.length) return;
 
-            nodes.forEach((node) => {
-                if (typeof node.points === "function") {
-                    return;
+            const command = new TransformShapeCommand(nodes, new Map(initialTransforms));
+
+            // Revert nodes to initial state
+            nodes.forEach(node => {
+                const initialTransform = initialTransforms.get(node.id());
+                if (initialTransform) {
+                    node.x(initialTransform.x);
+                    node.y(initialTransform.y);
+                    node.scaleX(initialTransform.scaleX);
+                    node.scaleY(initialTransform.scaleY);
+                    node.rotation(initialTransform.rotation);
+                    node.width(initialTransform.width);
+                    node.height(initialTransform.height);
                 }
 
-                if (typeof node.width === "function" && typeof node.height === "function") {
-                    node.width(node.width() * node.scaleX());
-                    node.height(node.height() * node.scaleY());
-
-                    node.scaleX(1);
-                    node.scaleY(1);
-                }
-                if (typeof node.radiusX === "function" && typeof node.radiusY === "function") {
-                    node.radiusX(node.radiusX() * node.scaleX());
-                    node.radiusY(node.radiusY() * node.scaleY());
-
-                    node.scaleX(1);
-                    node.scaleY(1);
-                }
             });
+
+            canvasState.execute(command);
+            initialTransforms.clear();
         });
 
         return transformer;
