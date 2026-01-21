@@ -1,5 +1,8 @@
 import canvasState from "../Canvas/CanvasState";
 
+/**
+ * Visualizes constraints by highlighting related shapes on hover.
+ */
 export default class ConstraintVisualizer {
 
     /**
@@ -13,55 +16,45 @@ export default class ConstraintVisualizer {
         this.highlightedShapeIds = new Set();
 
         this.highlightStyle = {
-            stroke: '#7C3AED',
-            strokeWidth: 2,
-            shadowColor: 'rgba(124, 58, 237, 0.5)',
-            shadowBlur: 10
+            stroke: '#FF0000',
+            strokeWidth: 5,
         };
 
         this.init();
     }
 
     /**
-     * Initialize event listeners
+     * Initialize hover listeners on the layer
      */
     init() {
-        const stage = this.canvasState.stage;
-        stage.on('click.constraintViz tap.constraintViz', () => {
-            setTimeout(() => this.updateHighlights(), 0);
+        const layer = this.canvasState.layer;
+        if (!layer) return;
+
+        layer.on('mouseenter.constraintViz', (e) => {
+            const shape = e.target;
+            if (!shape.hasName('shape')) return;
+            this.showConstraints(shape.id());
         });
-        stage.on('dragend.constraintViz', () => {
-            setTimeout(() => this.updateHighlights(), 0);
-        });
-        stage.on('mousedown.constraintViz touchstart.constraintViz', (e) => {
-            if (e.target === stage) {
-                setTimeout(() => this.updateHighlights(), 0);
-            }
+        layer.on('mouseleave.constraintViz', (e) => {
+            const shape = e.target;
+            if (!shape.hasName('shape')) return;
+            this.clearHighlights();
         });
     }
 
     /**
-     * Update highlights based on current transformer selection
+     * Show constraints for a given shape
+     * @param {string} shapeId
      */
-    updateHighlights() {
-        const transformer = this.canvasState.transformer;
-        if (!transformer) return;
-        this.clearHighlights();
-
-        const currentNodes = transformer.nodes();
-        if (currentNodes.length !== 1) return;
-
-        const selectedShape = currentNodes[0];
-        const selectedId = selectedShape.id();
-
-        const relatedConstraints = this.constraintManager.getConstraintsForShape(selectedId);
+    showConstraints(shapeId) {
+        const relatedConstraints = this.constraintManager.getConstraintsForShape(shapeId);
         if (relatedConstraints.length === 0) return;
 
         const relatedShapeIds = new Set();
         for (const constraint of relatedConstraints) {
-            for (const shapeId of constraint.shapeIds) {
-                if (shapeId !== selectedId && !shapeId.startsWith('connector-')) {
-                    relatedShapeIds.add(shapeId);
+            for (const id of constraint.shapeIds) {
+                if (id !== shapeId && !id.startsWith('connector-')) {
+                    relatedShapeIds.add(id);
                 }
             }
         }
@@ -69,7 +62,7 @@ export default class ConstraintVisualizer {
     }
 
     /**
-     * Highlights the given shapes with the constraint visualization style.
+     * Highlight shapes
      * @param {Set<string>} shapeIds
      */
     highlightShapes(shapeIds) {
@@ -77,58 +70,37 @@ export default class ConstraintVisualizer {
             const shape = this.canvasState.stage.findOne(`#${id}`);
             if (!shape) continue;
             this.storeOriginalStyle(id, shape);
-            this.applyHighlight(shape);
+            shape.stroke(this.highlightStyle.stroke);
+            shape.strokeWidth(this.highlightStyle.strokeWidth);
             this.highlightedShapeIds.add(id);
         }
         this.canvasState.layer?.batchDraw();
     }
 
     /**
-     * Apply highlight style to a shape
-     * @param {Konva.Shape|Konva.Group} shape
-     */
-    applyHighlight(shape) {
-        shape.stroke(this.highlightStyle.stroke);
-        shape.strokeWidth(this.highlightStyle.strokeWidth);
-        shape.shadowColor(this.highlightStyle.shadowColor);
-        shape.shadowBlur(this.highlightStyle.shadowBlur);
-        shape.shadowEnabled(true);
-    }
-
-    /**
-     * Stores the original style of a shape before highlighting.
-     * @param {string} id
-     * @param {Konva.Shape|Konva.Group} shape
+     * Store original style
      */
     storeOriginalStyle(id, shape) {
         if (this.originalStyles.has(id)) return;
         this.originalStyles.set(id, {
             stroke: shape.stroke(),
             strokeWidth: shape.strokeWidth(),
-            shadowColor: shape.shadowColor(),
-            shadowBlur: shape.shadowBlur(),
-            shadowEnabled: shape.shadowEnabled()
         });
     }
 
     /**
-     * Restores the original style of a shape.
-     * @param {string} id
-     * @param {Konva.Shape|Konva.Group} shape
+     * Restore original style
      */
     restoreOriginalStyle(id, shape) {
         const style = this.originalStyles.get(id);
         if (!style) return;
         shape.stroke(style.stroke);
         shape.strokeWidth(style.strokeWidth);
-        shape.shadowColor(style.shadowColor);
-        shape.shadowBlur(style.shadowBlur);
-        shape.shadowEnabled(style.shadowEnabled);
         this.originalStyles.delete(id);
     }
 
     /**
-     * Clears all current highlights and restores original styles.
+     * Clear all highlights
      */
     clearHighlights() {
         for (const id of this.highlightedShapeIds) {
@@ -142,13 +114,14 @@ export default class ConstraintVisualizer {
     }
 
     /**
-     * Cleans up event listeners. Call when disposing of the visualizer.
+     * Cleanup
      */
     destroy() {
-        const stage = this.canvasState.stage;
-        stage.off('click.constraintViz tap.constraintViz');
-        stage.off('dragend.constraintViz');
-        stage.off('mousedown.constraintViz touchstart.constraintViz');
+        const layer = this.canvasState.layer;
+        if (layer) {
+            layer.off('mouseenter.constraintViz');
+            layer.off('mouseleave.constraintViz');
+        }
         this.clearHighlights();
     }
 }
