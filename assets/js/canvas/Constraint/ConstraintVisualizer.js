@@ -18,5 +18,25 @@ export default class ConstraintVisualizer {
             shadowColor: 'rgba(124, 58, 237, 0.5)',
             shadowBlur: 10
         };
+
+        this.init();
+    }
+
+    /**
+     * Initialize event listeners
+     */
+    init() {
+        const stage = this.canvasState.stage;
+        stage.on('click.constraintViz tap.constraintViz', () => {
+            // TODO
+        });
+        stage.on('dragend.constraintViz', () => {
+            // TODO
+        });
+        stage.on('mousedown.constraintViz touchstart.constraintViz', (e) => {
+            if (e.target === stage) {
+                // TODO
+            }
+        });
     }
 }
