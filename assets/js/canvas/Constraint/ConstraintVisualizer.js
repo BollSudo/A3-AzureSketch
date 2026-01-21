@@ -3,7 +3,7 @@ import canvasState from "../Canvas/CanvasState";
 /**
  * Visualizes constraints by highlighting related shapes on hover.
  */
-export default class ConstraintVisualizer {
+class ConstraintVisualizer {
 
     /**
      * @param {ConstraintManager} constraintManager
@@ -14,19 +14,19 @@ export default class ConstraintVisualizer {
 
         this.originalStyles = new Map();
         this.highlightedShapeIds = new Set();
-
+        this.enabled = false;
         this.highlightStyle = {
             stroke: '#FF0000',
-            strokeWidth: 5,
+            strokeWidth: 5
         };
-
-        this.init();
     }
 
     /**
-     * Initialize hover listeners on the layer
+     * Enable constraint visualization on hover
      */
-    init() {
+    enable() {
+        if (this.enabled) return;
+        this.enabled = true;
         const layer = this.canvasState.layer;
         if (!layer) return;
 
@@ -40,6 +40,34 @@ export default class ConstraintVisualizer {
             if (!shape.hasName('shape')) return;
             this.clearHighlights();
         });
+    }
+
+    /**
+     * Disable constraint visualization
+     */
+    disable() {
+        if (!this.enabled) return;
+        this.enabled = false;
+
+        const layer = this.canvasState.layer;
+        if (layer) {
+            layer.off('mouseenter.constraintViz');
+            layer.off('mouseleave.constraintViz');
+        }
+        this.clearHighlights();
+    }
+
+    /**
+     * Toggle constraint visualization
+     * @returns {boolean} new state
+     */
+    toggle() {
+        if (this.enabled) {
+            this.disable();
+        } else {
+            this.enable();
+        }
+        return this.enabled;
     }
 
     /**
@@ -84,7 +112,7 @@ export default class ConstraintVisualizer {
         if (this.originalStyles.has(id)) return;
         this.originalStyles.set(id, {
             stroke: shape.stroke(),
-            strokeWidth: shape.strokeWidth(),
+            strokeWidth: shape.strokeWidth()
         });
     }
 
@@ -117,11 +145,11 @@ export default class ConstraintVisualizer {
      * Cleanup
      */
     destroy() {
-        const layer = this.canvasState.layer;
-        if (layer) {
-            layer.off('mouseenter.constraintViz');
-            layer.off('mouseleave.constraintViz');
-        }
-        this.clearHighlights();
+        this.disable();
     }
 }
+
+import constraintManager from "./ConstraintManager";
+
+const constraintVisualizer = new ConstraintVisualizer(constraintManager);
+export default constraintVisualizer;

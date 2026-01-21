@@ -88,6 +88,28 @@ const svgToolIconInjectors = {
         path.setAttribute("fill", "currentColor"); // same as SVG
         path.setAttribute("stroke", "none");
         svgTag.appendChild(path);
+    },
+    'constraint-visualizer': (svgTag) => {
+        const common = {
+            stroke: 'currentColor',
+            'stroke-width': '2',
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+            fill: 'none'
+        };
+
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d', 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z');
+        Object.entries(common).forEach(([k, v]) => path.setAttribute(k, v));
+
+        const circle = document.createElementNS(SVG_NS, 'circle');
+        circle.setAttribute('cx', '12');
+        circle.setAttribute('cy', '12');
+        circle.setAttribute('r', '3');
+        Object.entries(common).forEach(([k, v]) => circle.setAttribute(k, v));
+
+        svgTag.appendChild(path);
+        svgTag.appendChild(circle);
     }
 };
 

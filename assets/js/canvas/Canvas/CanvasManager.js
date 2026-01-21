@@ -10,7 +10,6 @@ import Transformer from "./Component/Transformer";
 import TextStrategy from "../Shape/Strategy/TextStrategy.js";
 import constraintManager from "../Constraint/ConstraintManager";
 import {ConstraintDebugPanel} from "../Constraint/debug/ConstraintDebugPanel";
-import ConstraintVisualizer from '../Constraint/ConstraintVisualizer';
 
 class CanvasManager {
 
@@ -41,7 +40,6 @@ class CanvasManager {
         }
         if (APP_DEBUG) {
             this.initializeDebugTools();
-            this.initializeVisualizer();
         }
         // auto-save
         const autoSaveHandler = debounce(() => this.save(), 2000);
@@ -91,10 +89,6 @@ class CanvasManager {
 
     initializeDebugTools() {
         new ConstraintDebugPanel(constraintManager);
-    }
-
-    initializeVisualizer() {
-        new ConstraintVisualizer(constraintManager);
     }
 
     loadStage(data) {
