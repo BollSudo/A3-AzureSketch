@@ -177,9 +177,16 @@ class ConstraintManager {
         this.getAllConstraints([shape.id()]).forEach(constraint => {
             this.removeConstraintAndConnections(constraint.id);
         });
-        this.getAllVariables(shape).forEach(variable => this.removeVariable(variable.id));
+        this.removeRelatedVariable(shape);
     }
 
+    /**
+     * Removes all variables associated to a given shape
+     * @param {Konva.Node | Konva.Group} shape
+     */
+    removeRelatedVariable(shape) {
+        this.getAllVariables(shape).forEach(variable => this.removeVariable(variable.id));
+    }
 
     /**
      * Removes a constraint and its visual connections from the canvas.
