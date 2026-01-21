@@ -7,6 +7,7 @@ import BinderRectRect from "./Binder/BinderRectRect";
 import BinderRectElli from "./Binder/BinderRectElli";
 import BinderElliElli from "./Binder/BinderElliElli";
 import constraintManager from "../../../ConstraintManager";
+import ConstraintFactory from "../../../Factory/ConstraintFactory";
 
 
 export default class LineConnectorStrategy extends AbstractConstraintStrategy {
@@ -51,8 +52,8 @@ export default class LineConnectorStrategy extends AbstractConstraintStrategy {
 
     bind(constraint, shapes) {
         const [shapeOne, shapeTwo, line] = shapes;
-        const shapeOneType = shapeOne.getClassName();
-        const shapeTwoType = shapeTwo.getClassName();
+        const shapeOneType = ConstraintFactory.getShapeType(shapeOne);
+        const shapeTwoType = ConstraintFactory.getShapeType(shapeTwo);
         const bindingStrategyClass = LineConnectorStrategy.bindingStrategies[`${shapeOneType}-${shapeTwoType}`];
         if (!bindingStrategyClass) {
             throw new Error(`No binding strategy found for ${shapeOneType}-${shapeTwoType}`);

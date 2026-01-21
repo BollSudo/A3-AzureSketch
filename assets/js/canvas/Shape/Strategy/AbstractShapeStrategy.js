@@ -15,6 +15,12 @@ class AbstractShapeStrategy {
         };
     }
 
+    /**
+     *
+     * @param position
+     * @param options
+     * @returns {Shape|Group}
+     */
     create(position, options = {}) {
         throw new Error("Not implemented");
     }

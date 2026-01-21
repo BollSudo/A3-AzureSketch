@@ -85,8 +85,17 @@ class ConstraintHandler {
     }
 
     handleMouseClick(e) {
-        const shape = e.target;
-        if (shape.getAttr('name') !== 'shape') return;
+        let shape = e.target;
+        while (shape && shape.getAttr('name') !== 'shape') {
+            if (shape === canvasState.stage) {
+                shape = null;
+                break;
+            }
+            shape = shape.getParent();
+        }
+
+        if (!shape) return;
+
         this.selectShapesToApplyConstraint(shape);
         if (this.currentSelectedShapes.length === 2) {
             this.applyConstraint();

@@ -43,9 +43,6 @@ class PasteCommand extends Command {
 
             if (newNode) {
                 canvasState.layer.add(newNode);
-                if (shapeType === ShapeType.TEXT) {
-                    TextStrategy.attachToTextNode(newNode, false);
-                }
             }
 
             return newNode;

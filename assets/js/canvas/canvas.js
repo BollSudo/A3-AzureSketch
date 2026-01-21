@@ -7,6 +7,10 @@ import EventManager from "./Canvas/EventManager.js";
 import {debounce} from "../utils/performance";
 import {setupConstraintsTools} from "./constraintsTools";
 import canvasState from "./Canvas/CanvasState";
+import CustomText from './Shape/CustomText.js';
+import Konva from 'konva';
+
+Konva.CustomText = CustomText;
 
 setupToolbar();
 setupConstraintsTools();
