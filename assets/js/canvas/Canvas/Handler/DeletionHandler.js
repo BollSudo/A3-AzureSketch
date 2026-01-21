@@ -1,23 +1,24 @@
 import canvasState from "../CanvasState";
-import constraintManager from "../../Constraint/ConstraintManager";
+import RemoveShapeCommand from "../../Command/RemoveShapeCommand";
+import CustomText from "../../Shape/CustomText";
 
 class DeletionHandler {
 
     delete(e) {
-        const { stage, layer, currentSelectedGroup, transformer } = canvasState;
-        const target = e.target;
-        if (!target || target === stage || target === layer || !target.hasName('shape')) return;
+        const { stage, layer, transformer } = canvasState;
+        const selectedNodes = transformer.nodes();
 
-        this.deleteShape(target);
-
-        if (currentSelectedGroup?.children.includes(target)) {
+        if (selectedNodes.length > 0) {
+            //transformer.nodes().forEach(node => canvasState.execute(new RemoveShapeCommand(node)));
             transformer.nodes([]);
-            canvasState.currentSelectedGroup = null;
+        } else {
+            let target = e.target;
+            if (!target || target === stage || target === layer || !(target.hasName('shape') || target.hasName('text')) ) return;
+            const newTarget = CustomText.getParentNode(target);
+            this.deleteShape(newTarget ?? target);
         }
 
         layer.draw();
-
-        canvasState.saveHistory();
     }
 
     /**
@@ -25,10 +26,9 @@ class DeletionHandler {
      * @param shape valid Konva shape
      */
     deleteShape(shape) {
-        constraintManager.handleShapeDeletion(shape);
-        shape.destroy();
+        canvasState.execute(new RemoveShapeCommand(shape));
     }
 
 }
 
-export default DeletionHandler
+export default DeletionHandler;

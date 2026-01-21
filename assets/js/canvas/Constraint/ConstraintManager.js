@@ -59,19 +59,23 @@ class ConstraintManager {
         this.constraintToVariable.get(constraintId).add(varId);
     }
 
+    getConstraint(id) {
+        return this.constraints.get(id);
+    }
+
     /**
      * Creates a new constraint between to nodes of a given type and binds the mathematical variables to the nodes
      * @param {string} type
      * @param {Array<Konva.Group | Konva.Shape>} shapes
-     * @return true if constraint was added, false otherwise
+     * @return {Constraint|null}
      */
     addConstraint(type, shapes) {
         const constraint = this.constraintFactory.createConstraint(type, shapes);
         if (this.canAdd(constraint)) {
             this.constraintFactory.bindConstraint(constraint, shapes);
-            return true;
+            return constraint;
         }
-        return false;
+        return null;
     }
 
     /**
@@ -169,12 +173,31 @@ class ConstraintManager {
      * Removes all constraints and variables associated to a given shape
      * @param {Konva.Node | Konva.Group} shape
      */
-    handleShapeDeletion(shape) { // TODO fix
-        this.getAllVariables(shape).forEach(variable => this.removeVariable(variable.id));
+    handleShapeDeletion(shape) {
         this.getAllConstraints([shape.id()]).forEach(constraint => {
-            constraint.cleanerFn(canvasState.stage);
-            this.removeConstraint(constraint.id)
+            this.removeConstraintAndConnections(constraint.id);
         });
+        this.removeRelatedVariable(shape);
+    }
+
+    /**
+     * Removes all variables associated to a given shape
+     * @param {Konva.Node | Konva.Group} shape
+     */
+    removeRelatedVariable(shape) {
+        this.getAllVariables(shape).forEach(variable => this.removeVariable(variable.id));
+    }
+
+    /**
+     * Removes a constraint and its visual connections from the canvas.
+     * @param {string} id The ID of the constraint to remove.
+     */
+    removeConstraintAndConnections(id) {
+        const constraint = this.constraints.get(id);
+        if (constraint && constraint.cleanerFn) {
+            constraint.cleanerFn(canvasState.stage);
+        }
+        this.removeConstraint(id);
     }
 
     /**

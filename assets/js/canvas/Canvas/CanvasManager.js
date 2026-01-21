@@ -7,7 +7,6 @@ import {debounce} from "../../utils/performance";
 import {MessageFlashTypes, showClientFlashMessage} from "../../flash";
 import SelectionRect from "./Component/SelectionRect";
 import Transformer from "./Component/Transformer";
-import TextStrategy from "../Shape/Strategy/TextStrategy.js";
 import constraintManager from "../Constraint/ConstraintManager";
 import {ConstraintDebugPanel} from "../Constraint/debug/ConstraintDebugPanel";
 
@@ -43,7 +42,7 @@ class CanvasManager {
         }
         // auto-save
         const autoSaveHandler = debounce(() => this.save(), 2000);
-        canvasState.stage.on('mousedown mouseup touchstart touchend', autoSaveHandler);
+        canvasState.stage.on('state:changed', autoSaveHandler);
 
         // Canvas responsive
         window.addEventListener('resize', () => {
@@ -69,7 +68,6 @@ class CanvasManager {
         canvasState.stage = stage;
         canvasState.layer = layer;
         canvasState.selectionRectangle = selectionRectangle;
-        canvasState.saveHistory();
 
         this.initializeUILayer(stage);
     }
@@ -98,9 +96,6 @@ class CanvasManager {
             canvasState.selectionRectangle = canvasState.stage.findOne('.selection-rect');
 
             this.initializeUILayer(canvasState.stage);
-            // Reattach transformers and event handlers to text nodes
-            // Text nodes lose their transformers and event handlers when loaded from JSON
-            this.reattachTextNodes();
         } catch (error) {
             console.error("Error loading canvas: ", error);
             canvasState.stage = null;
@@ -115,24 +110,6 @@ class CanvasManager {
             console.error("Error loading constraints: ", error);
             showClientFlashMessage("Erreur lors du chargement des contraintes", MessageFlashTypes.DANGER);
         }
-    }
-
-    /**
-     * Reattach transformers and event handlers to all text nodes in the layer
-     * This is necessary because transformers and event handlers are not serialized with Konva nodes
-     */
-    reattachTextNodes() {
-        if (!canvasState.layer) {
-            return;
-        }
-
-        // Find all text nodes in the layer
-        const textNodes = canvasState.layer.find('Text');
-
-        // Reattach transformers and event handlers to each text node
-        textNodes.forEach(textNode => {
-            TextStrategy.reattachToTextNode(textNode);
-        });
     }
 
     async save(withFlash = false) {

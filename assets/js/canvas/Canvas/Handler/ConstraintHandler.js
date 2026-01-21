@@ -1,9 +1,7 @@
 import canvasState from "../CanvasState.js";
 import constraintManager from "../../Constraint/ConstraintManager";
 import ShapeFactory from "../../Shape/ShapeFactory.js";
-import ShapeType from "../../Shape/ShapeType.js";
-import ConstraintType from "../../Constraint/Enums/ConstraintType.js";
-import Position from "../../Geometry2D/Position.js";
+import AddConstraintCommand from "../../Command/AddConstraintCommand";
 
 class ConstraintHandler {
     constructor() {
@@ -83,32 +81,21 @@ class ConstraintHandler {
             return;
         }
 
-        if (constraintType === ConstraintType.CONNECTOR.constraints.LINE_CONNECTOR) {
-            const [shapeOne, shapeTwo] = shapes;
-            const line = this.shapeFactory.createShape(ShapeType.LINE, new Position(0, 0),
-                { points: [0, 0, 0, 0], name: "connector-line" });
-            const connectorId = 'connector-' + line.id();
-            line.id(connectorId);
-            if (this.constraintManager.addConstraint(constraintType, [shapeOne, shapeTwo, line])) {
-                canvasState.layer.add(line);
-                line.moveToBottom();
-                canvasState.layer.batchDraw();
-                shapes[0].fire("constraint-apply", { constraintType: constraintType, shapes: shapes });
-            } else {
-                console.error('Failed to add constraint');
-            }
-        } else {
-            if(this.constraintManager.addConstraint(constraintType, shapes)) {
-                shapes[0].fire("constraint-apply", { constraintType: constraintType, shapes: shapes });
-            } else {
-                console.error('Failed to add constraint');
-            }
-        }
+        canvasState.execute(new AddConstraintCommand(constraintType, shapes));
     }
 
     handleMouseClick(e) {
-        const shape = e.target;
-        if (shape.getAttr('name') !== 'shape') return;
+        let shape = e.target;
+        while (shape && shape.getAttr('name') !== 'shape') {
+            if (shape === canvasState.stage) {
+                shape = null;
+                break;
+            }
+            shape = shape.getParent();
+        }
+
+        if (!shape) return;
+
         this.selectShapesToApplyConstraint(shape);
         if (this.currentSelectedShapes.length === 2) {
             this.applyConstraint();

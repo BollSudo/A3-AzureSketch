@@ -1,6 +1,6 @@
 import canvasState from "../CanvasState";
 import Konva from "konva";
-import TextStrategy, { getTextNodeWrapper, hasTextNodeWrapper } from "../../Shape/Strategy/TextStrategy.js";
+import CustomText from "../../Shape/CustomText";
 
 class SelectionHandler {
 
@@ -13,9 +13,11 @@ class SelectionHandler {
     }
 
     startSelection(e) {
-        const clickedShape = e.target;
+        let clickedShape = e.target;
+        const newTarget = CustomText.getParentNode(clickedShape);
+        clickedShape = newTarget ?? clickedShape;
 
-        if (clickedShape !== canvasState.stage) {
+        if (clickedShape && clickedShape !== canvasState.stage) {
             if (clickedShape.hasName('shape')) {
                 this.potentiallyADragStartPosition = canvasState.getTransformedPointerPosition();
                 this.draggedShape = clickedShape;
@@ -147,13 +149,6 @@ class SelectionHandler {
 
     clearSelection() {
         this.resetSelectedShapes();
-        if (this.currentTextNode && hasTextNodeWrapper(this.currentTextNode)) {
-            const wrapper = getTextNodeWrapper(this.currentTextNode);
-            if (wrapper.hideLocalTransformer) {
-                wrapper.hideLocalTransformer();
-            }
-        }
-        this.currentTextNode = null;
         canvasState.transformer.nodes([]);
         canvasState.currentSelectedGroup = null;
         this.selectionStart = null;
@@ -161,51 +156,15 @@ class SelectionHandler {
     }
 
     selectSingle(shape) {
-        if (shape.getClassName && shape.getClassName() === 'Text') {
-            TextStrategy.attachToTextNode(shape, false);
-
-            if (this.currentTextNode && this.currentTextNode !== shape && hasTextNodeWrapper(this.currentTextNode)) {
-                getTextNodeWrapper(this.currentTextNode).hideLocalTransformer?.();
-            }
-
-            this.currentTextNode = shape;
-            getTextNodeWrapper(shape).showLocalTransformer?.(true);
-            canvasState.transformer.nodes([]);
-            canvasState.currentSelectedGroup = null;
-            canvasState.layer.batchDraw();
-            return;
-        }
-
-        if (this.currentTextNode && hasTextNodeWrapper(this.currentTextNode)) {
-            const wrapper = getTextNodeWrapper(this.currentTextNode);
-            if (wrapper.hideLocalTransformer) {
-                wrapper.hideLocalTransformer();
-            }
-        }
-        this.currentTextNode = null;
-
         shape.draggable(true);
-        shape.on("dragend", () => {
-            canvasState.saveHistory();
-        });
         canvasState.transformer.nodes([shape]);
         canvasState.currentSelectedGroup = null;
         canvasState.layer.batchDraw();
     }
 
     selectMultiple(selected) {
-        if (this.currentTextNode && hasTextNodeWrapper(this.currentTextNode)) {
-            getTextNodeWrapper(this.currentTextNode).hideLocalTransformer?.();
-        }
-        this.currentTextNode = null;
-
-
         selected.forEach(shape => {
             shape.draggable(true);
-
-            shape.on("dragend", () => {
-                canvasState.saveHistory();
-            });
         });
         canvasState.transformer.nodes(selected);
         canvasState.currentSelectedGroup = null;

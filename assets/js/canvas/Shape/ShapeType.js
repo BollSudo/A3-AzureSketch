@@ -4,7 +4,7 @@ const ShapeType = {
     ELLIPSE: 'ellipse',
     //CIRCLE: 'circle',
     LINE: 'line',
-    TEXT: 'text'
+    TEXT: 'customtext'
 }
 
 export default ShapeType

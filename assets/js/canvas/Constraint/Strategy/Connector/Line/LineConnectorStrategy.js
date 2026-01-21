@@ -6,6 +6,8 @@ import TriggerType from "../../../Enums/TriggerType";
 import BinderRectRect from "./Binder/BinderRectRect";
 import BinderRectElli from "./Binder/BinderRectElli";
 import BinderElliElli from "./Binder/BinderElliElli";
+import constraintManager from "../../../ConstraintManager";
+import ConstraintFactory from "../../../Factory/ConstraintFactory";
 
 
 export default class LineConnectorStrategy extends AbstractConstraintStrategy {
@@ -19,9 +21,15 @@ export default class LineConnectorStrategy extends AbstractConstraintStrategy {
     create(shapes) {
         const [shapeOne, shapeTwo, line] = shapes;
         const type = ConstraintType.CONNECTOR.constraints.LINE_CONNECTOR;
+        const triggers = [TriggerType.DRAG_MOVE, TriggerType.TRANSFORM_END];
 
         const cleaner = (stage) => {
-            stage.findOne(`#${line.id()}`).destroy();
+            const lineNode = stage.findOne(`#${line.id()}`);
+            constraintManager.removeRelatedVariable(lineNode);
+            for (const trigger of triggers) {
+                lineNode.off(trigger);
+            }
+            lineNode.destroy();
             stage.batchDraw();
         };
 
@@ -32,7 +40,7 @@ export default class LineConnectorStrategy extends AbstractConstraintStrategy {
             priority: 0,
             shapeIds: [shapeOne.id(), shapeTwo.id(), line.id()],
             solvers: [],
-            triggers: [TriggerType.DRAG_MOVE, TriggerType.TRANSFORM_END],
+            triggers: triggers,
             cleanerFn: cleaner
         });
     }
@@ -44,8 +52,8 @@ export default class LineConnectorStrategy extends AbstractConstraintStrategy {
 
     bind(constraint, shapes) {
         const [shapeOne, shapeTwo, line] = shapes;
-        const shapeOneType = shapeOne.getClassName();
-        const shapeTwoType = shapeTwo.getClassName();
+        const shapeOneType = ConstraintFactory.getShapeType(shapeOne);
+        const shapeTwoType = ConstraintFactory.getShapeType(shapeTwo);
         const bindingStrategyClass = LineConnectorStrategy.bindingStrategies[`${shapeOneType}-${shapeTwoType}`];
         if (!bindingStrategyClass) {
             throw new Error(`No binding strategy found for ${shapeOneType}-${shapeTwoType}`);
