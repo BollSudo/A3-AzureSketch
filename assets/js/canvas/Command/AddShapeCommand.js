@@ -13,6 +13,7 @@ class AddShapeCommand extends Command {
 
     undo() {
         this.shape.remove();
+        canvasState.transformer.nodes([]);
     }
 }
 

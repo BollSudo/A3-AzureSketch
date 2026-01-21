@@ -27,12 +27,14 @@ class RemoveShapeCommand extends Command {
 
         constraintManager.handleShapeDeletion(this.shape);
         this.shape.remove();
+        canvasState.transformer.nodes([]);
     }
 
     undo() {
         this.redrawConnectors();
         canvasState.layer.add(this.shape);
         this.restoreConstraints();
+        canvasState.transformer.nodes([this.shape]);
     }
 
     redrawConnectors() {

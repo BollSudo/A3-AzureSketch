@@ -1,15 +1,13 @@
 import canvasState from '../Canvas/CanvasState.js';
-import Konva from 'konva';
-import ZIndexHandler from "../Canvas/Handler/ZIndexHandler";
-import TextStrategy from "../Shape/Strategy/TextStrategy.js";
-import DeletionHandler from "../Canvas/Handler/DeletionHandler";
-import GroupCommand from "../Command/GroupCommand";
-import UngroupCommand from "../Command/UngroupCommand";
+import GroupCommand from "../Command/GroupCommand.js";
+import UngroupCommand from "../Command/UngroupCommand.js";
+import PasteCommand from "../Command/PasteCommand.js";
+import CopyCommand from "../Command/CopyCommand.js";
+import RemoveShapeCommand from "../Command/RemoveShapeCommand.js";
+import ZIndexCommand from "../Command/ZIndexCommand.js";
 
 class ContextMenuManager {
     constructor() {
-        this.zIndexHandler = new ZIndexHandler();
-        this.deletionHandler = new DeletionHandler();
         this.menuElement = null;
         this.isVisible = false;
         this.items = [];
@@ -58,48 +56,35 @@ class ContextMenuManager {
 
     buildMenuItems(selectedNodes) {
         if (selectedNodes.length > 0) {
-            const isLockedGroup = selectedNodes.length === 1 &&
-                selectedNodes[0].name() === 'locked-group' &&
-                selectedNodes[0].getAttr('locked') === true;
-
-            if (isLockedGroup) {
-                this.items.push({
-                    label: 'Copier',
-                    enabled: true,
-                    action: () => this.copySelectionLocked(selectedNodes)
-                })
-            } else {
-
-                // On pourrait peut-être refactor ça plus tard pour un code plus propre
-                this.items.push({
-                    label: 'Copier',
-                    enabled: true,
-                    action: () => this.copySelection(selectedNodes)
-                })
-            }
+            this.items.push({
+                label: 'Copier',
+                enabled: true,
+                action: () => canvasState.execute(new CopyCommand(selectedNodes))
+            });
 
             this.items.push({
                 label: 'Mettre au premier plan',
                 enabled: true,
-                action: () => this.zIndexHandler.moveToTop(selectedNodes)
-            })
+                action: () => canvasState.execute(new ZIndexCommand(selectedNodes, 'top'))
+            });
 
             this.items.push({
                 label: 'Mettre à l’arrière-plan',
                 enabled: true,
-                action: () => this.zIndexHandler.moveToBottom(selectedNodes)
-            })
+                action: () => canvasState.execute(new ZIndexCommand(selectedNodes, 'bottom'))
+            });
 
+            if (selectedNodes[0].name() !== 'locked-group') {
+                this.items.push({
+                    label: 'Supprimer',
+                    enabled: true,
+                    action: () => selectedNodes.forEach(node => canvasState.execute(new RemoveShapeCommand(node)))
+                });
+            }
 
             const lockItem = this.createLockMenuItems(selectedNodes);
             if (lockItem) {
                 this.items.push(lockItem);
-            } else {
-                this.items.push({
-                    label: 'Supprimer',
-                    enabled: true,
-                    action: () => this.deleteSelection(selectedNodes)
-                });
             }
         }
 
@@ -107,7 +92,7 @@ class ContextMenuManager {
             this.items.push({
                 label: 'Coller',
                 enabled: true,
-                action: () => this.pasteSelection()
+                action: () => canvasState.execute(new PasteCommand())
             });
         }
     }
@@ -123,9 +108,13 @@ class ContextMenuManager {
             return {
                 label: isLocked ? 'Déverrouiller' : 'Verrouiller',
                 enabled: true,
-                action: () => isLocked ?
-                    this.unlockGroup(selectedNodes[0]) :
-                    this.lockSelection(selectedNodes)
+                action: () => {
+                    if (isLocked) {
+                        canvasState.execute(new UngroupCommand(selectedNodes[0]));
+                    } else {
+                        console.error("Trying to lock an unlocked group. This should not happen.");
+                    }
+                }
             };
         }
 
@@ -133,22 +122,12 @@ class ContextMenuManager {
             return {
                 label: 'Verrouiller le groupe',
                 enabled: true,
-                action: () => this.lockSelection(selectedNodes)
+                action: () => canvasState.execute(new GroupCommand(selectedNodes))
             };
         }
 
         return null;
     }
-
-    lockSelection(selectedNodes) {
-        canvasState.execute(new GroupCommand(selectedNodes));
-    }
-    unlockGroup(lockedGroup) {
-        canvasState.execute(new UngroupCommand(lockedGroup));
-    }
-
-
-
 
     createMenuItemElement(item) {
         const itemElement = document.createElement('div');
@@ -191,130 +170,6 @@ class ContextMenuManager {
         this.menuElement.style.display = 'none';
         this.isVisible = false;
         this.items = [];
-    }
-
-    deleteSelection(selectedNodes) {
-        selectedNodes.forEach(node => {
-            if (node.hasName('shape')) {
-                this.deletionHandler.deleteShape(node);
-            } else {
-                node.destroy();
-            }
-        });
-        canvasState.transformer.nodes([]);
-        canvasState.layer.batchDraw();
-    }
-
-    copySelectionLocked(selectedNodes) {
-        const lockedGroup = selectedNodes[0];
-        canvasState.clipboard = [];
-
-        lockedGroup.children.forEach(child => {
-            const nodeConfigToCopy = {
-                type: child.getClassName(),
-                attrs: child.getAttrs(),
-                isFromLockedGroup: true
-            };
-            canvasState.clipboard.push(nodeConfigToCopy);
-        });
-
-    }
-
-    copySelection(selectedNodes) {
-        canvasState.clipboard = [];
-        selectedNodes.forEach(node => {
-            const nodeConfigToCopy = {
-                type: node.getClassName(),
-                attrs: node.getAttrs()
-            };
-            canvasState.clipboard.push(nodeConfigToCopy);
-        });
-    }
-
-    pasteSelection() {
-        if (canvasState.clipboard.length === 0) {
-            return;
-        }
-
-        const newNodes = [];
-        const offsetX = 20;
-        const offsetY = 20;
-
-        const isPastingLockedGroup = canvasState.clipboard.some(item => item.isFromLockedGroup);
-
-        canvasState.clipboard.forEach(nodeConfig => {
-            let newNode;
-
-            const newAttrs = { ...nodeConfig.attrs };
-
-
-            if (!isPastingLockedGroup) {
-                newAttrs.x = (newAttrs.x || 0) + offsetX;
-                newAttrs.y = (newAttrs.y || 0) + offsetY;
-            } else {
-                newAttrs.x = (newAttrs.x || 0) + 30;
-                newAttrs.y = (newAttrs.y || 0) + 30;
-            }
-
-            if (nodeConfig.type === 'Line') {
-                // ????
-                if (newAttrs.points && Array.isArray(newAttrs.points)) {
-                    newAttrs.points = newAttrs.points.map((coord, index) => {
-                        return index % 2 === 0 ? coord + offsetX : coord + offsetY;
-                    });
-                }
-                newAttrs.strokeScaleEnabled = false;
-                newNode = new Konva.Line(newAttrs);
-            } else {
-                switch (nodeConfig.type) {
-                    case 'Circle':
-                        newNode = new Konva.Circle(newAttrs);
-                        break;
-                    case 'Rect':
-                        newNode = new Konva.Rect(newAttrs);
-                        break;
-                    case 'Ellipse':
-                        newNode = new Konva.Ellipse(newAttrs);
-                        break;
-                    case 'Text':
-                        newNode = new Konva.Text(newAttrs);
-                        break;
-                    default:
-                        return;
-                }
-            }
-
-            // TODO clean (conflict avec groups)
-            // // Code dupliqué depuis EventManager (peut être refactor pour chaque nouvelle forme crée ?)
-            // newNode.on("mousedown", () => {
-            //     if (canvasState.activeActionTool === ToolType.SELECT) {
-            //         newNode.draggable(true);
-            //     }
-            // });
-            // newNode.on("mouseup", () => newNode.draggable(false));
-
-            // ?
-            canvasState.layer.add(newNode);
-
-            if (nodeConfig.type === 'Text') {
-                TextStrategy.attachToTextNode(newNode, false);
-            }
-
-            newNodes.push(newNode);
-
-            if (newNode) {
-                canvasState.layer.add(newNode);
-                newNodes.push(newNode);
-            }
-            // ?
-        });
-
-        if (isPastingLockedGroup && newNodes.length > 0) {
-            this.lockSelection(newNodes);
-        } else {
-            canvasState.transformer.nodes(newNodes);
-            canvasState.layer.batchDraw();
-        }
     }
 }
 
