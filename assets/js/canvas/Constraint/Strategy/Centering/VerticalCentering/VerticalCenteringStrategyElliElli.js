@@ -14,7 +14,7 @@ export default class VerticalCenteringStrategyElliElli extends VerticalCentering
         const horizontalCenteringX1Solver = new Solver("horizontalCenteringX1Solver", [ellipseX2], [ellipseX1], () => {
             ellipseX1.setValue(ellipseX2.value);
         });
-        const horizontalCenteringX2Solver = new Solver("horizontalCenteringX2Solver", [ellipseX2], [ellipseX1], () => {
+        const horizontalCenteringX2Solver = new Solver("horizontalCenteringX2Solver", [ellipseX1], [ellipseX2], () => {
             ellipseX2.setValue(ellipseX1.value);
         });
 
