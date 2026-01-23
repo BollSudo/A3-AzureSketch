@@ -78,7 +78,18 @@ const svgConstraintIconInjectors = {
         path.setAttribute('stroke-linecap', 'round');
         path.setAttribute('stroke-linejoin', 'round');
         svgTag.appendChild(path);
-    }
+    },
+    [ConstraintType.CENTERING.constraints.CENTERING_BOTH]: (svg) => {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute(
+            'd',
+            'M4 4h16v16H4z M12 8v8 M8 12h8'
+        );
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-width', '2');
+        svg.appendChild(path);
+    },
 };
 
 export default svgConstraintIconInjectors
