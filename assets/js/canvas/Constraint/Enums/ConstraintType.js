@@ -13,6 +13,7 @@ const ConstraintType = {
         constraints: {
             HORIZONTAL_CENTERING: 'horizontal-centering',
             VERTICAL_CENTERING: 'vertical-centering',
+            CENTERING_BOTH: 'centering-both'
         }
     },
     DIMENSION: {
