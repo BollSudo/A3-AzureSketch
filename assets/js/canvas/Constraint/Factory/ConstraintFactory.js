@@ -56,6 +56,9 @@ class ConstraintFactory {
         [ConstraintType.CENTERING.constraints.HORIZONTAL_CENTERING]: HorizontalCenteringStrategy,
         [ConstraintType.CENTERING.constraints.VERTICAL_CENTERING]: VerticalCenteringStrategy,
         [ConstraintType.CONNECTOR.constraints.LINE_CONNECTOR]: LineConnectorStrategy,
+        [ConstraintType.CENTERING.constraints.CENTERING_BOTH]: CenteringBothStrategy,
+
+
     };
 
     static specificStrategies = {
