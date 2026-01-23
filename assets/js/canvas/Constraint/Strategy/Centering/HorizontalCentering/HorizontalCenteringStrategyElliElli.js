@@ -14,7 +14,7 @@ export default class HorizontalCenteringStrategyElliElli extends HorizontalCente
         const horizontalCenteringY1Solver = new Solver("horizontalCenteringY1Solver", [ellipseY2], [ellipseY1], () => {
             ellipseY1.setValue(ellipseY2.value);
         });
-        const horizontalCenteringY2Solver = new Solver("horizontalCenteringY2Solver", [ellipseY2], [ellipseY1], () => {
+        const horizontalCenteringY2Solver = new Solver("horizontalCenteringY2Solver", [ellipseY1], [ellipseY2], () => {
             ellipseY2.setValue(ellipseY1.value);
         });
 
