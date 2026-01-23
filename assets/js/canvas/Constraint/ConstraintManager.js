@@ -368,14 +368,16 @@ class ConstraintManager {
                     solver = constraint.chooseSolver(); // Pour plus tard
                 }
 
-        const c = this.getLinkedConstraints(changedVar);
-        // console.log(c);
-        const graph = this.buildConstraintGraph(c);
-        // console.log(graph);
-        const t = this.topologicalOrder(graph.constraints, graph.edges, graph.indegree);
-        // console.log(t);
-        for (const solver of t) {
-            solver.solve();
+                if (!solver) continue;
+
+                solver.solve();
+
+                for (const outputVar of solver.outputs) {
+                    if (!visitedVars.has(outputVar.id)) {
+                        queue.push(outputVar);
+                    }
+                }
+            }
         }
     }
 
