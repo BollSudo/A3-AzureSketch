@@ -39,7 +39,11 @@ import VerticalCenteringStrategyElliRect
 import VerticalCenteringStrategyElliElli
     from "../Strategy/Centering/VerticalCentering/VerticalCenteringStrategyElliElli";
 import LineConnectorStrategy from "../Strategy/Connector/Line/LineConnectorStrategy";
-
+import CenteringBothStrategy from "../Strategy/Centering/CenteringBoth/CenteringBothStrategy";
+import CenteringBothStrategyRectRect from "../Strategy/Centering/CenteringBoth/CenteringBothStrategyRectRect";
+import CenteringBothStrategyRectElli from "../Strategy/Centering/CenteringBoth/CenteringBothStrategyRectElli";
+import CenteringBothStrategyElliRect from "../Strategy/Centering/CenteringBoth/CenteringBothStrategyElliRect";
+import CenteringBothStrategyElliElli from "../Strategy/Centering/CenteringBoth/CenteringBothStrategyElliElli";
 /**
  * Classe centralizing constraint creation and binding logic
  */
