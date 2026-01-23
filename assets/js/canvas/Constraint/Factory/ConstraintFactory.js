@@ -98,6 +98,13 @@ class ConstraintFactory {
             'Ellipse-Rect': VerticalCenteringStrategyElliRect,
             'Ellipse-Ellipse': VerticalCenteringStrategyElliElli,
         },
+        [ConstraintType.CENTERING.constraints.CENTERING_BOTH]: {
+            'Rect-Rect': CenteringBothStrategyRectRect,
+            'Rect-Ellipse': CenteringBothStrategyRectElli,
+            'Ellipse-Rect': CenteringBothStrategyElliRect,
+            'Ellipse-Ellipse': CenteringBothStrategyElliElli,
+        }
+
     };
 
     /**
