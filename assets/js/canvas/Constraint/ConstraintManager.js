@@ -335,49 +335,17 @@ class ConstraintManager {
      * @param {Variable} changedVar
      */
     solve(changedVar) {
-        const visitedConstraints = new Set();
-        const visitedVars = new Set();
-        const queue = [changedVar];
+        // TODO: solve function that given a changed variable, picks the solver function for each linked constraints, and
+        // applies topoligical order on the solver-Graph, then applies solver in that order
 
-        while (queue.length > 0) {
-            const variable = queue.shift();
-            if (visitedVars.has(variable.id)) continue;
-            visitedVars.add(variable.id);
-
-            const constraintIds = this.variableToConstraints.get(variable.id) || new Set();
-
-            for (const constraintId of constraintIds) {
-                if (visitedConstraints.has(constraintId)) continue;
-                visitedConstraints.add(constraintId);
-
-                const constraint = this.getConstraint(constraintId);
-                if (!constraint) continue;
-
-                let solver = null;
-                for (const s of constraint.solvers) {
-                    const hasInput = s.inputs.some(v => visitedVars.has(v.id));
-                    const hasOutput = s.outputs.some(v => v.id === variable.id);
-
-                    if (hasInput && !hasOutput) {
-                        solver = s;
-                        break;
-                    }
-                }
-
-                if (!solver) {
-                    solver = constraint.chooseSolver(); // Pour plus tard
-                }
-
-                if (!solver) continue;
-
-                solver.solve();
-
-                for (const outputVar of solver.outputs) {
-                    if (!visitedVars.has(outputVar.id)) {
-                        queue.push(outputVar);
-                    }
-                }
-            }
+        const c = this.getLinkedConstraints(changedVar);
+        // console.log(c);
+        const graph = this.buildConstraintGraph(c);
+        // console.log(graph);
+        const t = this.topologicalOrder(graph.constraints, graph.edges, graph.indegree);
+        // console.log(t);
+        for (const solver of t) {
+            solver.solve();
         }
     }
 
