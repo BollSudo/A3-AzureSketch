@@ -18,8 +18,8 @@ class ConstraintVisualizer {
         this.shapeFactory = new ShapeFactory();
 
         this.originalStyles = new Map();
-        this.highlightedShapeIds = new Set();
-        this.connectorLines = [];
+        this.highlightNodes = [];
+        this.highlightLines = [];
         this.enabled = false;
 
         this.highlightStyle = {
@@ -99,9 +99,7 @@ class ConstraintVisualizer {
         const relatedShapeIds = new Set();
         for (const constraint of relatedConstraints) {
             for (const id of constraint.shapeIds) {
-                if (id !== shapeId && !id.startsWith('connector-')) {
                     relatedShapeIds.add(id);
-                }
             }
             this.drawConstraintLine(constraint);
         }
@@ -129,8 +127,8 @@ class ConstraintVisualizer {
             listening: false,
             name: 'constraint-viz-line'
         });
-        this.canvasState.layer.add(line);
-        this.connectorLines.push(line);
+        this.canvasState.layerUI.add(line);
+        this.highlightLines.push(line);
     }
 
     /**
@@ -212,60 +210,48 @@ class ConstraintVisualizer {
     }
 
     /**
-     * Highlight shapes
+     * Highlight shapes by creating "Ghost" clones on layerUI
      * @param {Set<string>} shapeIds
      */
     highlightShapes(shapeIds) {
+        const stage = this.canvasState.stage;
+        const uiLayer = this.canvasState.layerUI;
+
         for (const id of shapeIds) {
-            const shape = this.canvasState.stage.findOne(`#${id}`);
-            if (!shape) continue;
-            this.storeOriginalStyle(id, shape);
-            shape.stroke(this.highlightStyle.stroke);
-            shape.strokeWidth(this.highlightStyle.strokeWidth);
-            this.highlightedShapeIds.add(id);
+            const originalShape = stage.findOne(`#${id}`);
+            if (!originalShape) continue;
+
+            const ghost = originalShape.clone({
+                stroke: this.highlightStyle.stroke,
+                strokeWidth: this.highlightStyle.strokeWidth,
+                fillEnabled: false,
+                listening: false,
+                draggable: false,
+                id: `highlight-${id}`,
+                name: 'constraint-viz-highlight'
+            });
+
+            uiLayer.add(ghost);
+            this.highlightNodes.push(ghost);
         }
-        this.canvasState.layer?.batchDraw();
+
+        uiLayer.batchDraw();
     }
 
     /**
-     * Store original style
-     */
-    storeOriginalStyle(id, shape) {
-        if (this.originalStyles.has(id)) return;
-        this.originalStyles.set(id, {
-            stroke: shape.stroke(),
-            strokeWidth: shape.strokeWidth()
-        });
-    }
-
-    /**
-     * Restore original style
-     */
-    restoreOriginalStyle(id, shape) {
-        const style = this.originalStyles.get(id);
-        if (!style) return;
-        shape.stroke(style.stroke);
-        shape.strokeWidth(style.strokeWidth);
-        this.originalStyles.delete(id);
-    }
-
-    /**
-     * Clear all highlights and connector lines
+     * Clear all highlights and connector lines from layerUI
      */
     clearHighlights() {
-        // Restore shape styles
-        for (const id of this.highlightedShapeIds) {
-            const shape = this.canvasState.stage.findOne(`#${id}`);
-            if (shape) {
-                this.restoreOriginalStyle(id, shape);
-            }
+        if (this.highlightNodes) {
+            this.highlightNodes.forEach(node => node.destroy());
+            this.highlightNodes = [];
         }
-        this.highlightedShapeIds.clear();
-        for (const line of this.connectorLines) {
+
+        for (const line of this.highlightLines) {
             line.destroy();
         }
-        this.connectorLines = [];
-        this.canvasState.layer?.batchDraw();
+        this.highlightLines = [];
+        this.canvasState.layerUI?.batchDraw();
     }
 
     /**
