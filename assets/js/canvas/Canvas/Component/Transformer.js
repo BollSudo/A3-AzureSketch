@@ -27,6 +27,7 @@ class Transformer extends AbstractComponent {
             if (!nodes.length) return;
             initialTransforms.clear();
             nodes.forEach(node => {
+                const fontSize = typeof node.fontSize === "function" ? node.fontSize() : undefined;
                 initialTransforms.set(node.id(), {
                     x: node.x(),
                     y: node.y(),
@@ -35,6 +36,7 @@ class Transformer extends AbstractComponent {
                     rotation: node.rotation(),
                     width: node.width(),
                     height: node.height(),
+                    fontSize
                 });
             });
         });
@@ -99,6 +101,9 @@ class Transformer extends AbstractComponent {
                     }
                     if (typeof initialTransform.height !== "undefined") {
                         node.height(initialTransform.height);
+                    }
+                    if (typeof initialTransform.fontSize !== "undefined" && typeof node.fontSize === "function") {
+                        node.fontSize(initialTransform.fontSize);
                     }
                 }
 

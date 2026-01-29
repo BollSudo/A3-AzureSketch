@@ -27,6 +27,7 @@ class TransformShapeCommand extends Command {
         if (shape.height) state.height = shape.height();
         if (shape.radiusX) state.radiusX = shape.radiusX();
         if (shape.radiusY) state.radiusY = shape.radiusY();
+        if (typeof shape.fontSize === "function") state.fontSize = shape.fontSize();
 
         return state;
     }
@@ -44,6 +45,7 @@ class TransformShapeCommand extends Command {
         if (state.height !== undefined) shape.height(state.height);
         if (state.radiusX !== undefined) shape.radiusX(state.radiusX);
         if (state.radiusY !== undefined) shape.radiusY(state.radiusY);
+        if (state.fontSize !== undefined && typeof shape.fontSize === "function") shape.fontSize(state.fontSize);
 
         this.updateShapeProps(shape);
     }
