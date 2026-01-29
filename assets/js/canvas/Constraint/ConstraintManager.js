@@ -104,13 +104,11 @@ class ConstraintManager {
 
         shape.on("constraint-apply", () => {
             this.solve(variable);
-            shape.getLayer()?.batchDraw();
         });
 
         // Binding Variable to Shape
         variable.onChange = (newVal) => {
             shape.setAttr(prop, newVal);
-            shape.getLayer()?.batchDraw();
         };
 
         return variable;
@@ -346,18 +344,24 @@ class ConstraintManager {
      * @param {Variable} changedVar
      */
     solve(changedVar) {
-        // TODO: solve function that given a changed variable, picks the solver function for each linked constraints, and
-        // applies topoligical order on the solver-Graph, then applies solver in that order
-
         const c = this.getLinkedConstraints(changedVar);
-        // console.log(c);
         const graph = this.buildConstraintGraph(c);
-        // console.log(graph);
-        const t = this.topologicalOrder(graph.constraints, graph.edges, graph.indegree);
-        // console.log(t);
-        for (const solver of t) {
+        const orderedSolvers = this.topologicalOrder(graph.constraints, graph.edges, graph.indegree);
+
+        if (orderedSolvers.length !== c.size) {
+            console.error("Cycle detected! Constraint solving aborted.");
+            return;
+        }
+
+        for (const solver of orderedSolvers) {
             solver.solve();
         }
+
+        this.updateCanvas();
+    }
+
+    updateCanvas() {
+        canvasState.layer.batchDraw();
     }
 
     getSaveData() {
