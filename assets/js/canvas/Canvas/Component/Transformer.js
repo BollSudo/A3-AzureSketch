@@ -39,6 +39,46 @@ class Transformer extends AbstractComponent {
             });
         });
 
+        transformer.on("transform", () => {
+            const nodes = transformer.nodes();
+            if (!nodes.length) {
+                return;
+            }
+
+            const anchor = transformer.getActiveAnchor();
+            const isProportional = [
+                "top-left",
+                "top-right",
+                "bottom-left",
+                "bottom-right"
+            ].includes(anchor);
+
+            nodes.forEach(node => {
+                const scaleX = node.scaleX();
+                const scaleY = node.scaleY();
+
+                if (typeof node.width === "function" && typeof node.height === "function") {
+                    const newWidth = node.width() * Math.abs(scaleX);
+                    const newHeight = node.height() * Math.abs(scaleY);
+
+                    node.width(newWidth);
+                    node.height(newHeight);
+
+                    if (isProportional) {
+                        const originalAspectRatio = initialTransforms.get(node.id())?.width /
+                            initialTransforms.get(node.id())?.height || 1;
+                        node.height(newWidth / originalAspectRatio);
+                    }
+                }
+
+                node.scaleX(scaleX < 0 ? -1 : 1);
+                node.scaleY(scaleY < 0 ? -1 : 1);
+            });
+
+            transformer.forceUpdate();
+            canvasState.layer.batchDraw();
+        });
+
         transformer.on("transformend", () => {
             const nodes = transformer.nodes();
             if (!nodes.length) return;
@@ -54,8 +94,12 @@ class Transformer extends AbstractComponent {
                     node.scaleX(initialTransform.scaleX);
                     node.scaleY(initialTransform.scaleY);
                     node.rotation(initialTransform.rotation);
-                    node.width(initialTransform.width);
-                    node.height(initialTransform.height);
+                    if (typeof initialTransform.width !== "undefined") {
+                        node.width(initialTransform.width);
+                    }
+                    if (typeof initialTransform.height !== "undefined") {
+                        node.height(initialTransform.height);
+                    }
                 }
 
             });
