@@ -1,6 +1,5 @@
 import canvasState from "../CanvasState";
 import Konva from "konva";
-import CustomText from "../../Shape/CustomText";
 
 class SelectionHandler {
 
@@ -10,12 +9,40 @@ class SelectionHandler {
         this.isDragging = false;
         this.potentiallyADragStartPosition = null;
         this.draggedShape = null;
+
+        this.defaultAnchors = [
+            "top-left", "top-right", "bottom-left", "bottom-right",
+            "top-center", "bottom-center",
+            "middle-left", "middle-right"
+        ];
+        this.textAnchors = [
+            "top-left", "top-right", "bottom-left", "bottom-right",
+            "middle-left", "middle-right",
+            "bottom-center",
+            "top-center"
+        ];
     }
 
     startSelection(e) {
-        let clickedShape = e.target;
-        const newTarget = CustomText.getParentNode(clickedShape);
-        clickedShape = newTarget ?? clickedShape;
+        const target = e.target;
+        const clickedShape = this.resolveShapeTarget(target);
+
+        const isTransformerHandle = () => {
+            if (!target) return false;
+            const parent = typeof target.getParent === 'function' ? target.getParent() : null;
+            if (!parent) return false;
+            if (parent.className === 'Transformer' || (typeof parent.getName === 'function' && parent.getName() === 'global-transformer')) {
+                return true;
+            }
+            const grandParent = typeof parent.getParent === 'function' ? parent.getParent() : null;
+            if (!grandParent) return false;
+            return grandParent.className === 'Transformer' ||
+                (typeof grandParent.getName === 'function' && grandParent.getName() === 'global-transformer');
+        };
+
+        if (isTransformerHandle()) {
+            return;
+        }
 
         if (clickedShape && clickedShape !== canvasState.stage) {
             if (clickedShape.hasName('shape')) {
@@ -32,6 +59,17 @@ class SelectionHandler {
         const pos = canvasState.getTransformedPointerPosition();
         this.selectionStart = pos;
         canvasState.selectionRectangle.setAttrs({ x: pos.x, y: pos.y, width: 0, height: 0, visible: true });
+    }
+
+    resolveShapeTarget(node) {
+        let current = node;
+        while (current && current !== canvasState.stage) {
+            if (typeof current.hasName === 'function' && current.hasName('shape')) {
+                return current;
+            }
+            current = current.getParent ? current.getParent() : null;
+        }
+        return null;
     }
 
     updateSelection(e) {
@@ -152,6 +190,7 @@ class SelectionHandler {
         canvasState.transformer.nodes([]);
         canvasState.currentSelectedGroup = null;
         this.selectionStart = null;
+        this.updateTransformerAnchors([]);
         canvasState.layer.batchDraw();
     }
 
@@ -159,6 +198,7 @@ class SelectionHandler {
         shape.draggable(true);
         canvasState.transformer.nodes([shape]);
         canvasState.currentSelectedGroup = null;
+        this.updateTransformerAnchors([shape]);
         canvasState.layer.batchDraw();
     }
 
@@ -168,11 +208,25 @@ class SelectionHandler {
         });
         canvasState.transformer.nodes(selected);
         canvasState.currentSelectedGroup = null;
-
-
+        this.updateTransformerAnchors(selected);
         canvasState.layer.batchDraw();
     }
 
+    updateTransformerAnchors(nodes) {
+        if (!canvasState.transformer) return;
+        if (!nodes || nodes.length === 0) {
+            canvasState.transformer.enabledAnchors(this.defaultAnchors);
+            if (canvasState.transformer.visible()) {
+                canvasState.transformer.forceUpdate();
+            }
+            return;
+        }
+        const isTextOnly = nodes.every(node => node.getClassName && node.getClassName() === 'Text');
+        canvasState.transformer.enabledAnchors(isTextOnly ? this.textAnchors : this.defaultAnchors);
+        if (canvasState.transformer.visible()) {
+            canvasState.transformer.forceUpdate();
+        }
+    }
 
     getSelectableShapes() {
         return canvasState.stage.find('.shape').filter(shape => {

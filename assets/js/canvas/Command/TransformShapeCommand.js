@@ -7,44 +7,61 @@ class TransformShapeCommand extends Command {
         super();
         this.shapes = shapes;
         this.initialTransforms = initialTransforms;
-        this.finalTransforms = new Map();
+        this.finalStates = new Map();
 
         this.shapes.forEach(shape => {
-            this.finalTransforms.set(shape.id(), {
-                x: shape.x(),
-                y: shape.y(),
-                scaleX: shape.scaleX(),
-                scaleY: shape.scaleY(),
-                rotation: shape.rotation(),
-            });
+            this.finalStates.set(shape.id(), this.getShapeSnapshot(shape));
         });
+    }
+
+    getShapeSnapshot(shape) {
+        const state = {
+            x: shape.x(),
+            y: shape.y(),
+            scaleX: shape.scaleX(),
+            scaleY: shape.scaleY(),
+            rotation: shape.rotation(),
+        };
+
+        if (shape.width) state.width = shape.width();
+        if (shape.height) state.height = shape.height();
+        if (shape.radiusX) state.radiusX = shape.radiusX();
+        if (shape.radiusY) state.radiusY = shape.radiusY();
+        if (typeof shape.fontSize === "function") state.fontSize = shape.fontSize();
+
+        return state;
+    }
+
+    applyState(shape, state) {
+        shape.setAttrs({
+            x: state.x,
+            y: state.y,
+            scaleX: state.scaleX,
+            scaleY: state.scaleY,
+            rotation: state.rotation
+        });
+
+        if (state.width !== undefined) shape.width(state.width);
+        if (state.height !== undefined) shape.height(state.height);
+        if (state.radiusX !== undefined) shape.radiusX(state.radiusX);
+        if (state.radiusY !== undefined) shape.radiusY(state.radiusY);
+        if (state.fontSize !== undefined && typeof shape.fontSize === "function") shape.fontSize(state.fontSize);
+
+        this.updateShapeProps(shape);
     }
 
     execute() {
         this.shapes.forEach(shape => {
-            const finalTransform = this.finalTransforms.get(shape.id());
-
-            shape.x(finalTransform.x);
-            shape.y(finalTransform.y);
-            shape.scaleX(finalTransform.scaleX);
-            shape.scaleY(finalTransform.scaleY);
-            shape.rotation(finalTransform.rotation);
-            this.updateShapeProps(shape);
+            const state = this.finalStates.get(shape.id());
+            this.applyState(shape, state);
         });
         this.updateConstraintSystem();
     }
 
     undo() {
         this.shapes.forEach(shape => {
-            const initialTransform = this.initialTransforms.get(shape.id());
-            shape.x(initialTransform.x);
-            shape.y(initialTransform.y);
-            shape.scaleX(initialTransform.scaleX);
-            shape.scaleY(initialTransform.scaleY);
-            shape.rotation(initialTransform.rotation);
-
-            if (initialTransform.width) shape.width(initialTransform.width);
-            if (initialTransform.height) shape.height(initialTransform.height);
+            const state = this.initialTransforms.get(shape.id());
+            this.applyState(shape, state);
         });
         this.updateConstraintSystem();
     }

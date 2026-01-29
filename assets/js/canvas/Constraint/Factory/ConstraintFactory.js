@@ -100,7 +100,7 @@ class ConstraintFactory {
      */
     static getShapeType(shape) {
         const className = shape.getClassName();
-        if (className === 'CustomText') {
+        if (className === 'CustomText' || className === 'Text') {
             return 'Rect';
         }
 

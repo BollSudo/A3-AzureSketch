@@ -22,7 +22,6 @@ class DrawingHandler {
         const ShapeStrategyClass = ShapeFactory.strategies[canvasState.activeShapeTool];
         if (!ShapeStrategyClass) return;
         new ShapeStrategyClass().update(canvasState.currentShape, canvasState.startPosition, currentPos);
-        canvasState.layer.batchDraw();
     }
 
     finishDrawing(e) {

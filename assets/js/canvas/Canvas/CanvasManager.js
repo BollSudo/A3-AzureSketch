@@ -9,6 +9,7 @@ import SelectionRect from "./Component/SelectionRect";
 import Transformer from "./Component/Transformer";
 import constraintManager from "../Constraint/ConstraintManager";
 import {ConstraintDebugPanel} from "../Constraint/debug/ConstraintDebugPanel";
+import TextStrategy from "../Shape/Strategy/TextStrategy.js";
 
 class CanvasManager {
 
@@ -70,6 +71,7 @@ class CanvasManager {
         canvasState.selectionRectangle = selectionRectangle;
 
         this.initializeUILayer(stage);
+        this.initializeTextNodes(stage);
     }
 
     initializeUILayer(stage) {
@@ -96,6 +98,7 @@ class CanvasManager {
             canvasState.selectionRectangle = canvasState.stage.findOne('.selection-rect');
 
             this.initializeUILayer(canvasState.stage);
+            this.initializeTextNodes(canvasState.stage);
         } catch (error) {
             console.error("Error loading canvas: ", error);
             canvasState.stage = null;
@@ -154,6 +157,16 @@ class CanvasManager {
      */
     setSaver(saver) {
         this.saver = saver;
+    }
+
+    initializeTextNodes(stage) {
+        if (!stage) {
+            return;
+        }
+        const textNodes = stage.find('Text');
+        textNodes.forEach(textNode => {
+            TextStrategy.reattachToTextNode(textNode);
+        });
     }
 }
 
