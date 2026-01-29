@@ -3,6 +3,7 @@ import svgShapeIconInjectors from "./Shape/utils/svgShapeIconInjectors.js";
 import canvasState from "./Canvas/CanvasState.js";
 import ToolType from "./Tool/ToolType.js";
 import svgToolIconInjectors from "./Tool/utils/svgToolIconInjectors.js";
+import constraintVisualizer from "./Constraint/ConstraintVisualizer";
 import {updateConstraintLabel} from "./constraintsTools";
 
 const toolShapeButtonTemplate = document.getElementById('tool-shape-template');
@@ -153,6 +154,7 @@ function setupToolbar() {
     addListenersToColorPickers();
     createStrokeWidthSelector();
     addListenersToStrokeWidth();
+    createConstraintVisualizerToggle();
 
     // Gestion des clics sur les boutons de formes
     document.querySelectorAll('.tool-shape-btn').forEach(btn => {
@@ -176,6 +178,26 @@ function setupToolbar() {
     });
 }
 
+function createConstraintVisualizerToggle() {
+    const toolActionContainer = document.getElementById('tool-action-container');
+    const toolActionButtonTemplate = document.getElementById('tool-action-template');
+    if (!toolActionContainer || !toolActionButtonTemplate) return;
+
+    const clone = toolActionButtonTemplate.content.cloneNode(true);
+    const button = clone.querySelector('button.tool-action-btn');
+    button.id = 'constraint-visualizer-toggle';
+    button.title = 'Visualiser les contraintes au survol';
+
+    const svg = button.querySelector('svg');
+    svgToolIconInjectors['constraint-visualizer'](svg);
+
+    button.addEventListener('click', () => {
+        const isEnabled = constraintVisualizer.toggle();
+        button.classList.toggle('active', isEnabled);
+    });
+
+    toolActionContainer.appendChild(button);
+}
 
 export { setupToolbar }
 
