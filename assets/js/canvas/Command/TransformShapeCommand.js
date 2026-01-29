@@ -8,6 +8,7 @@ class TransformShapeCommand extends Command {
         this.shapes = shapes;
         this.initialTransforms = initialTransforms;
         this.finalTransforms = new Map();
+        this.finalDimensions = new Map();
 
         this.shapes.forEach(shape => {
             this.finalTransforms.set(shape.id(), {
@@ -17,6 +18,20 @@ class TransformShapeCommand extends Command {
                 scaleY: shape.scaleY(),
                 rotation: shape.rotation(),
             });
+
+            const dimensions = {};
+            if (typeof shape.width === "function" && typeof shape.height === "function") {
+                dimensions.width = shape.width();
+                dimensions.height = shape.height();
+            }
+            if (typeof shape.radiusX === "function" && typeof shape.radiusY === "function") {
+                dimensions.radiusX = shape.radiusX();
+                dimensions.radiusY = shape.radiusY();
+            }
+
+            if (Object.keys(dimensions).length > 0) {
+                this.finalDimensions.set(shape.id(), dimensions);
+            }
         });
     }
 
@@ -29,6 +44,23 @@ class TransformShapeCommand extends Command {
             shape.scaleX(finalTransform.scaleX);
             shape.scaleY(finalTransform.scaleY);
             shape.rotation(finalTransform.rotation);
+
+            const finalDimensions = this.finalDimensions.get(shape.id());
+            if (finalDimensions) {
+                if (typeof finalDimensions.width !== "undefined" && typeof shape.width === "function") {
+                    shape.width(finalDimensions.width);
+                }
+                if (typeof finalDimensions.height !== "undefined" && typeof shape.height === "function") {
+                    shape.height(finalDimensions.height);
+                }
+                if (typeof finalDimensions.radiusX !== "undefined" && typeof shape.radiusX === "function") {
+                    shape.radiusX(finalDimensions.radiusX);
+                }
+                if (typeof finalDimensions.radiusY !== "undefined" && typeof shape.radiusY === "function") {
+                    shape.radiusY(finalDimensions.radiusY);
+                }
+            }
+
             this.updateShapeProps(shape);
         });
         this.updateConstraintSystem();
