@@ -39,6 +39,8 @@ import VerticalCenteringStrategyElliRect
 import VerticalCenteringStrategyElliElli
     from "../Strategy/Centering/VerticalCentering/VerticalCenteringStrategyElliElli";
 import LineConnectorStrategy from "../Strategy/Connector/Line/LineConnectorStrategy";
+import CenteringBothStrategy from "../Strategy/Centering/CenteringBoth/CenteringBothStrategy";
+import CenteringBothStrategyRectRect from "../Strategy/Centering/CenteringBoth/CenteringBothStrategyRectRect";
 
 /**
  * Classe centralizing constraint creation and binding logic
@@ -52,6 +54,9 @@ class ConstraintFactory {
         [ConstraintType.CENTERING.constraints.HORIZONTAL_CENTERING]: HorizontalCenteringStrategy,
         [ConstraintType.CENTERING.constraints.VERTICAL_CENTERING]: VerticalCenteringStrategy,
         [ConstraintType.CONNECTOR.constraints.LINE_CONNECTOR]: LineConnectorStrategy,
+        [ConstraintType.CENTERING.constraints.CENTERING_BOTH]: CenteringBothStrategy,
+
+
     };
 
     static specificStrategies = {
@@ -91,6 +96,10 @@ class ConstraintFactory {
             'Ellipse-Rect': VerticalCenteringStrategyElliRect,
             'Ellipse-Ellipse': VerticalCenteringStrategyElliElli,
         },
+        [ConstraintType.CENTERING.constraints.CENTERING_BOTH]: {
+            'Rect-Rect': CenteringBothStrategyRectRect,
+        }
+
     };
 
     /**
