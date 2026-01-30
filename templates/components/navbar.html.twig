@@ -1,42 +1,52 @@
-<nav class="bg-white border-b border-gray-200 w-full mx-auto px-6 py-4 flex justify-between items-center shadow-sm">
-    <!-- Logo -->
-    <a href="{{ path('accueil') }}" class="flex items-center space-x-3">
-        <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
-            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
-            </svg>
-        </div>
-        <span class="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Dessinator</span>
-        {% set photo = (app.user and app.user.nomPhotoProfil)
-            ? 'uploads/' ~ app.user.nomPhotoProfil
-            : 'anonyme.jpg'
-        %}
-
-        <a href="{{ asset('img/utilisateurs/' ~ photo) }}" target="_blank" class="mr-auto">
-            <img
-                    src="{{ asset('img/utilisateurs/' ~ photo) }}"
-                    alt="Photo de profil de {{ app.user ? app.user.login : 'anonyme' }}"
-                    class="w-10 h-10 rounded-full object-cover border border-gray-300 ml-3"
-            >
+<nav class="theme-surface theme-border w-full mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+    <div class="flex items-center gap-3">
+        <a href="{{ path('accueil') }}" class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl flex items-center justify-center shadow-sm">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                </svg>
+            </div>
+            <span class="text-xl font-semibold tracking-tight text-brand-primary">Dessinator</span>
         </a>
-    </a>
+        {% if app.user %}
+            {% set photo = (app.user and app.user.nomPhotoProfil)
+                ? 'uploads/' ~ app.user.nomPhotoProfil
+                : 'anonyme.jpg'
+            %}
+            <a href="{{ asset('img/utilisateurs/' ~ photo) }}" target="_blank" class="block">
+                <img
+                        src="{{ asset('img/utilisateurs/' ~ photo) }}"
+                        alt="Photo de profil de {{ app.user.login }}"
+                        class="w-10 h-10 rounded-full object-cover theme-border ring-2 ring-transparent hover:ring-brand-primary transition"
+                >
+            </a>
+        {% endif %}
+    </div>
 
     <!-- Liens navigation -->
-    <div class="flex items-center space-x-8">
+    <div class="flex items-center gap-6 text-sm font-medium">
         {% if is_granted('ROLE_USER') %}
-            <a href="{{ path('profil') }}" class="text-gray-700 hover:text-blue-600 font-medium transition-all duration-300 hover:scale-105">Mon profil</a>
-            <a href="{{ path('pageDessins', {'login' : app.user.login}) }}" class="text-gray-700 hover:text-blue-600 font-medium transition-all duration-300 hover:scale-105">Mes dessins</a>
+            <a href="{{ path('profil') }}" class="link-quiet">Mon profil</a>
+            <a href="{{ path('pageDessins', {'login' : app.user.login}) }}" class="link-quiet">Mes dessins</a>
             <form method="post" action="{{ path('_logout_main') }}">
-                <button class="bg-gradient-to-r from-red-500 to-pink-500 text-white px-6 py-2 rounded-lg font-medium hover:from-red-600 hover:to-pink-600 transition-all duration-300 shadow-sm">
+                <button class="btn-secondary">
                     Déconnexion
                 </button>
             </form>
         {% else %}
-            <a href="{{ path('accueil') }}" class="text-gray-700 hover:text-blue-600 font-medium transition-all duration-300 hover:scale-105">Accueil</a>
-            <a href="{{ path('inscription') }}" class="text-gray-700 hover:text-blue-600 font-medium transition-all duration-300 hover:scale-105">Inscription</a>
-            <a href="{{ path('connexion') }}" class="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-6 py-2 rounded-lg font-medium hover:from-blue-600 hover:to-purple-600 transition-all duration-300 shadow-sm">
+            <a href="{{ path('accueil') }}" class="link-quiet">Accueil</a>
+            <a href="{{ path('inscription') }}" class="link-quiet">Inscription</a>
+            <a href="{{ path('connexion') }}" class="btn-primary">
                 Connexion
             </a>
         {% endif %}
+        <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Basculer le thème">
+            <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4.75a.75.75 0 0 1 .75-.75h.5a.75.75 0 0 1 0 1.5h-.5A.75.75 0 0 1 12 4.75Zm0 14a.75.75 0 0 1 .75-.75h.5a.75.75 0 0 1 0 1.5h-.5a.75.75 0 0 1-.75-.75ZM4.75 12a.75.75 0 0 1 .75-.75v-.5a.75.75 0 0 1 1.5 0v.5a.75.75 0 0 1-.75.75H4.75Zm12 0a.75.75 0 0 1 .75-.75v-.5a.75.75 0 0 1 1.5 0v.5a.75.75 0 0 1-.75.75h-1.5ZM7.28 6.22a.75.75 0 0 1 1.06 0l.35.35a.75.75 0 1 1-1.06 1.06l-.35-.35a.75.75 0 0 1 0-1.06Zm8.03 8.03a.75.75 0 0 1 1.06 0l.35.35a.75.75 0 1 1-1.06 1.06l-.35-.35a.75.75 0 0 1 0-1.06ZM6.22 16.72a.75.75 0 0 1 1.06 0l.35.35a.75.75 0 1 1-1.06 1.06l-.35-.35a.75.75 0 0 1 0-1.06Zm8.03-8.03a.75.75 0 0 1 1.06 0l.35.35a.75.75 0 1 1-1.06 1.06l-.35-.35a.75.75 0 0 1 0-1.06ZM12 7.25a4.75 4.75 0 1 1 0 9.5 4.75 4.75 0 0 1 0-9.5Z"/>
+            </svg>
+            <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 12.79a.75.75 0 0 0-1.1-.82 7.25 7.25 0 0 1-9.87-9.87.75.75 0 0 0-.82-1.1A9.25 9.25 0 1 0 21 12.79Z"/>
+            </svg>
+        </button>
     </div>
 </nav>
