@@ -12,10 +12,30 @@
     --text-secondary: #4b5563;
     --text-tertiary: #6b7280;
     --border: rgba(15, 23, 42, 0.08);
-    --brand-primary: #2563eb;
-    --brand-secondary: #7c3aed;
+    --brand-primary: #0080FF;
+    --brand-secondary: #89C4FF;
     --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+    --brand-shadow: rgba(0, 128, 255, 0.25);
+    --brand-shadow-light: rgba(0, 128, 255, 0.12);
+    --brand-shadow-lighter: rgba(0, 128, 255, 0.1);
+    --brand-shadow-lightest: rgba(0, 128, 255, 0.15);
     --canvas-background: #ffffff;
+
+    --flash-success-bg: #E6F7F0;
+    --flash-success-border: #04B34F;
+    --flash-success-text: #026C30;
+    --flash-warning-bg: #FFF5E6;
+    --flash-warning-border: #FF9900;
+    --flash-warning-text: #B36B00;
+    --flash-danger-bg: #FBEAEB;
+    --flash-danger-border: #A6192E;
+    --flash-danger-text: #A6192E;
+    --flash-info-bg: #E6F0FA;
+    --flash-info-border: #0057B8;
+    --flash-info-text: #003B7A;
+    --flash-primary-bg: var(--surface-muted);
+    --flash-primary-border: var(--brand-primary);
+    --flash-primary-text: var(--brand-primary);
 }
 
 [data-theme="dark"] {
@@ -27,10 +47,30 @@
     --text-secondary: #d1d5db;
     --text-tertiary: #9ca3af;
     --border: rgba(148, 163, 184, 0.25);
-    --brand-primary: #60a5fa;
-    --brand-secondary: #a78bfa;
+    --brand-primary: #0080FF;
+    --brand-secondary: #89C4FF;
     --shadow-soft: 0 10px 30px rgba(8, 25, 48, 0.6);
+    --brand-shadow: rgba(137, 196, 255, 0.25);
+    --brand-shadow-light: rgba(137, 196, 255, 0.12);
+    --brand-shadow-lighter: rgba(137, 196, 255, 0.1);
+    --brand-shadow-lightest: rgba(137, 196, 255, 0.15);
     --canvas-background: #15203b;
+
+    --flash-success-bg: #023619;
+    --flash-success-border: #04B34F;
+    --flash-success-text: #E6F7F0;
+    --flash-warning-bg: #402600;
+    --flash-warning-border: #FF9900;
+    --flash-warning-text: #FFF5E6;
+    --flash-danger-bg: #380A11;
+    --flash-danger-border: #A6192E;
+    --flash-danger-text: #FBEAEB;
+    --flash-info-bg: #002850;
+    --flash-info-border: #0057B8;
+    --flash-info-text: #E6F0FA;
+    --flash-primary-bg: var(--surface-muted);
+    --flash-primary-border: var(--brand-primary);
+    --flash-primary-text: var(--brand-primary);
 }
 
 body {
@@ -141,16 +181,16 @@ a {
 }
 
 .home-hero {
-    background: radial-gradient(circle at top, rgba(37, 99, 235, 0.12), transparent 55%), var(--background);
+    background: radial-gradient(circle at top, rgba(0, 128, 255, 0.12), transparent 55%), var(--background);
     transition: background 0.3s ease;
 }
 
 [data-theme="dark"] .home-hero {
-    background: radial-gradient(circle at top, rgba(96, 165, 250, 0.12), transparent 55%), var(--background);
+    background: radial-gradient(circle at top, rgba(137, 196, 255, 0.12), transparent 55%), var(--background);
 }
 
 .page-auth {
-    background: radial-gradient(120% 120% at 50% 0%, rgba(37, 99, 235, 0.12), transparent 60%), var(--background);
+    background: radial-gradient(120% 120% at 50% 0%, rgba(0, 128, 255, 0.12), transparent 60%), var(--background);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -160,7 +200,7 @@ a {
 }
 
 [data-theme="dark"] .page-auth {
-    background: radial-gradient(120% 120% at 50% 0%, rgba(96, 165, 250, 0.12), transparent 60%), var(--background);
+    background: radial-gradient(120% 120% at 50% 0%, rgba(137, 196, 255, 0.12), transparent 60%), var(--background);
 }
 
 .feature-card {
@@ -174,7 +214,7 @@ a {
 
 .feature-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 16px 40px rgba(37, 99, 235, 0.12);
+    box-shadow: 0 16px 40px var(--brand-shadow-light);
 }
 
 .badge {
@@ -223,11 +263,11 @@ a {
 }
 
 .home-preview-block {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(124, 58, 237, 0.35));
+    background: linear-gradient(135deg, rgba(0, 128, 255, 0.25), rgba(137, 196, 255, 0.35));
 }
 
 [data-theme="dark"] .home-preview-block {
-    background: linear-gradient(135deg, rgba(96, 165, 250, 0.35), rgba(167, 139, 250, 0.45));
+    background: linear-gradient(135deg, rgba(137, 196, 255, 0.35), rgba(216, 235, 255, 0.45));
 }
 
 .form-panel {
@@ -241,7 +281,7 @@ a {
 
 .form-panel:hover {
     transform: translateY(-2px);
-    box-shadow: 0 18px 50px rgba(37, 99, 235, 0.1);
+    box-shadow: 0 18px 50px var(--brand-shadow-lighter);
 }
 
 .form-title {
@@ -277,7 +317,7 @@ a {
 .form-input:focus {
     outline: none;
     border-color: var(--brand-primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    box-shadow: 0 0 0 3px var(--brand-shadow-lightest);
 }
 
 .form-helper {

@@ -60,8 +60,6 @@ const svgShapeIconInjectors = {
                 'M12 19l2 0'
             ].join(' ')
         );
-        path.setAttribute('fill', 'none');
-        path.setAttribute('stroke', 'currentColor');
         path.setAttribute('stroke-linecap', 'round');
         path.setAttribute('stroke-linejoin', 'round');
         path.setAttribute('stroke-width', '2');

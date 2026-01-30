@@ -17,7 +17,7 @@ function addCurrentConstraintLabel() {
     const container = document.createElement('div');
     container.id = 'current-constraint-label';
     container.className = 'text-xs text-gray-600 font-medium';
-    container.innerText = 'None selected';
+    container.innerText = 'Aucune contrainte';
     toolActionContainer.appendChild(container);
 }
 
@@ -55,7 +55,7 @@ function createConstraintButton(constraintType) {
     const clone = toolActionButtonTemplate.content.cloneNode(true);
     const button = clone.querySelector('button.tool-action-btn');
     button.dataset.actionName = constraintType;
-    button.className = "constraint-btn bg-white w-10 h-10 rounded-md flex justify-center items-center shadow-sm hover:bg-gray-100 transition"
+    button.className = "constraint-btn bg-white w-10 h-10 rounded-md flex justify-center items-center"
     button.title= constraintType
     const svg = button.querySelector('svg');
     const iconInjectorFn = svgConstraintIconInjectors[constraintType];
@@ -88,9 +88,6 @@ function attachListeners() {
             highlightCurrentConstraint();
             updateConstraintLabel();
             popup.classList.add("hidden");
-
-            // console.log(canvasState.constraintType);
-            // console.log(canvasState.activeActionTool);
         });
     });
 }
@@ -99,9 +96,9 @@ function attachListeners() {
 function highlightCurrentConstraint() {
     document.querySelectorAll(".constraint-btn").forEach((btn) => {
         if (btn.dataset.actionName === canvasState.constraintType) {
-            btn.classList.add("ring-2", "ring-blue-500", "bg-blue-50");
+            btn.classList.add("active");
         } else {
-            btn.classList.remove("ring-2", "ring-blue-500", "bg-blue-50");
+            btn.classList.remove("active");
         }
     });
 }

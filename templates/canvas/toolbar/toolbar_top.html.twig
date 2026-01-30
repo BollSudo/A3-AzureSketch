@@ -1,4 +1,4 @@
-<div class="bg-gradient-to-r from-blue-500 to-purple-600 shadow-md p-3 flex space-x-2 border-b border-b-gray-600">
+<div class="bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-secondary)] shadow-md p-3 flex space-x-2 border-b border-b-gray-600">
     <div id="title-editor-container" class="relative group">
         <span id="title-canvas" class="editable block text-white font-bold px-3 py-1 rounded cursor-pointer hover:bg-white/10 transition duration-300">
             {{ titre }}
@@ -14,5 +14,7 @@
             />
         </label>
     </div>
-    <button type="button" id="save-btn" class="ml-auto text-white font-bold px-3 py-1 rounded bg-green-500 hover:bg-green-600 transition duration-300 ease-in-out cursor-pointer">Sauvegarder</button>
+    <button type="button" id="save-btn" class="flex gap-2 ml-auto text-white font-bold px-3 py-1 rounded bg-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/70 transition duration-300 ease-in-out cursor-pointer">
+        {% include 'components/svg/save_ico.html.twig' with {} %}
+        Sauvegarder</button>
 </div>
