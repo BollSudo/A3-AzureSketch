@@ -13,6 +13,9 @@ setupConstraintsTools();
 enableInlineEdit('title-editor-container');
 
 const canvas = document.getElementById('canvas-container');
+if (canvas) {
+    canvas.classList.add('canvas-stage');
+}
 const saveBtn = document.getElementById('save-btn');
 const canvasId = canvas.dataset.canvasId;
 const canvasData = canvas.dataset.canvasJson === 'null' ? null : canvas.dataset.canvasJson;

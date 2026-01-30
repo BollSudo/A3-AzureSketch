@@ -37,45 +37,53 @@
 }
 
 .flash-primary {
-    @apply bg-indigo-100 border border-indigo-400 text-indigo-800;
+    background-color: var(--flash-primary-bg);
+    border: 1px solid var(--flash-primary-border);
+    color: var(--flash-primary-text);
 }
 
 .flash-success {
-    @apply bg-green-100 border border-green-400 text-green-800
-    ;
+    background-color: var(--flash-success-bg);
+    border: 1px solid var(--flash-success-border);
+    color: var(--flash-success-text);
 }
 
 .flash-info {
-    @apply bg-blue-100 border border-blue-400 text-blue-800;
+    background-color: var(--flash-info-bg);
+    border: 1px solid var(--flash-info-border);
+    color: var(--flash-info-text);
 }
 
 .flash-warning {
-    @apply bg-yellow-100 border border-yellow-400 text-yellow-800;
+    background-color: var(--flash-warning-bg);
+    border: 1px solid var(--flash-warning-border);
+    color: var(--flash-warning-text);
 }
 
 .flash-danger {
-    @apply bg-red-100 border border-red-400 text-red-800
-    ;
+    background-color: var(--flash-danger-bg);
+    border: 1px solid var(--flash-danger-border);
+    color: var(--flash-danger-text);
 }
 
 .flash-btn-primary {
-    @apply text-indigo-700 hover:text-indigo-900;
+    color: var(--flash-primary-text);
 }
 
 .flash-btn-info {
-    @apply text-blue-700 hover:text-blue-900;
+    color: var(--flash-info-text);
 }
 
 .flash-btn-success {
-    @apply text-green-700 hover:text-green-900;
+    color: var(--flash-success-text);
 }
 
 .flash-btn-warning {
-    @apply text-yellow-700 hover:text-yellow-900;
+    color: var(--flash-warning-text);
 }
 
 .flash-btn-danger {
-    @apply text-red-700 hover:text-red-900;
+    color: var(--flash-danger-text);
 }
 
 #flashes-container-client {

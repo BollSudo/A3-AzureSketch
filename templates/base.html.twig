@@ -3,7 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Dessinator{% endblock %}</title>
+    <title>{% block title %}AzureSketch{% endblock %}</title>
+    <script>
+        (function () {
+            try {
+                const storageKey = 'dessinator-theme';
+                const stored = localStorage.getItem(storageKey);
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const theme = stored || (prefersDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (error) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
     {{ encore_entry_link_tags('app') }}
     {% block stylesheets %}{% endblock %}
     <script defer src="{{ asset('bundles/fosjsrouting/js/router.min.js') }}"></script>
@@ -16,7 +29,7 @@
         {% block header %}{% include 'components/navbar.html.twig' %}{% endblock %}
     </header>
     {% include 'components/flash.html.twig' %}
-    <main>
+    <main class="flex-1">
         {% block main %}{% endblock %}
     </main>
     <footer>

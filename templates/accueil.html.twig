@@ -1,62 +1,97 @@
 {% extends 'base.html.twig' %}
 
 {% block main %}
-    <div class="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 flex items-center justify-center p-4">
-        <div class="max-w-4xl w-full">
-            <!-- Hero Section -->
-            <div class="text-center mb-16">
-                <h1 class="text-5xl md:text-6xl font-bold text-gray-800 mb-6">
-                    Créez vos
-                    <span class="text-blue-600">plus belles œuvres</span>
+    <section class="home-hero min-h-screen flex items-center justify-center px-6 py-16">
+        <div class="max-w-5xl w-full space-y-16">
+            <header class="text-center space-y-6">
+                <h1 class="text-4xl md:text-5xl font-semibold text-gray-800 dark:text-gray-100">
+                    Composez vos schémas <span class="text-brand-primary">sous contraintes</span>
                 </h1>
-                <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-                    Une plateforme simple et intuitive pour dessinateurs de tous niveaux.
-                    Exprimez votre créativité sans limites.
+                <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
+                    AzureSketch vous permet d’assembler des <b>formes simples</b> (rectangles, ellipses, lignes, textes),
+                    d’appliquer des <b>contraintes permanentes</b> (alignement, centrage, connecteur), et de sauvegarder vos compositions
+                    pour les modifier plus tard.
                 </p>
-                <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                    <a href="{{ path('connexion') }}" class="bg-blue-600 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-blue-700 transition shadow-lg">
-                        Commencer à dessiner
+                <div class="flex flex-wrap justify-center gap-4 pt-2">
+                    <a href="{{ path('connexion') }}" class="btn-primary">
+                        Ouvrir l’espace de dessin
+                    </a>
+                    <a href="{{ path('inscription') }}" class="btn-secondary">
+                        Créer un compte
                     </a>
                 </div>
-            </div>
+            </header>
 
-            <!-- Features Grid -->
-            <div class="grid md:grid-cols-3 gap-8 mb-16">
-                <div class="bg-white p-6 rounded-xl shadow-md text-center">
-                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <span class="text-2xl">🎨</span>
+            <section class="grid gap-6 md:grid-cols-3">
+                <article class="feature-card text-left">
+                    <div class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center mb-4">
+                        <span class="text-blue-400 dark:text-blue-600" aria-hidden="true">
+                            {% include 'components/svg/puzzle_ico.html.twig' with {} %}
+                        </span>
                     </div>
-                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Outils simples</h3>
-                    <p class="text-gray-600">Interface intuitive adaptée aux débutants comme aux experts</p>
-                </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Formes essentielles</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Composez vos schémas avec des rectangles, ellipses, lignes et zones de texte.
+                        Chaque forme reste modifiable à tout moment.
+                    </p>
+                </article>
 
-                <div class="bg-white p-6 rounded-xl shadow-md text-center">
-                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <span class="text-2xl">👥</span>
+                <article class="feature-card text-left">
+                    <div class="w-12 h-12 rounded-xl bg-green-100 dark:bg-green-900/40 flex items-center justify-center mb-4">
+                        <span class="text-2xl text-green-400 dark:text-green-600" aria-hidden="true">
+                            {% include 'components/svg/ruler_ico.html.twig' with {} %}
+                        </span>
                     </div>
-                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Communauté</h3>
-                    <p class="text-gray-600">Partagez et échangez avec d'autres passionnés de dessin</p>
-                </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Contraintes dynamiques</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Alignez, centrez ou reliez vos éléments en un clic. Les contraintes se mettent à jour
+                        automatiquement dès que vous déplacez une forme.
+                    </p>
+                </article>
 
-                <div class="bg-white p-6 rounded-xl shadow-md text-center">
-                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <span class="text-2xl">💡</span>
+                <article class="feature-card text-left">
+                    <div class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center mb-4">
+                        <span class="text-2xl text-purple-400 dark:text-purple-600" aria-hidden="true">
+                            {% include 'components/svg/save_ico.html.twig' with {} %}
+                        </span>
                     </div>
-                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Inspiration</h3>
-                    <p class="text-gray-600">Découvrez des œuvres incroyables pour vous inspirer</p>
-                </div>
-            </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Historique et sauvegarde</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        L’historique annule/rétablit vos actions. Vos dessins sont sauvegardés automatiquement
+                        et accessibles depuis votre espace personnel.
+                    </p>
+                </article>
+            </section>
 
-            <!-- Recent Artworks -->
-            <div class="text-center">
-                <h2 class="text-3xl font-bold text-gray-800 mb-8">Quelques réalisations</h2>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto">
-                    <div class="aspect-square bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg shadow-md"></div>
-                    <div class="aspect-square bg-gradient-to-br from-green-400 to-green-600 rounded-lg shadow-md"></div>
-                    <div class="aspect-square bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg shadow-md"></div>
-                    <div class="aspect-square bg-gradient-to-br from-orange-400 to-orange-600 rounded-lg shadow-md"></div>
-                </div>
-            </div>
+            <section class="theme-surface theme-border rounded-2xl shadow-sm p-8 space-y-6">
+                <h2 class="text-2xl md:text-3xl font-semibold text-gray-800">Comment ça fonctionne&nbsp;?</h2>
+                <ol class="space-y-4 text-left text-gray-600">
+                    <li class="flex gap-4">
+                        <span class="badge flex-shrink-0">1</span>
+                        <div>
+                            <h3 class="font-semibold text-gray-800">Créez un nouveau dessin</h3>
+                            <p>Sélectionnez vos formes dans la barre latérale, déposez-les sur la zone de dessin
+                                et saisissez vos textes.</p>
+                        </div>
+                    </li>
+                    <li class="flex gap-4">
+                        <span class="badge flex-shrink-0">2</span>
+                        <div>
+                            <h3 class="font-semibold text-gray-800">Appliquez des contraintes</h3>
+                            <p>Alignement horizontal/vertical, centrage ou connecteurs : les relations sont conservées
+                                même après modification.</p>
+                        </div>
+                    </li>
+                    <li class="flex gap-4">
+                        <span class="badge flex-shrink-0">3</span>
+                        <div>
+                            <h3 class="font-semibold text-gray-800">Sauvegardez et retrouvez vos schémas</h3>
+                            <p>Chaque dessin est enregistré automatiquement et disponible
+                                dans votre espace personnel.</p>
+                        </div>
+                    </li>
+                </ol>
+            </section>
         </div>
-    </div>
+    </section>
 {% endblock %}

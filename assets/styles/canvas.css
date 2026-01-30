@@ -1,40 +1,49 @@
-.tool-shape-btn svg {
-    transition: stroke 0.2s ease, transform 0.1s ease;
+.canvas-stage {
+    background-color: var(--canvas-background);
+    transition: background-color 0.3s ease;
 }
 
-.tool-shape-btn:hover svg {
-    stroke: #2563eb;
+.tool-shape-btn,
+.tool-action-btn,
+.constraint-btn {
+    cursor: pointer;
+    background-color: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid transparent;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.tool-shape-btn:hover,
+.tool-action-btn:hover,
+.constraint-btn:hover {
     transform: scale(1.1);
 }
 
-.tool-shape-btn.active {
-    background-color: #dbeafe;
-    box-shadow: 0 0 0 2px #3b82f6 inset;
-    transform: scale(1.05);
-}
-
-.tool-shape-btn.active svg {
-    stroke: #1d4ed8;
-}
-
+.tool-shape-btn svg,
 .tool-action-btn svg {
     transition: stroke 0.2s ease, transform 0.1s ease;
+    stroke: currentColor;
+    fill: none;
 }
 
-.tool-action-btn:hover svg {
-    stroke: #2563eb;
-    transform: scale(1.1);
+.tool-shape-btn.active,
+.tool-action-btn.active,
+.constraint-btn.active {
+    background-image: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+    border-color: transparent;
+    color: #ffffff;
+    transform: translateY(-1px) scale(1.04);
 }
 
-.tool-action-btn.active {
-    background-color: #dbeafe;
-    box-shadow: 0 0 0 2px #3b82f6 inset;
-    transform: scale(1.05);
-}
-
+.tool-shape-btn.active svg,
 .tool-action-btn.active svg {
-    stroke: #1d4ed8;
+    stroke: currentColor;
 }
+.tool-shape-btn:hover svg,
+.tool-action-btn:hover svg {
+    stroke: var(--brand-primary);
+}
+
 .stroke-option {
     width: 100%;
     height: 24px;
@@ -45,18 +54,20 @@
     cursor: pointer;
     transition: all 0.2s ease;
     padding: 4px;
+    border: 1px solid transparent;
 }
 
 .stroke-option:hover {
-    background-color: #e5e7eb;
+    background-color: var(--surface-muted);
 }
 
 .stroke-option.active {
-    background-color: #3b82f6;
+    background-color: var(--brand-primary);
+    color: #ffffff;
 }
 
 .stroke-line {
-    background-color: #374151;
+    background-color: var(--text-primary);
     border-radius: 2px;
 }
 
@@ -64,7 +75,7 @@
     background-color: white;
 }
 
-/* Épaisseurs */
+/* Epaisseurs */
 .stroke-option-1 .stroke-line {
     width: 80%;
     height: 1px;

@@ -16,13 +16,13 @@ const ConstraintType = {
             CENTERING_BOTH: 'centering-both'
         }
     },
-    DIMENSION: {
-        name: 'Dimension',
-        constraints: {
-            EQUAL_WIDTH: 'equal_width',
-            EQUAL_HEIGHT: 'equal_height',
-        }
-    },
+    // DIMENSION: {
+    //     name: 'Dimension',
+    //     constraints: {
+    //         EQUAL_WIDTH: 'equal_width',
+    //         EQUAL_HEIGHT: 'equal_height',
+    //     }
+    // },
     CONNECTOR: {
         name: 'Connecteur',
         constraints: {

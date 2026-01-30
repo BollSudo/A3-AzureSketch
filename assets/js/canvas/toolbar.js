@@ -53,7 +53,7 @@ function createActionButton(actionName) {
 
 function deactivateAllTools() {
     // Désactiver tous les outils
-    document.querySelectorAll('.tool-shape-btn, .tool-action-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tool-shape-btn, .tool-action-btn:not(#constraint-visualizer-toggle)').forEach(btn => btn.classList.remove('active'));
     canvasState.activeShapeTool = null;
     canvasState.activeActionTool = null;
     canvasState.constraintType = null;
@@ -70,6 +70,12 @@ function activateTool(button, toolType, isActionTool) {
         canvasState.activeShapeTool = toolType;
     }
     canvasState.stage.fire("toolchange", { type: toolType });
+}
+
+function setDefaultTool(toolType) {
+    const btn = document.getElementById(`tool-${toolType}-btn`)
+    btn.classList.add('active');
+    canvasState.activeActionTool = toolType;
 }
 
 function applyFillColorToAllNextForm(color) {
@@ -155,6 +161,7 @@ function setupToolbar() {
     createStrokeWidthSelector();
     addListenersToStrokeWidth();
     createConstraintVisualizerToggle();
+    setDefaultTool(ToolType.SELECT)
 
     // Gestion des clics sur les boutons de formes
     document.querySelectorAll('.tool-shape-btn').forEach(btn => {
@@ -168,7 +175,7 @@ function setupToolbar() {
     });
 
     // Gestion des clics sur les boutons d'action
-    document.querySelectorAll('.tool-action-btn').forEach(btn => {
+    document.querySelectorAll('.tool-action-btn:not(#constraint-visualizer-toggle)').forEach(btn => {
         btn.addEventListener('click', () => {
             if (!btn.classList.contains('active')) {
                 deactivateAllTools();
