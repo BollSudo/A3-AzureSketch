@@ -10,6 +10,7 @@ class Transformer extends AbstractComponent {
             ignoreStroke: true,
             anchorSize: 15,
             nodes: [],
+            flipEnabled: false,
             enabledAnchors: [
                 "top-left", "top-right", "bottom-left", "bottom-right",
                 "top-center", "bottom-center",
@@ -56,6 +57,7 @@ class Transformer extends AbstractComponent {
             ].includes(anchor);
 
             nodes.forEach(node => {
+                if (node.className !== "Text") return;
                 const scaleX = node.scaleX();
                 const scaleY = node.scaleY();
 

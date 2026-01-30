@@ -27,6 +27,7 @@ class TextTransformer extends AbstractComponent {
             node: textNode,
             enabledAnchors: [],
             rotateEnabled: false,
+            flipEnabled: false,
             boundBoxFunc: (oldBox, newBox) => {
                 newBox.width = Math.max(TEXT_CONSTANTS.MIN_WIDTH, newBox.width);
                 return newBox;
