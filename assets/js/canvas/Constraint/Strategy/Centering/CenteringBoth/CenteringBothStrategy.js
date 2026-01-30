@@ -15,7 +15,7 @@ export default class CenteringBothStrategy {
             [a, b]
         );
 
-        return [HConstraint, VConstraint];
+        return HConstraint; // TODO review
     }
 
     validate(shapes) {

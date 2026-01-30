@@ -139,6 +139,7 @@ class ConstraintManager {
     checkConstraintGroup(constraintToAdd) {
         const constraints = this.getAllConstraints(constraintToAdd.shapeIds);
         for (const constraint of constraints) {
+            if (constraint.group === null) continue;
             if (constraint.group === constraintToAdd.group) return false;
         }
         return true;
