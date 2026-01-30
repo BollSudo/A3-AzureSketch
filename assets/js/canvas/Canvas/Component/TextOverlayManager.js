@@ -232,7 +232,7 @@ class TextOverlayManager {
                 canvasState.layer.batchDraw();
             }
 
-            if (canvasState.isDrawing && canvasState.currentShape === this.textNode) {
+            if (save && canvasState.isDrawing && canvasState.currentShape === this.textNode) {
                 const pendingShape = canvasState.currentShape;
                 canvasState.isDrawing = false;
                 canvasState.currentShape = null;
