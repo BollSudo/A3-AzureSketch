@@ -72,6 +72,12 @@ function activateTool(button, toolType, isActionTool) {
     canvasState.stage.fire("toolchange", { type: toolType });
 }
 
+function setDefaultTool(toolType) {
+    const btn = document.getElementById(`tool-${toolType}-btn`)
+    btn.classList.add('active');
+    canvasState.activeActionTool = toolType;
+}
+
 function applyFillColorToAllNextForm(color) {
     canvasState.fillColor = color;
 }
@@ -155,6 +161,7 @@ function setupToolbar() {
     createStrokeWidthSelector();
     addListenersToStrokeWidth();
     createConstraintVisualizerToggle();
+    setDefaultTool(ToolType.SELECT)
 
     // Gestion des clics sur les boutons de formes
     document.querySelectorAll('.tool-shape-btn').forEach(btn => {
