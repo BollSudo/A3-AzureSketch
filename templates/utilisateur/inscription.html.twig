@@ -1,34 +1,34 @@
 {% extends 'base.html.twig' %}
 {% block title %}Inscription{% endblock %}
 {% block main %}
-    <div class="bg-gray-100 flex items-center justify-center h-screen">
-        <div class="bg-white p-8 rounded-xl shadow-md w-full max-w-sm mt-40 mb-40">
-            <h2 class="text-2xl font-bold mb-6 text-gray-800 text-center">Inscription</h2>
+    <div class="page-auth">
+        <div class="form-panel w-full max-w-md">
+            <h2 class="form-title">Inscription</h2>
             {{ form_start(formulaireInscription, {'attr': {'class': 'space-y-4'}}) }}
             <div>
-                {{ form_label(formulaireInscription.login, 'Identifiant', {'label_attr': {'class': 'block text-sm font-medium text-gray-700 mb-1'}}) }}
-                {{ form_widget(formulaireInscription.login, {'attr': {'class': 'w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500', 'placeholder': 'Votre identifiant'}}) }}
-                <p class="text-xs text-gray-500 mt-1">Entre 4 et 20 caractères</p>
+                {{ form_label(formulaireInscription.login, 'Identifiant', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(formulaireInscription.login, {'attr': {'class': 'form-input', 'placeholder': 'Votre identifiant'}}) }}
+                <p class="form-helper">Entre 4 et 20 caractères.</p>
             </div>
             <div>
-                {{ form_label(formulaireInscription.adresseEmail, 'Email', {'label_attr': {'class': 'block text-sm font-medium text-gray-700 mb-1'}}) }}
-                {{ form_widget(formulaireInscription.adresseEmail, {'attr': {'class': 'w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500', 'placeholder': 'Votre email'}}) }}
+                {{ form_label(formulaireInscription.adresseEmail, 'Email', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(formulaireInscription.adresseEmail, {'attr': {'class': 'form-input', 'placeholder': 'Votre email'}}) }}
             </div>
             <div>
-                {{ form_label(formulaireInscription.plainPassword, 'Mot de passe', {'label_attr': {'class': 'block text-sm font-medium text-gray-700 mb-1'}}) }}
-                {{ form_widget(formulaireInscription.plainPassword, {'attr': {'class': 'w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500', 'placeholder': 'Votre mot de passe'}}) }}
-                <p class="text-xs text-gray-500 mt-1">8-30 caractères avec 1 minuscule, 1 majuscule et 1 chiffre</p>
+                {{ form_label(formulaireInscription.plainPassword, 'Mot de passe', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(formulaireInscription.plainPassword, {'attr': {'class': 'form-input', 'placeholder': 'Mot de passe sécurisé'}}) }}
+                <p class="form-helper">8 à 30 caractères avec minuscule, majuscule et chiffre.</p>
             </div>
             <div>
-                {{ form_label(formulaireInscription.fichierPhotoProfil, 'Photo de profil', {'label_attr': {'class': 'block text-sm font-medium text-gray-700 mb-1'}}) }}
+                {{ form_label(formulaireInscription.fichierPhotoProfil, 'Photo de profil', {'label_attr': {'class': 'form-label'}}) }}
                 {{ form_widget(formulaireInscription.fichierPhotoProfil, {
                     'required': '',
-                    'attr': {'class': 'w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500', 'accept': 'image/png, image/jpeg'}
+                    'attr': {'class': 'form-input file:mr-4 file:py-1 file:px-4 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200', 'accept': 'image/png, image/jpeg'}
                 }) }}
+                <p class="form-helper">PNG ou JPEG, taille maximale 2&nbsp;Mo.</p>
             </div>
             <div>
-                {{ form_label(formulaireInscription.submit, 'S\'inscrire', {'label_attr': {'class': 'block text-sm font-medium text-gray-700 mb-1'}}) }}
-                {{ form_widget(formulaireInscription.submit, {'attr': {'class': 'w-full bg-blue-500 text-white py-2 rounded-lg font-semibold hover:bg-blue-600 transition-colors'}}) }}
+                {{ form_widget(formulaireInscription.submit, {'attr': {'class': 'btn-primary w-full justify-center'}}) }}
             </div>
             {{ form_rest(formulaireInscription) }}
             {{ form_end(formulaireInscription) }}
