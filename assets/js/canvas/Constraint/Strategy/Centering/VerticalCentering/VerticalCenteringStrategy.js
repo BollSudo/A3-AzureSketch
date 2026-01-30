@@ -13,7 +13,7 @@ export default class VerticalCenteringStrategy extends AbstractTwoShapesConstrai
         return new Constraint({
             id: `${shapeOneId}_${type}_${shapeTwoId}`,
             type: type,
-            group: ConstraintGroup.CENTERING,
+            group: null, // TODO review
             priority: 0,
             shapeIds: [shapeOneId, shapeTwoId],
             solvers: [],
