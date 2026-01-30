@@ -53,7 +53,7 @@ function createActionButton(actionName) {
 
 function deactivateAllTools() {
     // Désactiver tous les outils
-    document.querySelectorAll('.tool-shape-btn, .tool-action-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tool-shape-btn, .tool-action-btn:not(#constraint-visualizer-toggle)').forEach(btn => btn.classList.remove('active'));
     canvasState.activeShapeTool = null;
     canvasState.activeActionTool = null;
     canvasState.constraintType = null;
@@ -175,7 +175,7 @@ function setupToolbar() {
     });
 
     // Gestion des clics sur les boutons d'action
-    document.querySelectorAll('.tool-action-btn').forEach(btn => {
+    document.querySelectorAll('.tool-action-btn:not(#constraint-visualizer-toggle)').forEach(btn => {
         btn.addEventListener('click', () => {
             if (!btn.classList.contains('active')) {
                 deactivateAllTools();
