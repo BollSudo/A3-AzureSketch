@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Dessin;
 use App\Entity\Utilisateur;
 use App\Form\UtilisateurType;
 use App\Service\FlashMessageHelperInterface;
@@ -35,8 +36,20 @@ final class UtilisateurController extends AbstractController
             $photoProfilUtilisateur = $form["fichierPhotoProfil"]->getData();
             $utilisateurManager->processNewUtilisateur($utilisateur, $mdpUtilisateur, $photoProfilUtilisateur);
             $entityManager->persist($utilisateur);
-            $entityManager->flush();
 
+            // save local canvas if valid json
+            $canvasData= $form->get('localJsonCanvasData')->getData();
+            $canvasJson = json_decode($canvasData, true);
+            if (!is_null($canvasJson) && isset($canvasJson['stage']) && isset($canvasJson['constraints'])) {
+                $dessin = new Dessin();
+                $dessin->setData($canvasJson);
+                $dessin->setTitre('Mon premier dessin');
+                $dessin->addAuteur($utilisateur);
+                $dessin->setDateCreation(new \DateTime());
+                $entityManager->persist($dessin);
+            }
+
+            $entityManager->flush();
             $this->addFlash('success', 'Inscription réussie !');
             return $this->redirectToRoute('connexion');
         } else {
