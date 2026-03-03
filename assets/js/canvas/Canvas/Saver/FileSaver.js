@@ -1,7 +1,7 @@
 import SaverInterface from "./SaverInterface.js";
 import {saveFile} from "../../../utils/saveFile";
 
-class FileJSONSaver extends SaverInterface {
+class FileSaver extends SaverInterface {
     async save(serializedData, canvasId) {
         const blob = new Blob([serializedData], { type: "application/json" });
         const types = [{
@@ -14,4 +14,4 @@ class FileJSONSaver extends SaverInterface {
     }
 }
 
-export default FileJSONSaver
+export default FileSaver

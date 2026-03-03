@@ -10,6 +10,7 @@ import Transformer from "./Component/Transformer";
 import constraintManager from "../Constraint/ConstraintManager";
 import {ConstraintDebugPanel} from "../Constraint/debug/ConstraintDebugPanel";
 import TextStrategy from "../Shape/Strategy/TextStrategy.js";
+import {saveFile} from "../../utils/saveFile";
 
 class CanvasManager {
 
@@ -181,6 +182,28 @@ class CanvasManager {
         textNodes.forEach(textNode => {
             TextStrategy.reattachToTextNode(textNode);
         });
+    }
+
+    async exportToImage(format = 'png') {
+        const stage = canvasState.stage;
+        if (!stage) {
+            throw new Error("Stage not defined");
+        }
+
+        const dataURL = stage.toDataURL({
+            mimeType: `image/${format}`,
+            quality: 1,
+            pixelRatio: 2,
+        });
+
+        const res = await fetch(dataURL);
+        const blob = await res.blob();
+        const types = [{
+            description: `AzureSketch Image ${format.toUpperCase()}`,
+            accept: { [`image/${format}`]: [`.${format}`] }
+        }];
+
+        await saveFile(blob, `dessin.${format}`, types);
     }
 }
 
