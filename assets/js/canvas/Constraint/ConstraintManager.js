@@ -14,6 +14,16 @@ class ConstraintManager {
     }
 
     /**
+     * Resets completely constraints-variables graph
+     */
+    reset() {
+        this.variables.clear();
+        this.constraints.clear();
+        this.variableToConstraints.clear();
+        this.constraintToVariable.clear();
+    }
+
+    /**
      * Registers variable in the variable registry
      * @param {Variable} variable
      */

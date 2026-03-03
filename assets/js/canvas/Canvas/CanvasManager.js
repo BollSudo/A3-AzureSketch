@@ -11,6 +11,7 @@ import constraintManager from "../Constraint/ConstraintManager";
 import {ConstraintDebugPanel} from "../Constraint/debug/ConstraintDebugPanel";
 import TextStrategy from "../Shape/Strategy/TextStrategy.js";
 import {saveFile} from "../../utils/saveFile";
+import JSONValidator from "./Validator/JSONValidator";
 
 class CanvasManager {
 
@@ -27,21 +28,37 @@ class CanvasManager {
         this.saver = saver;
         this.loader = new KonvaJsonLoader();
         this.serializer = new JsonSerializer();
+        this.validator = new JSONValidator();
         this.container = container;
         this.canvasId = canvasId;
         this.autoSaveHandler = null;
     }
 
-    initialize(canvasDataJson = null) {
-        if (canvasDataJson !== null) {
-            const canvasData = JSON.parse(canvasDataJson);
+    /**
+     * Process Canvas Json data : parse and validate
+     * @param canvasDataJson
+     * @returns {any|null}
+     */
+    process(canvasDataJson = null) {
+        if (!canvasDataJson) return null;
+        const canvasData = JSON.parse(canvasDataJson);
+        if (this.validator.validate(canvasData)) {
+            return canvasData;
+        } else {
+            throw new Error("Invalid JSON");
+        }
+    }
+
+    /**
+     * Initialize canvas
+     * @param canvasData valid and parsed data (can be null for empty data)
+     */
+    initialize(canvasData) {
+        if (canvasData !== null) {
             this.loadStage(canvasData.stage);
             this.loadConstraints(canvasData.constraints);
         } else {
             this.createNew();
-        }
-        if (APP_DEBUG) {
-            this.initializeDebugTools();
         }
         // auto-save
         this.autoSaveHandler = debounce(() => this.save(), 2000);
@@ -89,12 +106,13 @@ class CanvasManager {
         canvasState.transformer = transformer;
     }
 
-    initializeDebugTools() {
+    setupDebugTools() {
         new ConstraintDebugPanel(constraintManager);
     }
 
     loadStage(data) {
         try {
+            this.container.innerHTML = '';
             canvasState.stage = this.loader.load(data, this.container.id);
             canvasState.stage.width(this.container.clientWidth);
             canvasState.stage.height(this.container.clientHeight);
@@ -187,6 +205,25 @@ class CanvasManager {
         textNodes.forEach(textNode => {
             TextStrategy.reattachToTextNode(textNode);
         });
+    }
+
+    /**
+     * Completely replaces the current stage with new data from a JSON string
+     * @param {string} canvasDataJson
+     */
+    importFromJson(canvasDataJson) {
+        try {
+            const canvasData = this.process(canvasDataJson);
+            if (!canvasData) return;
+
+            constraintManager?.reset();
+            canvasState?.stage.destroy();
+            this.initialize(canvasData);
+
+            showClientFlashMessage("Importation réussie", MessageFlashTypes.SUCCESS);
+        } catch (error) {
+            showClientFlashMessage("Le fichier JSON est invalide", MessageFlashTypes.DANGER);
+        }
     }
 
     async exportToImage(format = 'png') {

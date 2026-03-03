@@ -23,7 +23,8 @@ const saveBtn = document.getElementById('save-btn');
 const exportAsJsonBtn = document.getElementById('btn-export-json');
 const exportAsPngBtn = document.getElementById('btn-export-png');
 const exportAsJpegBtn = document.getElementById('btn-export-jpeg');
-
+const importJsonBtn = document.getElementById('btn-import-json');
+const importJsonInput = document.getElementById('input-import-json');
 
 /**
  * Retrieves Canvas Json Data provided by server in twig template
@@ -34,20 +35,23 @@ function getCanvasJsonDataFromTemplate() {
 }
 
 
-let canvasData;
+let canvasDataJson;
 if (!userIsConnected) {
-    canvasData =  getCanvasJsonDataFromLocal() ?? getCanvasJsonDataFromTemplate();
+    canvasDataJson =  getCanvasJsonDataFromLocal() ?? getCanvasJsonDataFromTemplate();
 } else {
-    canvasData = getCanvasJsonDataFromTemplate();
+    canvasDataJson = getCanvasJsonDataFromTemplate();
     enableInlineEdit('title-editor-container');
 }
 
 const canvasId = canvas.dataset.canvasId;
 const saver = userIsConnected ? new RemoteSaver() : new LocalSaver();
 const manager = new CanvasManager(canvas.id, canvasId, saver);
-
 try {
+    const canvasData = manager.process(canvasDataJson)
     manager.initialize(canvasData);
+    if (APP_DEBUG) {
+        manager.setupDebugTools();
+    }
 } catch (e) {
     // if local data is corrupted somehow --> reload blank canvas
     if (!userIsConnected) manager.initialize(null);
@@ -60,6 +64,9 @@ enableFileExportAsJson(manager, exportAsJsonBtn);
 enableFileExportAsImage(manager, exportAsPngBtn, "png");
 enableFileExportAsImage(manager, exportAsJpegBtn, "jpeg")
 
+// Import button
+importJsonBtn?.addEventListener('click', () => importJsonInput.click());
+importJsonInput?.addEventListener('change', debounce((e) => handleJsonFileImport(e), 500))
 // Save button
 saveBtn?.addEventListener('click', debounce(() => manager.save(true), 500));
 
@@ -74,3 +81,16 @@ window.addEventListener("keydown", (e) => {
         canvasState.redo();
   }
 });
+
+function handleJsonFileImport(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        const jsonContent = e.target.result;
+        manager.importFromJson(jsonContent);
+        window.eventManager = new EventManager();
+    };
+    reader.readAsText(file);
+}
