@@ -11,10 +11,17 @@
                     style="display: none;"
                     data-dessin-id="{{ id }}"
                     value="{{ titre }}"
+                    {% if not app.user %}disabled{% endif %}
             />
         </label>
     </div>
-    <button type="button" id="save-btn" class="flex gap-2 ml-auto text-white font-bold px-3 py-1 rounded bg-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/70 transition duration-300 ease-in-out cursor-pointer">
-        {% include 'components/svg/save_ico.html.twig' with {} %}
-        Sauvegarder</button>
+    {% if app.user %}
+        <button type="button" id="save-btn" class="flex gap-2 ml-auto text-white font-bold px-3 py-1 rounded bg-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/70 transition duration-300 ease-in-out cursor-pointer">
+            {% include 'components/svg/save_ico.html.twig' with {} %}
+            Sauvegarder</button>
+    {% else %}
+        <a href="{{ path('inscription') }}" class="flex gap-2 ml-auto font-bold px-3 py-1 rounded bg-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/70 transition duration-300 ease-in-out cursor-pointer">
+            <span class="text-white">S'inscrire pour sauvegarder</span>
+        </a>
+    {% endif %}
 </div>

@@ -13,9 +13,15 @@
                     pour les modifier plus tard.
                 </p>
                 <div class="flex flex-wrap justify-center gap-4 pt-2">
-                    <a href="{{ path('connexion') }}" class="btn-primary">
-                        Ouvrir l’espace de dessin
-                    </a>
+                    {% if app.user %}
+                        <a href="{{ path('connexion') }}" class="btn-primary">
+                            Ouvrir l’espace de dessin
+                        </a>
+                    {% else %}
+                        <a href="{{ path('afficherDessinNonConnecte') }}" class="btn-primary">
+                            Commencer à dessiner
+                        </a>
+                    {% endif %}
                     <a href="{{ path('inscription') }}" class="btn-secondary">
                         Créer un compte
                     </a>
