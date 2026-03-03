@@ -104,6 +104,11 @@ class CanvasState {
             this.stage.fire('state:changed');
         }
     }
+
+    resetState() {
+        this.redoStack = [];
+        this.undoStack = [];
+    }
 }
 
 const canvasState = new CanvasState();

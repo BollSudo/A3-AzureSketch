@@ -216,6 +216,7 @@ class CanvasManager {
         if (!canvasData) return;
         constraintManager?.reset();
         canvasState?.stage.destroy();
+        canvasState?.resetState();
         this.initialize(canvasData);
     }
 
