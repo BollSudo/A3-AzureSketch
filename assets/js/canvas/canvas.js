@@ -9,7 +9,7 @@ import {setupConstraintsTools} from "./constraintsTools";
 import canvasState from "./Canvas/CanvasState";
 import LocalSaver from "./Canvas/Saver/LocalSaver";
 import RemoteSaver from "./Canvas/Saver/RemoteSaver";
-import {STORAGE_KEYS} from "./Canvas/constants/storageKeys";
+import {getCanvasJsonDataFromLocal} from "../utils/localStorage";
 
 setupToolbar();
 setupConstraintsTools();
@@ -20,7 +20,6 @@ if (canvas) {
 }
 const saveBtn = document.getElementById('save-btn');
 
-
 /**
  * Retrieves Canvas Json Data provided by server in twig template
  * @returns {null|string}
@@ -29,13 +28,6 @@ function getCanvasJsonDataFromTemplate() {
     return canvas.dataset.canvasJson === 'null' ? null : canvas.dataset.canvasJson
 }
 
-/**
- * Retrieves Canvas Json Data from local storage
- * @returns {string}
- */
-function getCanvasJsonDataFromLocal() {
-    return localStorage.getItem(STORAGE_KEYS.CANVAS)
-}
 
 let canvasData;
 if (!userIsConnected) {
