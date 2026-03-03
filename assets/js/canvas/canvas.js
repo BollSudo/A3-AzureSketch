@@ -11,6 +11,7 @@ import LocalSaver from "./Canvas/Saver/LocalSaver";
 import RemoteSaver from "./Canvas/Saver/RemoteSaver";
 import {getCanvasJsonDataFromLocal} from "../utils/localStorage";
 import {enableFileExportAsImage, enableFileExportAsJson} from "./fileExportManager";
+import {MessageFlashTypes, showClientFlashMessage} from "../flash";
 
 setupToolbar();
 setupConstraintsTools();
@@ -89,8 +90,13 @@ function handleJsonFileImport(e) {
     const reader = new FileReader();
     reader.onload = async (e) => {
         const jsonContent = e.target.result;
-        manager.importFromJson(jsonContent);
-        window.eventManager = new EventManager();
+        try {
+            manager.importFromJson(jsonContent);
+            window.eventManager = new EventManager();
+            showClientFlashMessage("Importation réussie", MessageFlashTypes.SUCCESS);
+        } catch (e) {
+            showClientFlashMessage("Le fichier JSON est invalide", MessageFlashTypes.DANGER);
+        }
     };
     reader.readAsText(file);
 }

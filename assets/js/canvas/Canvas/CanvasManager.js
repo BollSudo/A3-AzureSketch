@@ -212,18 +212,11 @@ class CanvasManager {
      * @param {string} canvasDataJson
      */
     importFromJson(canvasDataJson) {
-        try {
-            const canvasData = this.process(canvasDataJson);
-            if (!canvasData) return;
-
-            constraintManager?.reset();
-            canvasState?.stage.destroy();
-            this.initialize(canvasData);
-
-            showClientFlashMessage("Importation réussie", MessageFlashTypes.SUCCESS);
-        } catch (error) {
-            showClientFlashMessage("Le fichier JSON est invalide", MessageFlashTypes.DANGER);
-        }
+        const canvasData = this.process(canvasDataJson);
+        if (!canvasData) return;
+        constraintManager?.reset();
+        canvasState?.stage.destroy();
+        this.initialize(canvasData);
     }
 
     async exportToImage(format = 'png') {
