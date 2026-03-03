@@ -27,7 +27,7 @@ export function enableFileExportAsImage(canvasManager, triggerBtn, format) {
             canvasManager.cancelAutoSave();
             await canvasManager.exportToImage(format);
         } catch (e) {
-            console.error("Erreur lors de l'exportation en PNG");
+            console.error("Erreur lors de l'exportation en Image");
         }
     },500));
 }

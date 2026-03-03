@@ -119,27 +119,32 @@ class CanvasManager {
         }
     }
 
+    extractDrawingLayer() {
+        // EXCLUDE UI LAYER FROM SAVE
+        const shapeLayers = canvasState.stage.children.filter(
+            layer => layer !== canvasState.layerUI
+        );
+
+        const tempContainer = document.createElement('div');
+        const tempStage = new Konva.Stage({
+            container: tempContainer,
+            width: canvasState.stage.width(),
+            height: canvasState.stage.height(),
+            draggable: false,
+        });
+
+        tempStage.x(canvasState.stage.x());
+        tempStage.y(canvasState.stage.y());
+        tempStage.scaleX(canvasState.stage.scaleX());
+        tempStage.scaleY(canvasState.stage.scaleY());
+        shapeLayers.forEach(layer => tempStage.add(layer.clone({})));
+
+        return tempStage;
+    }
+
     async save(withFlash = false) {
         try {
-            // EXCLUDE UI LAYER FROM SAVE
-            const shapeLayers = canvasState.stage.children.filter(
-                layer => layer !== canvasState.layerUI
-            );
-
-            const tempContainer = document.createElement('div');
-            const tempStage = new Konva.Stage({
-                container: tempContainer,
-                width: canvasState.stage.width(),
-                height: canvasState.stage.height(),
-                draggable: false,
-            });
-
-            tempStage.x(canvasState.stage.x());
-            tempStage.y(canvasState.stage.y());
-            tempStage.scaleX(canvasState.stage.scaleX());
-            tempStage.scaleY(canvasState.stage.scaleY());
-            shapeLayers.forEach(layer => tempStage.add(layer.clone({})));
-
+            const tempStage = this.extractDrawingLayer();
             const constraintsData = constraintManager.getSaveData();
             const stageJson = tempStage.toJSON();
             const savedData = {
@@ -185,7 +190,7 @@ class CanvasManager {
     }
 
     async exportToImage(format = 'png') {
-        const stage = canvasState.stage;
+        const stage = this.extractDrawingLayer();
         if (!stage) {
             throw new Error("Stage not defined");
         }
