@@ -10,6 +10,7 @@ import canvasState from "./Canvas/CanvasState";
 import LocalSaver from "./Canvas/Saver/LocalSaver";
 import RemoteSaver from "./Canvas/Saver/RemoteSaver";
 import {getCanvasJsonDataFromLocal} from "../utils/localStorage";
+import {enableExportAsJson} from "./exportManager";
 
 setupToolbar();
 setupConstraintsTools();
@@ -19,6 +20,7 @@ if (canvas) {
     canvas.classList.add('canvas-stage');
 }
 const saveBtn = document.getElementById('save-btn');
+const exportAsJsonBtn = document.getElementById('btn-export-json');
 
 /**
  * Retrieves Canvas Json Data provided by server in twig template
@@ -50,6 +52,8 @@ try {
 }
 
 window.eventManager = new EventManager();
+
+enableExportAsJson(manager, exportAsJsonBtn)
 // Save button
 saveBtn?.addEventListener('click', debounce(() => manager.save(true), 500));
 

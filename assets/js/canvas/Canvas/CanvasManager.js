@@ -28,6 +28,7 @@ class CanvasManager {
         this.serializer = new JsonSerializer();
         this.container = container;
         this.canvasId = canvasId;
+        this.autoSaveHandler = null;
     }
 
     initialize(canvasDataJson = null) {
@@ -42,8 +43,8 @@ class CanvasManager {
             this.initializeDebugTools();
         }
         // auto-save
-        const autoSaveHandler = debounce(() => this.save(), 2000);
-        canvasState.stage.on('mousedown mouseup touchstart touchend', autoSaveHandler);
+        this.autoSaveHandler = debounce(() => this.save(), 2000);
+        canvasState.stage.on('mousedown mouseup touchstart touchend', this.autoSaveHandler);
 
         // Canvas responsive
         window.addEventListener('resize', () => {
@@ -159,6 +160,17 @@ class CanvasManager {
      */
     setSaver(saver) {
         this.saver = saver;
+    }
+
+    /**
+     * @returns {SaverInterface}
+     */
+    getSaver() {
+        return this.saver;
+    }
+
+    cancelAutoSave() {
+        this.autoSaveHandler?.cancel()
     }
 
     initializeTextNodes(stage) {
