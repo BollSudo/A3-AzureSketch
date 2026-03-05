@@ -7,6 +7,7 @@ import EventManager from "./Canvas/EventManager.js";
 import {debounce} from "../utils/performance";
 import {setupConstraintsTools} from "./constraintsTools";
 import canvasState from "./Canvas/CanvasState";
+import KeyboardShortcutsHandler from "./KeyboardShortcutsHandler";
 
 setupToolbar();
 setupConstraintsTools();
@@ -23,19 +24,7 @@ const canvasData = canvas.dataset.canvasJson === 'null' ? null : canvas.dataset.
 const manager = new CanvasManager(canvas.id, canvasId);
 manager.initialize(canvasData);
 window.eventManager = new EventManager();
-
+KeyboardShortcutsHandler.setup();
 
 // Save button
 saveBtn.addEventListener('click', debounce(() => manager.save(true), 500));
-
-window.addEventListener("keydown", (e) => {
-    if (e.ctrlKey && e.key === "z") {
-        e.preventDefault();
-        canvasState.undo();
-    }
-
-    if (e.ctrlKey && e.key === "y") {
-        e.preventDefault();
-        canvasState.redo();
-  }
-});
