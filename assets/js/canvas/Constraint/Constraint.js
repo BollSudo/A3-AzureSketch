@@ -24,15 +24,15 @@ class Constraint {
         this.triggers = triggers // evenements déclencheurs
         this.isVolatile = isVolatile;
 
-        this.activeSolverIndex = 0;
+        this.activeSolverIndex = 0; // DEBUG
 
-        this.currentInputs = []; // faciliter la détermination du graphe des r-méthodes
-        this.currentOutputs = [];
+        this.MFR = new Map(); // method firing rules
+        this.activeRMethod = null;
         this.cleanerFn = cleanerFn;
     }
 
     /**
-     * Set the active solver by index
+     * DEBUG : Set the active solver by index
      * @param {number} index
      */
     setActiveSolver(index) {
@@ -42,18 +42,48 @@ class Constraint {
     }
 
     /**
-     * Chooses a solver function from available solvers
-     * @returns {Solver}
+     * DEBUG : Chooses a solver function from available solvers using activeSolverIndex for debugging
      */
-    chooseSolver() {
+    setActiveRMethodUsingDebug() {
         const solver = this.solvers[this.activeSolverIndex];
         if (!solver) {
             console.error(`No solver found at index ${this.activeSolverIndex} for constraint ${this.id}`);
             return null;
         }
-        this.currentOutputs = solver.outputs;
-        this.currentInputs = solver.inputs;
-        return solver;
+        this.activeRMethod = solver;
+    }
+
+    /**
+     * Using the MFR map, chooses the appropriate r-method given a changed variable (user action)
+     * Prereqs : all MFR for all linked variables should be correctly defined
+     * @param {Variable} variable changed variable (user triggered)
+     */
+    setActiveRMethodUsingMFR(variable) {
+        this.activeRMethod = this.MFR.get(variable.id);
+    }
+
+    /**
+     * @returns {Solver | null}
+     */
+    getActiveRMethod() {
+        return this.activeRMethod;
+    }
+
+    unsetActiveRMethod() {
+        this.activeRMethod = null;
+    }
+
+    /**
+     * Add a MFR in the MFR map (all keys must be unique)
+     * @param {Variable} variable changed variable (user triggered)
+     * @param {Solver} rMethod called when the variable is changed (by the user)
+     */
+    addMFR(variable, rMethod) {
+        if (this.MFR.get(variable.id)) {
+            console.error("MFR already exists for this variable");
+            return;
+        }
+        this.MFR.set(variable.id, rMethod);
     }
 
     toJSON() {
