@@ -1,6 +1,7 @@
 import ConstraintFactory from "./Factory/ConstraintFactory";
 import Variable from "./Variable";
 import canvasState from "../Canvas/CanvasState";
+import {isDebuggingRMethod} from "./debug/ConstraintDebugPanel";
 
 class ConstraintManager {
     constructor(canvasState) {
@@ -73,6 +74,12 @@ class ConstraintManager {
         const constraint = this.constraintFactory.createConstraint(type, shapes);
         if (this.canAdd(constraint)) {
             this.constraintFactory.bindConstraint(constraint, shapes);
+
+            // TODO update when done defining all MFR
+            if (!this.checkMFR(constraint)) {
+                console.warn("DEBUG : Must define all MFR for this constraint")
+            }
+
             return constraint;
         }
         return null;
@@ -258,11 +265,15 @@ class ConstraintManager {
             for (const cId of constraintIds) {
                 if (!visitedConstraints.has(cId)) {
                     visitedConstraints.add(cId);
-
                     const constraint = this.constraints.get(cId);
                     if (!constraint) continue;
 
-                    const solver = constraint.chooseSolver();
+                    if (isDebuggingRMethod) {
+                        constraint.setActiveRMethodUsingDebug();
+                    } else {
+                        constraint.setActiveRMethodUsingMFR(changedVar);
+                    }
+                    const solver = constraint.getActiveRMethod();
                     for (const outputVar of solver.outputs) {
                         if (!visitedVars.has(outputVar.id)) {
                             queue.push(outputVar.id);
@@ -294,7 +305,7 @@ class ConstraintManager {
         for (const cId of constraints) {
             const c1 = this.constraints.get(cId);
 
-            for (const outputVar of c1.currentOutputs) {
+            for (const outputVar of c1.getActiveRMethod().outputs) {
                 const dependents = this.variableToConstraints.get(outputVar.id) || new Set();
 
                 for (const c2id of dependents) {
@@ -306,11 +317,6 @@ class ConstraintManager {
         }
 
         return { constraints, edges, indegree };
-    }
-
-
-    chooseSolvers(changedVar) {
-        // TODO: choose solvers for linked constraint
     }
 
     /**
@@ -327,7 +333,8 @@ class ConstraintManager {
         while (queue.length > 0) {
             const cId = queue.shift();
             const constraint = this.constraints.get(cId);
-            orderedSolvers.push(constraint.chooseSolver());
+            orderedSolvers.push(constraint.getActiveRMethod());
+            constraint.unsetActiveRMethod();
 
             for (const next of edges.get(cId)) {
                 indegree.set(next, indegree.get(next) - 1);
@@ -359,6 +366,20 @@ class ConstraintManager {
         }
 
         this.updateCanvas();
+    }
+
+    /**
+     * DEBUG : Check if all linked variable to a constraint has a defined MFR
+     * @param {Constraint} constraint
+     */
+    checkMFR(constraint) {
+        const linkedVariableIds = this.constraintToVariable.get(constraint.id)
+        for (const linkedVariableId of linkedVariableIds) {
+            if (!constraint.MFR.get(linkedVariableId)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     updateCanvas() {
