@@ -54,6 +54,11 @@ export default class BinderElliElli {
             }
         );
 
+        // Define MFRs
+        for (const input of solver.inputs) {
+            constraint.addMFR(input, solver)
+        }
+
         constraint.solvers = [solver];
         cm.registerConstraint(constraint);
         cm.link(cx1.id, constraint.id);

@@ -57,6 +57,11 @@ export default class BinderRectRect {
             }
         );
 
+        // Define MFRs
+        for (const input of solver.inputs) {
+            constraint.addMFR(input, solver)
+        }
+
         constraint.solvers = [solver];
         cm.registerConstraint(constraint);
         cm.link(x1.id, constraint.id);
