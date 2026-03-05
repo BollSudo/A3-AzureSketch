@@ -48,7 +48,7 @@ class Constraint {
         const solver = this.solvers[this.activeSolverIndex];
         if (!solver) {
             console.error(`No solver found at index ${this.activeSolverIndex} for constraint ${this.id}`);
-            return null;
+            return;
         }
         this.activeRMethod = solver;
     }

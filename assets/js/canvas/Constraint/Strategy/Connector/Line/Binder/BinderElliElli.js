@@ -23,7 +23,7 @@ export default class BinderElliElli {
 
         const solver = new Solver(
             "elli-elli-to-line",
-            [cx1, cy1, rx1, rx1, cx2, cy2, rx2, rx2],
+            [cx1, cy1, rx1, ry1, cx2, cy2, rx2, ry2],
             [points],
             () => {
                 const p = [...points.value];
