@@ -7,6 +7,7 @@ import EventManager from "./Canvas/EventManager.js";
 import {debounce} from "../utils/performance";
 import {setupConstraintsTools} from "./constraintsTools";
 import canvasState from "./Canvas/CanvasState";
+import KeyboardShortcutsHandler from "./KeyboardShortcutsHandler";
 import LocalSaver from "./Canvas/Saver/LocalSaver";
 import RemoteSaver from "./Canvas/Saver/RemoteSaver";
 import {getCanvasJsonDataFromLocal} from "../utils/localStorage";
@@ -60,6 +61,7 @@ try {
 }
 
 window.eventManager = new EventManager();
+KeyboardShortcutsHandler.setup();
 
 enableFileExportAsJson(manager, exportAsJsonBtn);
 enableFileExportAsImage(manager, exportAsPngBtn, "png");
@@ -68,6 +70,7 @@ enableFileExportAsImage(manager, exportAsJpegBtn, "jpeg")
 // Import button
 importJsonBtn?.addEventListener('click', () => importJsonInput.click());
 importJsonInput?.addEventListener('change', debounce((e) => handleJsonFileImport(e), 500))
+
 // Save button
 saveBtn?.addEventListener('click', debounce(() => manager.save(true), 500));
 
