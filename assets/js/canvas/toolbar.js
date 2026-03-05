@@ -4,7 +4,7 @@ import canvasState from "./Canvas/CanvasState.js";
 import ToolType from "./Tool/ToolType.js";
 import svgToolIconInjectors from "./Tool/utils/svgToolIconInjectors.js";
 import constraintVisualizer from "./Constraint/ConstraintVisualizer";
-import {updateConstraintLabel} from "./constraintsTools";
+import { updateConstraintLabel, openConstraintPopup } from "./constraintsTools";
 
 const toolShapeButtonTemplate = document.getElementById('tool-shape-template');
 const toolActionButtonTemplate = document.getElementById('tool-action-template');
@@ -206,5 +206,41 @@ function createConstraintVisualizerToggle() {
     toolActionContainer.appendChild(button);
 }
 
-export { setupToolbar }
+function activateToolByKey(key) {
+    if (key === 'v') {
+        const isEnabled = constraintVisualizer.toggle();
+        const toggleBtn = document.getElementById('constraint-visualizer-toggle');
+        if (toggleBtn) toggleBtn.classList.toggle('active', isEnabled);
+        return true;
+    }
+
+    const keyMap = {
+        's': { type: ToolType.SELECT, isAction: true },
+        'd': { type: ToolType.DELETE, isAction: true },
+        'c': { type: ToolType.CONSTRAINT, isAction: true },
+        'r': { type: ShapeType.RECT, isAction: false },
+        'e': { type: ShapeType.ELLIPSE, isAction: false },
+        'l': { type: ShapeType.LINE, isAction: false },
+        't': { type: ShapeType.TEXT, isAction: false },
+    };
+    const config = keyMap[key];
+    if (!config) return false;
+
+    let button;
+    if (config.isAction) {
+        button = document.getElementById(`tool-${config.type}-btn`);
+    } else {
+        button = document.querySelector(`.tool-shape-btn[data-shape-name="${config.type}"]`);
+    }
+    if (button) {
+        activateTool(button, config.type, config.isAction);
+        if (config.type === ToolType.CONSTRAINT) {
+            openConstraintPopup();
+        }
+        return true;
+    }
+    return false;
+}
+
+export { setupToolbar, activateToolByKey }
 
