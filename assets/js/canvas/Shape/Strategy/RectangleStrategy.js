@@ -15,11 +15,16 @@ class RectangleStrategy extends AbstractShapeStrategy {
         });
     }
 
-    update(shape, startPos, currPos) {
+    update(shape, startPos, currPos, shiftKey = false) {
         const dx = currPos.x - startPos.x;
         const dy = currPos.y - startPos.y;
-        const width = Math.max(Math.abs(dx), RectangleStrategy.MIN_WIDTH);
-        const height= Math.max(Math.abs(dy), RectangleStrategy.MIN_HEIGHT);
+        let width = Math.max(Math.abs(dx), RectangleStrategy.MIN_WIDTH);
+        let height = Math.max(Math.abs(dy), RectangleStrategy.MIN_HEIGHT);
+        if (shiftKey) {
+            const side = Math.max(width, height);
+            width = side;
+            height = side;
+        }
         const finalWidth = dx >= 0 ? width : -width;
         const finalHeight = dy >= 0 ? height : -height;
         shape.width(finalWidth);
