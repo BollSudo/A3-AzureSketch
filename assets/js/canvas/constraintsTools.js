@@ -66,13 +66,17 @@ function createConstraintButton(constraintType) {
     return button;
 }
 
+function openConstraintPopup() {
+    if (popup) {
+        popup.classList.remove("hidden");
+        highlightCurrentConstraint();
+    }
+}
+
 function attachListeners() {
     const openBtn = document.getElementById("tool-constraint-btn");
 
-    openBtn.addEventListener("click", () => {
-        popup.classList.remove("hidden");
-        highlightCurrentConstraint();
-    });
+    openBtn.addEventListener("click", () => openConstraintPopup());
 
     closeBtn.addEventListener("click", () => {
         popup.classList.add("hidden");
@@ -108,4 +112,4 @@ function updateConstraintLabel() {
     label.textContent = canvasState.constraintType ? `Contrainte: ${canvasState.constraintType}` : "Aucune contrainte";
 }
 
-export { setupConstraintsTools, updateConstraintLabel };
+export { setupConstraintsTools, updateConstraintLabel, openConstraintPopup };
