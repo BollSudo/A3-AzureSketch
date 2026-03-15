@@ -38,7 +38,8 @@ class PasteCommand extends Command {
                 }
             }
 
-            const shapeType = nodeConfig.type.toLowerCase();
+            let shapeType = nodeConfig.type.toLowerCase();
+            if (shapeType === 'text') shapeType = ShapeType.TEXT;
             let newNode = this.shapeFactory.createShape(shapeType, position, newAttrs);
 
             if (newNode) {
