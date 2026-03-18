@@ -94,6 +94,8 @@ class CanvasManager {
     loadStage(data) {
         try {
             canvasState.stage = this.loader.load(data, this.container.id);
+            canvasState.stage.width(this.container.clientWidth);
+            canvasState.stage.height(this.container.clientHeight);
             canvasState.layer = canvasState.stage.findOne('.main-layer');
             canvasState.selectionRectangle = canvasState.stage.findOne('.selection-rect');
 

@@ -7,26 +7,51 @@ import EventManager from "./Canvas/EventManager.js";
 import {debounce} from "../utils/performance";
 import {setupConstraintsTools} from "./constraintsTools";
 import canvasState from "./Canvas/CanvasState";
+import LocalSaver from "./Canvas/Saver/LocalSaver";
+import RemoteSaver from "./Canvas/Saver/RemoteSaver";
+import {getCanvasJsonDataFromLocal} from "../utils/localStorage";
 
 setupToolbar();
 setupConstraintsTools();
-enableInlineEdit('title-editor-container');
 
 const canvas = document.getElementById('canvas-container');
 if (canvas) {
     canvas.classList.add('canvas-stage');
 }
 const saveBtn = document.getElementById('save-btn');
+
+/**
+ * Retrieves Canvas Json Data provided by server in twig template
+ * @returns {null|string}
+ */
+function getCanvasJsonDataFromTemplate() {
+    return canvas.dataset.canvasJson === 'null' ? null : canvas.dataset.canvasJson
+}
+
+
+let canvasData;
+if (!userIsConnected) {
+    canvasData =  getCanvasJsonDataFromLocal() ?? getCanvasJsonDataFromTemplate();
+} else {
+    canvasData = getCanvasJsonDataFromTemplate();
+    enableInlineEdit('title-editor-container');
+}
+
 const canvasId = canvas.dataset.canvasId;
-const canvasData = canvas.dataset.canvasJson === 'null' ? null : canvas.dataset.canvasJson;
+const saver = userIsConnected ? new RemoteSaver() : new LocalSaver();
+const manager = new CanvasManager(canvas.id, canvasId, saver);
 
-const manager = new CanvasManager(canvas.id, canvasId);
-manager.initialize(canvasData);
+try {
+    manager.initialize(canvasData);
+} catch (e) {
+    // if local data is corrupted somehow --> reload blank canvas
+    if (!userIsConnected) manager.initialize(null);
+    else console.error("Error while loading remote canvas Data : " + e);
+}
+
 window.eventManager = new EventManager();
-
-
 // Save button
-saveBtn.addEventListener('click', debounce(() => manager.save(true), 500));
+saveBtn?.addEventListener('click', debounce(() => manager.save(true), 500));
 
 window.addEventListener("keydown", (e) => {
     if (e.ctrlKey && e.key === "z") {

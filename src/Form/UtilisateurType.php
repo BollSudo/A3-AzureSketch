@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\Utilisateur;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -25,14 +26,23 @@ class UtilisateurType extends AbstractType
         $isEditing = $options['is_editing'];
 
         $builder
-            ->add('login', TextType::class)
-            ->add('adresseEmail', EmailType::class)
+            ->add('login', TextType::class, [
+                'attr' => [
+                    'autocomplete' => "username",
+                ]
+            ])
+            ->add('adresseEmail', EmailType::class, [
+                'attr' => [
+                    'autocomplete' => "email",
+                ]
+            ])
             ->add('plainPassword', PasswordType::class, [
                 'mapped' => false,
                 'required' => !$isEditing,
                 'attr' => [
                     'pattern' => "^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d\w\W]{8,30}$",
                     'placeholder' => $isEditing ? 'Laissez vide pour ne pas changer le mot de passe' : 'Entrez un mot de passe sécurisé',
+                    'autocomplete' => "new-password",
                 ],
                 'constraints' => $isEditing ? [
                     new Length(min: 8, max: 30, minMessage: "Le mot de passe est trop court.", maxMessage: "Le mot de passe est trop long."),
@@ -52,7 +62,16 @@ class UtilisateurType extends AbstractType
                 'attr' => [
                     'placeholder' => 'Confirmez le mot de passe',
                     'pattern' => "^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d\w\W]{8,30}$",
+                    'autocomplete' => "new-password",
                 ],
+            ]);
+        } else {
+            $builder->add('localJsonCanvasData', HiddenType::class, [
+                'mapped' => false,
+                'required' => false,
+                'attr' => [
+                    'class' => 'input-local-canvas-data'
+                ]
             ]);
         }
 
