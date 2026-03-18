@@ -1,13 +1,13 @@
-<div class="bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-secondary)] shadow-md p-3 flex space-x-2 border-b border-b-gray-600">
+<div class="bg-gradient-to-r from-[var(--brand-primary)] to-[var(--brand-secondary)] shadow-md p-3 flex items-stretch space-x-2 border-b border-b-gray-600">
     <div id="title-editor-container" class="relative group">
-        <span id="title-canvas" class="editable block text-white font-bold px-3 py-1 rounded cursor-pointer hover:bg-white/10 transition duration-300">
+        <span id="title-canvas" class="editable block text-white font-bold px-3 py-2 rounded cursor-pointer hover:bg-white/10 transition duration-300">
             {{ titre }}
         </span>
         <label>
             <input
                     id="title-canvas-input"
                     type="text"
-                    class="editable input is-large text-white font-bold px-3 py-1 rounded bg-transparent border-2 border-white focus:outline-none transition duration-300"
+                    class="editable input is-large text-white font-bold px-3 py-2 rounded bg-transparent border-2 border-white focus:outline-none transition duration-300"
                     style="display: none;"
                     data-dessin-id="{{ id }}"
                     value="{{ titre }}"
@@ -15,13 +15,41 @@
             />
         </label>
     </div>
+
+    <input type="file" id="input-import-json" accept=".json" class="hidden">
+    <button type="button" id="btn-import-json" class="ml-auto flex gap-2 text-white font-bold px-3 py-2 rounded bg-[#111a2d] hover:bg-[#111a2d]/90 transition duration-300 ease-in-out cursor-pointer">
+        Importer JSON
+    </button>
+    <div class="relative inline-block text-left group">
+        <button type="button" class="flex items-center gap-2 text-white font-bold px-4 py-2 rounded bg-[#111a2d] hover:bg-[#111a2d]/90 transition duration-300 cursor-pointer">
+            {% include 'components/svg/download_ico.html.twig' %}
+            <span>Exporter</span>
+            <svg class="w-4 h-4 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+        </button>
+        <div class="absolute right-0 mt-2 w-48 origin-top-right rounded-md bg-white dark:bg-gray-800 shadow-xl border border-gray-200 dark:border-gray-700
+                opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+            <div class="py-1">
+                <button type="button" id="btn-export-json" class="flex items-center w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-[var(--background)] hover:cursor-pointer transition">
+                    <span class="mr-2 text-blue-500 font-mono font-bold min-w-10">{}</span>JSON<span class="italic pl-2">Editable</span>
+                </button>
+                <button type="button" id="btn-export-png" class="flex items-center w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-[var(--background)] hover:cursor-pointer transition border-t border-gray-100 dark:border-gray-700">
+                    <span class="mr-2 text-green-500 font-bold min-w-10">PNG</span>Image
+                </button>
+                <button type="button" id="btn-export-jpeg" class="flex items-center w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-[var(--background)] hover:cursor-pointer transition">
+                    <span class="mr-2 text-yellow-500 font-bold min-w-10">JPEG</span>Image
+                </button>
+            </div>
+        </div>
+    </div>
     {% if app.user %}
-        <button type="button" id="save-btn" class="flex gap-2 ml-auto text-white font-bold px-3 py-1 rounded bg-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/70 transition duration-300 ease-in-out cursor-pointer">
+        <button type="button" id="save-btn" class="flex gap-2 text-white font-bold px-3 py-2 rounded bg-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/70 transition duration-300 ease-in-out cursor-pointer">
             {% include 'components/svg/save_ico.html.twig' with {} %}
             Sauvegarder</button>
     {% else %}
-        <a href="{{ path('inscription') }}" class="flex gap-2 ml-auto font-bold px-3 py-1 rounded bg-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/70 transition duration-300 ease-in-out cursor-pointer">
-            <span class="text-white">S'inscrire pour sauvegarder</span>
+        <a href="{{ path('inscription') }}" class="flex gap-2 font-bold px-3 py-2 rounded bg-[var(--brand-primary)] hover:bg-[var(--brand-primary)]/70 transition duration-300 ease-in-out cursor-pointer">
+            <span class="text-white">Creer un compte</span>
         </a>
     {% endif %}
 </div>

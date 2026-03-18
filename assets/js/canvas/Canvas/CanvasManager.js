@@ -10,6 +10,8 @@ import Transformer from "./Component/Transformer";
 import constraintManager from "../Constraint/ConstraintManager";
 import {ConstraintDebugPanel} from "../Constraint/debug/ConstraintDebugPanel";
 import TextStrategy from "../Shape/Strategy/TextStrategy.js";
+import {saveFile} from "../../utils/saveFile";
+import JSONValidator from "./Validator/JSONValidator";
 
 class CanvasManager {
 
@@ -26,24 +28,41 @@ class CanvasManager {
         this.saver = saver;
         this.loader = new KonvaJsonLoader();
         this.serializer = new JsonSerializer();
+        this.validator = new JSONValidator();
         this.container = container;
         this.canvasId = canvasId;
+        this.autoSaveHandler = null;
     }
 
-    initialize(canvasDataJson = null) {
-        if (canvasDataJson !== null) {
-            const canvasData = JSON.parse(canvasDataJson);
+    /**
+     * Process Canvas Json data : parse and validate
+     * @param canvasDataJson
+     * @returns {any|null}
+     */
+    process(canvasDataJson = null) {
+        if (!canvasDataJson) return null;
+        const canvasData = JSON.parse(canvasDataJson);
+        if (this.validator.validate(canvasData)) {
+            return canvasData;
+        } else {
+            throw new Error("Invalid JSON");
+        }
+    }
+
+    /**
+     * Initialize canvas
+     * @param canvasData valid and parsed data (can be null for empty data)
+     */
+    initialize(canvasData) {
+        if (canvasData !== null) {
             this.loadStage(canvasData.stage);
             this.loadConstraints(canvasData.constraints);
         } else {
             this.createNew();
         }
-        if (APP_DEBUG) {
-            this.initializeDebugTools();
-        }
         // auto-save
-        const autoSaveHandler = debounce(() => this.save(), 2000);
-        canvasState.stage.on('mousedown mouseup touchstart touchend', autoSaveHandler);
+        this.autoSaveHandler = debounce(() => this.save(), 2000);
+        canvasState.stage.on('mousedown mouseup touchstart touchend', this.autoSaveHandler);
 
         // Canvas responsive
         window.addEventListener('resize', () => {
@@ -87,12 +106,13 @@ class CanvasManager {
         canvasState.transformer = transformer;
     }
 
-    initializeDebugTools() {
+    setupDebugTools() {
         new ConstraintDebugPanel(constraintManager);
     }
 
     loadStage(data) {
         try {
+            this.container.innerHTML = '';
             canvasState.stage = this.loader.load(data, this.container.id);
             canvasState.stage.width(this.container.clientWidth);
             canvasState.stage.height(this.container.clientHeight);
@@ -117,27 +137,32 @@ class CanvasManager {
         }
     }
 
+    extractDrawingLayer() {
+        // EXCLUDE UI LAYER FROM SAVE
+        const shapeLayers = canvasState.stage.children.filter(
+            layer => layer !== canvasState.layerUI
+        );
+
+        const tempContainer = document.createElement('div');
+        const tempStage = new Konva.Stage({
+            container: tempContainer,
+            width: canvasState.stage.width(),
+            height: canvasState.stage.height(),
+            draggable: false,
+        });
+
+        tempStage.x(canvasState.stage.x());
+        tempStage.y(canvasState.stage.y());
+        tempStage.scaleX(canvasState.stage.scaleX());
+        tempStage.scaleY(canvasState.stage.scaleY());
+        shapeLayers.forEach(layer => tempStage.add(layer.clone({})));
+
+        return tempStage;
+    }
+
     async save(withFlash = false) {
         try {
-            // EXCLUDE UI LAYER FROM SAVE
-            const shapeLayers = canvasState.stage.children.filter(
-                layer => layer !== canvasState.layerUI
-            );
-
-            const tempContainer = document.createElement('div');
-            const tempStage = new Konva.Stage({
-                container: tempContainer,
-                width: canvasState.stage.width(),
-                height: canvasState.stage.height(),
-                draggable: false,
-            });
-
-            tempStage.x(canvasState.stage.x());
-            tempStage.y(canvasState.stage.y());
-            tempStage.scaleX(canvasState.stage.scaleX());
-            tempStage.scaleY(canvasState.stage.scaleY());
-            shapeLayers.forEach(layer => tempStage.add(layer.clone({})));
-
+            const tempStage = this.extractDrawingLayer();
             const constraintsData = constraintManager.getSaveData();
             const stageJson = tempStage.toJSON();
             const savedData = {
@@ -161,6 +186,17 @@ class CanvasManager {
         this.saver = saver;
     }
 
+    /**
+     * @returns {SaverInterface}
+     */
+    getSaver() {
+        return this.saver;
+    }
+
+    cancelAutoSave() {
+        this.autoSaveHandler?.cancel()
+    }
+
     initializeTextNodes(stage) {
         if (!stage) {
             return;
@@ -169,6 +205,41 @@ class CanvasManager {
         textNodes.forEach(textNode => {
             TextStrategy.reattachToTextNode(textNode);
         });
+    }
+
+    /**
+     * Completely replaces the current stage with new data from a JSON string
+     * @param {string} canvasDataJson
+     */
+    importFromJson(canvasDataJson) {
+        const canvasData = this.process(canvasDataJson);
+        if (!canvasData) return;
+        constraintManager?.reset();
+        canvasState?.stage.destroy();
+        canvasState?.resetState();
+        this.initialize(canvasData);
+    }
+
+    async exportToImage(format = 'png') {
+        const stage = this.extractDrawingLayer();
+        if (!stage) {
+            throw new Error("Stage not defined");
+        }
+
+        const dataURL = stage.toDataURL({
+            mimeType: `image/${format}`,
+            quality: 1,
+            pixelRatio: 2,
+        });
+
+        const res = await fetch(dataURL);
+        const blob = await res.blob();
+        const types = [{
+            description: `AzureSketch Image ${format.toUpperCase()}`,
+            accept: { [`image/${format}`]: [`.${format}`] }
+        }];
+
+        await saveFile(blob, `dessin.${format}`, types);
     }
 }
 
