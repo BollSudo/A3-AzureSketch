@@ -106,13 +106,24 @@ export default class PanelTemplate extends AbstractDebugTemplate {
 
             <div id="constraint-debugger-panel">
                 <div class="cd-main-header" id="cd-header-bar">
-                    <h3>Constraints Solver Debugger</h3>
+                    <h3>Constraints R-Method Debugger</h3>
                     <div class="cd-controls">
                         <button id="cd-btn-refresh" class="cd-btn cd-btn-primary" title="Refresh">↻</button>
                         <button id="cd-btn-toggle" class="cd-btn" title="Minimize">–</button>
                     </div>
                 </div>
                 <div id="cd-content">
+                <div class="flex items-center gap-2 pb-2">
+                  <label for="debug-checkbox" class="inline-flex relative items-center cursor-pointer">
+                    <input type="checkbox" id="debug-checkbox" name="active-solver-debug" class="sr-only peer">
+                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer 
+                                peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] 
+                                after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 
+                                after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600">
+                    </div>
+                    <span class="pl-2 text-sm font-medium text-gray-700">Select Manually</span>
+                  </label>
+                </div>
                     <div id="cd-list-container"></div>
                 </div>
             </div>

@@ -31,7 +31,7 @@ export default class ConstraintItemTemplate extends AbstractDebugTemplate {
                     <span class="cd-id">#${simpleId}</span>
                 </div>
                 <div>
-                    <label class="cd-label">Active Solver:</label>
+                    <label class="cd-label">Select r-method:</label>
                     <select class="cd-select" data-constraint-id="${constraint.id}">
                         ${options}
                     </select>
