@@ -23,31 +23,38 @@ class PasteCommand extends Command {
 
         const isPastingLockedGroup = canvasState.clipboard.some(item => item.isFromLockedGroup);
 
-        const newNodes = canvasState.clipboard.map(nodeConfig => {
-            const newAttrs = { ...nodeConfig.attrs };
-            newAttrs.id = uuidv4();
-            newAttrs.x = (newAttrs.x || 0) + this.offsetX;
-            newAttrs.y = (newAttrs.y || 0) + this.offsetY;
-            const position = new Position(newAttrs.x, newAttrs.y);
+        const copyableTypes = ['rect', 'ellipse', 'line', 'text'];
+        const newNodes = canvasState.clipboard
+            .filter(nodeConfig => {
+                const type = nodeConfig.type?.toLowerCase?.();
+                return type && copyableTypes.includes(type);
+            })
+            .map(nodeConfig => {
+                const newAttrs = { ...nodeConfig.attrs };
+                newAttrs.id = uuidv4();
+                newAttrs.x = (newAttrs.x || 0) + this.offsetX;
+                newAttrs.y = (newAttrs.y || 0) + this.offsetY;
+                const position = new Position(newAttrs.x, newAttrs.y);
 
-            if (nodeConfig.type === 'Line') {
-                if (newAttrs.points && Array.isArray(newAttrs.points)) {
-                    newAttrs.points = newAttrs.points.map((coord, index) => {
-                        return index % 2 === 0 ? coord + this.offsetX : coord + this.offsetY;
-                    });
+                if (nodeConfig.type === 'Line') {
+                    if (newAttrs.points && Array.isArray(newAttrs.points)) {
+                        newAttrs.points = newAttrs.points.map((coord, index) => {
+                            return index % 2 === 0 ? coord + this.offsetX : coord + this.offsetY;
+                        });
+                    }
                 }
-            }
 
-            let shapeType = nodeConfig.type.toLowerCase();
-            if (shapeType === 'text') shapeType = ShapeType.TEXT;
-            let newNode = this.shapeFactory.createShape(shapeType, position, newAttrs);
+                let shapeType = nodeConfig.type.toLowerCase();
+                if (shapeType === 'text') shapeType = ShapeType.TEXT;
+                let newNode = this.shapeFactory.createShape(shapeType, position, newAttrs);
 
-            if (newNode) {
-                canvasState.layer.add(newNode);
-            }
+                if (newNode) {
+                    canvasState.layer.add(newNode);
+                }
 
-            return newNode;
-        }).filter(Boolean);
+                return newNode;
+            })
+            .filter(Boolean);
 
         this.pastedNodes = newNodes;
 
