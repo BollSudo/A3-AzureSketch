@@ -90,6 +90,36 @@ const svgConstraintIconInjectors = {
         path.setAttribute('stroke-width', '2');
         svg.appendChild(path);
     },
+    [ConstraintType.DIMENSION.constraints.EQUAL_WIDTH]: (svgTag) => {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d',
+            'M3 4 L21 4 L21 9 L3 9 Z ' +
+            'M3 15 L21 15 L21 20 L3 20 Z ' +
+            'M7 11 L17 11 ' +
+            'M7 13 L17 13'
+        );
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        svgTag.appendChild(path);
+    },
+    [ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT]: (svgTag) => {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d',
+            'M3 3 L10 3 L10 21 L3 21 Z ' +  // rectangle gauche
+            'M14 3 L21 3 L21 21 L14 21 Z ' + // rectangle droit (même hauteur)
+            'M11 9 L13 9 ' +                 // trait haut du signe =
+            'M11 15 L13 15'                  // trait bas du signe =
+        );
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        svgTag.appendChild(path);
+    },
 };
 
 export default svgConstraintIconInjectors
