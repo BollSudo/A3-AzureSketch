@@ -40,6 +40,16 @@ import VerticalCenteringStrategyElliElli
     from "../Strategy/Centering/VerticalCentering/VerticalCenteringStrategyElliElli";
 import LineConnectorStrategy from "../Strategy/Connector/Line/LineConnectorStrategy";
 import CenteringBothStrategy from "../Strategy/Centering/CenteringBoth/CenteringBothStrategy";
+import EqualWidthStrategy from "../Strategy/Dimension/EqualWidth/EqualWidthStrategy";
+import EqualWidthStrategyRectRect from "../Strategy/Dimension/EqualWidth/EqualWidthStrategyRectRect";
+import EqualWidthStrategyRectElli from "../Strategy/Dimension/EqualWidth/EqualWidthStrategyRectElli";
+import EqualWidthStrategyElliRect from "../Strategy/Dimension/EqualWidth/EqualWidthStrategyElliRect";
+import EqualWidthStrategyElliElli from "../Strategy/Dimension/EqualWidth/EqualWidthStrategyElliElli";
+/*:import EqualHeightStrategy from "../Strategy/Dimension/EqualHeight/EqualHeightStrategy";
+import EqualHeightStrategyRectRect from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyRectRect";
+import EqualHeightStrategyRectElli from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyRectElli";
+import EqualHeightStrategyElliRect from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyElliRect";
+import EqualHeightStrategyElliElli from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyElliElli";*/
 
 /**
  * Classe centralizing constraint creation and binding logic
@@ -55,6 +65,8 @@ class ConstraintFactory {
         [ConstraintType.CONNECTOR.constraints.LINE_CONNECTOR]: LineConnectorStrategy,
         [ConstraintType.CENTERING.constraints.CENTERING_BOTH]: CenteringBothStrategy,
 
+        [ConstraintType.DIMENSION.constraints.EQUAL_WIDTH]: EqualWidthStrategy,
+      //  [ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT]: EqualHeightStrategy,
 
     };
 
