@@ -36,6 +36,7 @@ export function selectAll() {
     const selectableNodes = layer.children?.filter(child => {
         if (child === canvasState.selectionRectangle) return false;
         if (typeof child.name === 'function' && child.name() === 'connector-line') return false;
+        if (child.getClassName?.() === 'Transformer') return false;
         return true;
     }) ?? [];
 
