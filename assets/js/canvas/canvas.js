@@ -7,7 +7,7 @@ import EventManager from "./Canvas/EventManager.js";
 import {debounce} from "../utils/performance";
 import {setupConstraintsTools} from "./constraintsTools";
 import canvasState from "./Canvas/CanvasState";
-import KeyboardShortcutsHandler from "./KeyboardShortcutsHandler";
+import KeyboardShortcutsHandler, { isTypingInEditableElement } from "./KeyboardShortcutsHandler";
 import LocalSaver from "./Canvas/Saver/LocalSaver";
 import RemoteSaver from "./Canvas/Saver/RemoteSaver";
 import {getCanvasJsonDataFromLocal} from "../utils/localStorage";
@@ -75,6 +75,8 @@ importJsonInput?.addEventListener('change', debounce((e) => handleJsonFileImport
 saveBtn?.addEventListener('click', debounce(() => manager.save(true), 500));
 
 window.addEventListener("keydown", (e) => {
+    if (isTypingInEditableElement()) return;
+
     if (e.ctrlKey && e.key === "z") {
         e.preventDefault();
         canvasState.undo();
@@ -83,7 +85,7 @@ window.addEventListener("keydown", (e) => {
     if (e.ctrlKey && e.key === "y") {
         e.preventDefault();
         canvasState.redo();
-  }
+    }
 });
 
 function handleJsonFileImport(e) {
