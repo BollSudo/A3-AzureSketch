@@ -9,22 +9,14 @@ function setup() {
     window.addEventListener("keydown", handleKeydown, true);
 }
 
-function isTypingInEditableElement() {
-    const el = document.activeElement;
-    if (!el) return false;
-    const tag = el.tagName?.toLowerCase();
-    if (tag === "textarea" || el.isContentEditable) return true;
-    if (tag === "input") {
-        const type = (el.type || "text").toLowerCase();
-        const textInputTypes = ["text", "search", "email", "url", "tel", "password", "number"];
-        return textInputTypes.includes(type);
-    }
-    return false;
-}
-
 function handleKeydown(e) {
     const key = e.key.toLowerCase();
     const isShortcut = e.ctrlKey || e.metaKey;
+
+    // When editing text (textarea/input focused), let the browser handle C/V/X/A/Z/Y
+    if (isTypingInEditableElement() && isShortcut) {
+        return;
+    }
 
     if (isShortcut) {
         switch (key) {
@@ -61,4 +53,17 @@ function handleKeydown(e) {
     }
 }
 
-export default { setup };
+export function isTypingInEditableElement() {
+    const el = document.activeElement;
+    if (!el) return false;
+    const tag = el.tagName?.toLowerCase();
+    if (tag === "textarea" || el.isContentEditable) return true;
+    if (tag === "input") {
+        const type = (el.type || "text").toLowerCase();
+        const textInputTypes = ["text", "search", "email", "url", "tel", "password", "number"];
+        return textInputTypes.includes(type);
+    }
+    return false;
+}
+
+export default { setup, isTypingInEditableElement };
