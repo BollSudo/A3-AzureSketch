@@ -64,7 +64,6 @@ class ConstraintFactory {
         [ConstraintType.CENTERING.constraints.VERTICAL_CENTERING]: VerticalCenteringStrategy,
         [ConstraintType.CONNECTOR.constraints.LINE_CONNECTOR]: LineConnectorStrategy,
         [ConstraintType.CENTERING.constraints.CENTERING_BOTH]: CenteringBothStrategy,
-
         [ConstraintType.DIMENSION.constraints.EQUAL_WIDTH]: EqualWidthStrategy,
       //  [ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT]: EqualHeightStrategy,
 
@@ -106,7 +105,19 @@ class ConstraintFactory {
             'Rect-Ellipse': VerticalCenteringStrategyRectElli,
             'Ellipse-Rect': VerticalCenteringStrategyElliRect,
             'Ellipse-Ellipse': VerticalCenteringStrategyElliElli,
-        }
+        },
+        [ConstraintType.DIMENSION.constraints.EQUAL_WIDTH]: {
+            'Rect-Rect':       EqualWidthStrategyRectRect,
+            'Rect-Ellipse':    EqualWidthStrategyRectElli,
+            'Ellipse-Rect':    EqualWidthStrategyElliRect,
+            'Ellipse-Ellipse': EqualWidthStrategyElliElli,
+        },
+        /*[ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT]: {
+            'Rect-Rect':       EqualHeightStrategyRectRect,
+            'Rect-Ellipse':    EqualHeightStrategyRectElli,
+            'Ellipse-Rect':    EqualHeightStrategyElliRect,
+            'Ellipse-Ellipse': EqualHeightStrategyElliElli,
+        },*/
     };
 
     /**
