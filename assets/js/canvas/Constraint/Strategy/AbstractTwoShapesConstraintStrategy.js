@@ -1,9 +1,9 @@
 import AbstractConstraintStrategy from "./AbstractConstraintStrategy";
 
-export default class AbstractTwoShapesConstraintStartegy extends AbstractConstraintStrategy {
+export default class AbstractTwoShapesConstraintStrategy extends AbstractConstraintStrategy {
     constructor() {
         super();
-        if(this.constructor === AbstractTwoShapesConstraintStartegy) {
+        if(this.constructor === AbstractTwoShapesConstraintStrategy) {
             throw new TypeError("Abstract classes " + this.constructor.name + " can't be instantiated directly.");
         }
     }

@@ -18,6 +18,10 @@ export default class VerticalCenteringStrategyElliElli extends VerticalCentering
             ellipseX2.setValue(ellipseX1.value);
         });
 
+        // Define MFRs
+        constraint.addMFR(ellipseX1, horizontalCenteringX2Solver)
+        constraint.addMFR(ellipseX2, horizontalCenteringX1Solver)
+
         constraint.solvers = [horizontalCenteringX2Solver, horizontalCenteringX1Solver];
         cm.registerConstraint(constraint);
         cm.link(ellipseX1.id, constraint.id);
