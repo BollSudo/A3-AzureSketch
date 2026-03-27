@@ -24,7 +24,7 @@ class TextTransformer extends AbstractComponent {
         this.forceEnabled = false;
 
         const transformer = new Konva.Transformer({
-            node: textNode,
+            nodes: [textNode],
             enabledAnchors: [],
             rotateEnabled: false,
             flipEnabled: false,

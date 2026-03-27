@@ -1,10 +1,9 @@
 import canvasState from '../Canvas/CanvasState.js';
 import GroupCommand from "../Command/GroupCommand.js";
 import UngroupCommand from "../Command/UngroupCommand.js";
-import PasteCommand from "../Command/PasteCommand.js";
-import CopyCommand from "../Command/CopyCommand.js";
 import RemoveShapeCommand from "../Command/RemoveShapeCommand.js";
 import ZIndexCommand from "../Command/ZIndexCommand.js";
+import * as clipboardActions from "../ClipboardActions.js";
 
 class ContextMenuManager {
     constructor() {
@@ -59,8 +58,16 @@ class ContextMenuManager {
             this.items.push({
                 label: 'Copier',
                 enabled: true,
-                action: () => canvasState.execute(new CopyCommand(selectedNodes))
+                action: () => clipboardActions.copy(selectedNodes)
             });
+
+            if (selectedNodes[0].name() !== 'locked-group') {
+                this.items.push({
+                    label: 'Couper',
+                    enabled: true,
+                    action: () => clipboardActions.cut(selectedNodes)
+                });
+            }
 
             this.items.push({
                 label: 'Mettre au premier plan',
@@ -92,7 +99,7 @@ class ContextMenuManager {
             this.items.push({
                 label: 'Coller',
                 enabled: true,
-                action: () => canvasState.execute(new PasteCommand())
+                action: () => clipboardActions.paste()
             });
         }
     }

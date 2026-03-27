@@ -15,13 +15,18 @@ class EllipseStrategy extends AbstractShapeStrategy {
         });
     }
 
-    update(shape, startPos, currPos) {
+    update(shape, startPos, currPos, shiftKey = false) {
         const dx = currPos.x - startPos.x;
         const dy = currPos.y - startPos.y;
         const rx = Math.abs(dx) / 2;
         const ry = Math.abs(dy) / 2;
-        const finalRx = Math.max(EllipseStrategy.MIN_RX, rx);
-        const finalRy = Math.max(EllipseStrategy.MIN_RY, ry);
+        let finalRx = Math.max(EllipseStrategy.MIN_RX, rx);
+        let finalRy = Math.max(EllipseStrategy.MIN_RY, ry);
+        if (shiftKey) {
+            const radius = Math.max(finalRx, finalRy);
+            finalRx = radius;
+            finalRy = radius;
+        }
         shape.radiusX(finalRx);
         shape.radiusY(finalRy);
         shape.position({
