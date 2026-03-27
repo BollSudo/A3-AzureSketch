@@ -20,6 +20,11 @@ export default class AlignYTopStrategyElliRect extends AlignYTopStrategy {
             ellipseY.setValue(rectangleY.value + ellipseRadiusY.value);
         });
 
+        // Define MFRs
+        constraint.addMFR(ellipseY, alignRectYTopSolver)
+        constraint.addMFR(ellipseRadiusY, alignRectYTopSolver)
+        constraint.addMFR(rectangleY, alignElliYTopSolver)
+
         constraint.solvers = [alignRectYTopSolver, alignElliYTopSolver];
         cm.registerConstraint(constraint);
         cm.link(ellipseY.id, constraint.id);
