@@ -21,6 +21,12 @@ export default class AlignYBottomStrategyRectRect extends AlignYBottomStrategy {
             rectangleY2.setValue(rectangleY1.value + rectangleHeight1.value - rectangleHeight2.value);
         });
 
+        // Define MFRs
+        constraint.addMFR(rectangleY1, alignY2BottomSolver)
+        constraint.addMFR(rectangleHeight1, alignY2BottomSolver)
+        constraint.addMFR(rectangleY2, alignY1BottomSolver)
+        constraint.addMFR(rectangleHeight2, alignY1BottomSolver)
+
         constraint.solvers = [alignY2BottomSolver, alignY1BottomSolver];
         cm.registerConstraint(constraint);
         cm.link(rectangleY1.id, constraint.id);
