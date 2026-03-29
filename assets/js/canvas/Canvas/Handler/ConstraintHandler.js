@@ -2,6 +2,7 @@ import canvasState from "../CanvasState.js";
 import constraintManager from "../../Constraint/ConstraintManager";
 import ShapeFactory from "../../Shape/ShapeFactory.js";
 import AddConstraintCommand from "../../Command/AddConstraintCommand";
+import {CompositeConstraintType} from "../../Constraint/Enums/ConstraintType";
 
 class ConstraintHandler {
     constructor() {
@@ -81,7 +82,13 @@ class ConstraintHandler {
             return;
         }
 
-        canvasState.execute(new AddConstraintCommand(constraintType, shapes));
+        if (constraintType in CompositeConstraintType) {
+            for (const containedType of CompositeConstraintType[constraintType]) {
+                canvasState.execute(new AddConstraintCommand(containedType, shapes));
+            }
+        } else {
+            canvasState.execute(new AddConstraintCommand(constraintType, shapes));
+        }
     }
 
     handleMouseClick(e) {
