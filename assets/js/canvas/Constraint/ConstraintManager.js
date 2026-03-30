@@ -251,8 +251,22 @@ class ConstraintManager {
         this.variables.delete(id);
     }
 
+    /**
+     * Checks whether the current constraint graph contains a cycle.
+     * Builds method selections from currently active r-methods and delegates to isAcyclicMethodGraph.
+     * @returns {boolean} true if a cycle is detected, false otherwise
+     */
     hasCycle() {
-        // TODO: detect cycle
+        const methodSelections = new Map();
+        for (const [cId, constraint] of this.constraints) {
+            const solver = constraint.getActiveRMethod();
+            if (solver) {
+                methodSelections.set(cId, solver);
+            }
+        }
+
+        if (methodSelections.size === 0) return false;
+        return !this.isAcyclicMethodGraph(methodSelections);
     }
 
     isAcyclicMethodGraph(methodSelections) {
