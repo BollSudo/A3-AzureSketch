@@ -255,6 +255,55 @@ class ConstraintManager {
         // TODO: detect cycle
     }
 
+    isAcyclicMethodGraph(methodSelections) {
+        const constraintIds = new Set(methodSelections.keys());
+        if (constraintIds.size <= 1) return true;
+
+        const edges = new Map();
+        const indegree = new Map();
+
+        for (const cId of constraintIds) {
+            edges.set(cId, new Set());
+            indegree.set(cId, 0);
+        }
+
+        for (const [cId, solver] of methodSelections) {
+            if (!solver || !solver.outputs) continue;
+            for (const outputVar of solver.outputs) {
+                const dependents = this.variableToConstraints.get(outputVar.id) || new Set();
+                for (const depCId of dependents) {
+                    if (depCId === cId || !constraintIds.has(depCId)) continue;
+                    if (!edges.get(cId).has(depCId)) {
+                        edges.get(cId).add(depCId);
+                        indegree.set(depCId, indegree.get(depCId) + 1);
+                    }
+                }
+            }
+        }
+
+        // Kahn's algorithm
+        const queue = [];
+        for (const cId of constraintIds) {
+            if (indegree.get(cId) === 0) {
+                queue.push(cId);
+            }
+        }
+
+        let processedCount = 0;
+        while (queue.length > 0) {
+            const cId = queue.shift();
+            processedCount++;
+            for (const next of edges.get(cId)) {
+                const newDegree = indegree.get(next) - 1;
+                indegree.set(next, newDegree);
+                if (newDegree === 0) {
+                    queue.push(next);
+                }
+            }
+        }
+        return processedCount === constraintIds.size;
+    }
+
     /**
      * Return all constraints that are directly or indirectly affected by a changed variable while choosing the solver
      * for each constraint.
