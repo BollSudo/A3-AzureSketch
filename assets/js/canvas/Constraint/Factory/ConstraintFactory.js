@@ -45,12 +45,13 @@ import EqualWidthStrategyRectRect from "../Strategy/Dimension/EqualWidth/EqualWi
 import EqualWidthStrategyRectElli from "../Strategy/Dimension/EqualWidth/EqualWidthStrategyRectElli";
 import EqualWidthStrategyElliRect from "../Strategy/Dimension/EqualWidth/EqualWidthStrategyElliRect";
 import EqualWidthStrategyElliElli from "../Strategy/Dimension/EqualWidth/EqualWidthStrategyElliElli";
-/*:import EqualHeightStrategy from "../Strategy/Dimension/EqualHeight/EqualHeightStrategy";
+import EqualHeightStrategy from "../Strategy/Dimension/EqualHeight/EqualHeightStrategy";
 import EqualHeightStrategyRectRect from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyRectRect";
 import EqualHeightStrategyRectElli from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyRectElli";
 import EqualHeightStrategyElliRect from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyElliRect";
 import EqualHeightStrategyElliElli from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyElliElli";*/
 
+import EqualHeightStrategyElliElli from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyElliElli";
 /**
  * Classe centralizing constraint creation and binding logic
  */
@@ -67,6 +68,7 @@ class ConstraintFactory {
         [ConstraintType.DIMENSION.constraints.EQUAL_WIDTH]: EqualWidthStrategy,
       //  [ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT]: EqualHeightStrategy,
 
+        [ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT]: EqualHeightStrategy,
     };
 
     static specificStrategies = {
@@ -112,7 +114,7 @@ class ConstraintFactory {
             'Ellipse-Rect':    EqualWidthStrategyElliRect,
             'Ellipse-Ellipse': EqualWidthStrategyElliElli,
         },
-        /*[ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT]: {
+        [ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT]: {
             'Rect-Rect':       EqualHeightStrategyRectRect,
             'Rect-Ellipse':    EqualHeightStrategyRectElli,
             'Ellipse-Rect':    EqualHeightStrategyElliRect,
