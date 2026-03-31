@@ -305,18 +305,40 @@ class ConstraintManager {
      * Error condition 1: No-method (no method available)
      * @param {string} constraintId
      * @param {Variable} triggerVariable - Variable that triggers the search for r-method
-     * @returns {Solver|null} The selected solver or null if none exists
+     * @returns {boolean} true if a vaild r-method exists, false otherwise
      */
     findValidSolver(constraintId, triggerVariable) {
         const constraint = this.constraints.get(constraintId);
-        if (!constraint) return null;
+        if (!constraint) return false;
 
         const mfr = constraint.MFR.get(triggerVariable.id);
-        if (!mfr || mfr.length === 0) {
-            return null;
+        return mfr && mfr.length > 0;
+    }
+
+    /**
+     * Checks if there is a variable conflict between a solver and existing selections
+     * Error condition 2: Variable conflict
+     * Two r-methods cannot produce the same output variable
+     * @param {Solver} solver
+     * @param {Map<string, Solver>} mnew Map of existing selections
+     * @returns {boolean} true if conflict detected, false otherwise
+     */
+    hasVariableConflict(solver, mnew) {
+        if (!solver || !solver.outputs) return false;
+
+        const solverOutputVarIds = new Set(solver.outputs.map(v => v.id));
+
+        for (const [, existingSolver] of mnew) {
+            if (!existingSolver || !existingSolver.outputs) continue;
+
+            for (const outputVar of existingSolver.outputs) {
+                if (solverOutputVarIds.has(outputVar.id)) {
+                    return true;  // Conflict detected
+                }
+            }
         }
 
-        return mfr[0];
+        return false;
     }
 
     /**
