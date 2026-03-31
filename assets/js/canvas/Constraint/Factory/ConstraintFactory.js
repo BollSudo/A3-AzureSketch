@@ -55,6 +55,12 @@ import EqualSizeStrategyRectRect from "../Strategy/Dimension/EqualSize/EqualSize
 import EqualSizeStrategyRectElli from "../Strategy/Dimension/EqualSize/EqualSizeStrategyRectElli";
 import EqualSizeStrategyElliRect from "../Strategy/Dimension/EqualSize/EqualSizeStrategyElliRect";
 import EqualSizeStrategyElliElli from "../Strategy/Dimension/EqualSize/EqualSizeStrategyElliElli";
+import DistanceStrategy from "../Strategy/Distance/DistanceStrategy";
+import DistanceStrategyRectRect from "../Strategy/Distance/DistanceStrategyRectRect";
+import DistanceStrategyRectElli from "../Strategy/Distance/DistanceStrategyRectElli";
+import DistanceStrategyElliRect from "../Strategy/Distance/DistanceStrategyElliRect";
+import DistanceStrategyElliElli from "../Strategy/Distance/DistanceStrategyElliElli";
+/**
 /**
  * Classe centralizing constraint creation and binding logic
  */
@@ -71,6 +77,7 @@ class ConstraintFactory {
         [ConstraintType.DIMENSION.constraints.EQUAL_WIDTH]: EqualWidthStrategy,
         [ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT]: EqualHeightStrategy,
         [ConstraintType.DIMENSION.constraints.EQUAL_SIZE]: EqualSizeStrategy,
+        [ConstraintType.DISTANCE.constraints.DISTANCE]: DistanceStrategy,
     };
 
     static specificStrategies = {
@@ -121,13 +128,18 @@ class ConstraintFactory {
             'Rect-Ellipse':    EqualHeightStrategyRectElli,
             'Ellipse-Rect':    EqualHeightStrategyElliRect,
             'Ellipse-Ellipse': EqualHeightStrategyElliElli,
-        },*/
         },
         [ConstraintType.DIMENSION.constraints.EQUAL_SIZE]: {
             'Rect-Rect':       EqualSizeStrategyRectRect,
             'Rect-Ellipse':    EqualSizeStrategyRectElli,
             'Ellipse-Rect':    EqualSizeStrategyElliRect,
             'Ellipse-Ellipse': EqualSizeStrategyElliElli,
+        },
+        [ConstraintType.DISTANCE.constraints.DISTANCE]: {
+            'Rect-Rect':       DistanceStrategyRectRect,
+            'Rect-Ellipse':    DistanceStrategyRectElli,
+            'Ellipse-Rect':    DistanceStrategyElliRect,
+            'Ellipse-Ellipse': DistanceStrategyElliElli,
         },
     };
 
