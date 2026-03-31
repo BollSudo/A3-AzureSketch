@@ -20,9 +20,16 @@ const ConstraintType = {
          name: 'Dimension',
          constraints: {
              EQUAL_WIDTH: 'equal_width',
-           //  EQUAL_HEIGHT: 'equal_height',
+             EQUAL_HEIGHT: 'equal_height',
+             EQUAL_SIZE: 'equal_size',
          }
      },
+    DISTANCE: {
+        name: 'Distance',
+        constraints: {
+            DISTANCE: 'distance',
+        }
+    },
     CONNECTOR: {
         name: 'Connecteur',
         constraints: {
