@@ -296,6 +296,29 @@ class ConstraintManager {
         return visitedConstraints;
     }
 
+    enforceAlgorithm() {
+
+    }
+
+    /**
+     * Checks if there exists a valid r-method to satisfy a constraint
+     * Error condition 1: No-method (no method available)
+     * @param {string} constraintId
+     * @param {Variable} triggerVariable - Variable that triggers the search for r-method
+     * @returns {Solver|null} The selected solver or null if none exists
+     */
+    findValidSolver(constraintId, triggerVariable) {
+        const constraint = this.constraints.get(constraintId);
+        if (!constraint) return null;
+
+        const mfr = constraint.MFR.get(triggerVariable.id);
+        if (!mfr || mfr.length === 0) {
+            return null;
+        }
+
+        return mfr[0];
+    }
+
     /**
      * Build the dependency graph of constraints (DAG).
      * Note: each constraint must have a chosen solver
