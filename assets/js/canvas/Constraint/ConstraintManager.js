@@ -333,12 +333,27 @@ class ConstraintManager {
 
             for (const outputVar of existingSolver.outputs) {
                 if (solverOutputVarIds.has(outputVar.id)) {
-                    return true;  // Conflict detected
+                    return true;
                 }
             }
         }
-
         return false;
+    }
+
+    /**
+     * Checks if there is a contradictory rule
+     * Error condition 3: Contradictory rules
+     * Two different r-methods cannot satisfy the same constraint
+     * @param {string} constraintId
+     * @param {Solver} solver
+     * @param {Map<string, Solver>} mnew Map of existing selections
+     * @returns {boolean} true if contradiction detected, false otherwise
+     */
+    hasContradictoryRule(constraintId, solver, mnew) {
+        if (!mnew.has(constraintId)) return false;
+
+        const existingSolver = mnew.get(constraintId);
+        return existingSolver !== solver;
     }
 
     /**
