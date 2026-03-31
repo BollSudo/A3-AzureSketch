@@ -95,8 +95,8 @@ const svgConstraintIconInjectors = {
         path.setAttribute('d',
             'M3 4 L21 4 L21 9 L3 9 Z ' +
             'M3 15 L21 15 L21 20 L3 20 Z ' +
-            'M7 11 L17 11 ' +
-            'M7 13 L17 13'
+            'M10 11 L14 11 ' +
+            'M10 13 L14 13'
         );
         path.setAttribute('fill', 'none');
         path.setAttribute('stroke', 'currentColor');
@@ -108,10 +108,44 @@ const svgConstraintIconInjectors = {
     [ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT]: (svgTag) => {
         const path = document.createElementNS(SVG_NS, 'path');
         path.setAttribute('d',
-            'M3 3 L10 3 L10 21 L3 21 Z ' +  // rectangle gauche
-            'M14 3 L21 3 L21 21 L14 21 Z ' + // rectangle droit (même hauteur)
-            'M11 9 L13 9 ' +                 // trait haut du signe =
-            'M11 15 L13 15'                  // trait bas du signe =
+            'M3 3 L8 3 L8 21 L3 21 Z ' +    // rectangle gauche
+            'M16 3 L21 3 L21 21 L16 21 Z ' + // rectangle droit
+            'M11 9 L11 15 ' +                // premier trait vertical du =
+            'M13 9 L13 15'                   // deuxième trait vertical du =
+        );
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        svgTag.appendChild(path);
+    },
+    [ConstraintType.DIMENSION.constraints.EQUAL_SIZE]: (svgTag) => {
+        const path = document.createElementNS(SVG_NS, 'path');
+            path.setAttribute('d',
+                'M4 2 L4 20 ' +
+                'M2 4 L4 2 L6 4 ' +
+                'M4 20 L22 20 ' +
+                'M20 18 L22 20 L20 22 ' +
+                'M9 6 L18 6 L18 16 L9 16 Z'
+            );
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        svgTag.appendChild(path);
+    },
+    [ConstraintType.DISTANCE.constraints.DISTANCE]: (svgTag) => {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d',
+            'M3 3 L9 3 L9 9 L3 9 Z ' +
+            'M15 15 L21 15 L21 21 L15 21 Z ' +
+            'M9 9 L15 15 ' +
+            'M9 9 L11 8 ' +
+            'M9 9 L10 11 ' +
+            'M15 15 L13 16 ' +
+            'M15 15 L14 13'
         );
         path.setAttribute('fill', 'none');
         path.setAttribute('stroke', 'currentColor');
