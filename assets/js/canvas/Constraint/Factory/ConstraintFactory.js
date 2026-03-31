@@ -49,9 +49,12 @@ import EqualHeightStrategy from "../Strategy/Dimension/EqualHeight/EqualHeightSt
 import EqualHeightStrategyRectRect from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyRectRect";
 import EqualHeightStrategyRectElli from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyRectElli";
 import EqualHeightStrategyElliRect from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyElliRect";
-import EqualHeightStrategyElliElli from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyElliElli";*/
-
 import EqualHeightStrategyElliElli from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyElliElli";
+import EqualSizeStrategy from "../Strategy/Dimension/EqualSize/EqualSizeStrategy";
+import EqualSizeStrategyRectRect from "../Strategy/Dimension/EqualSize/EqualSizeStrategyRectRect";
+import EqualSizeStrategyRectElli from "../Strategy/Dimension/EqualSize/EqualSizeStrategyRectElli";
+import EqualSizeStrategyElliRect from "../Strategy/Dimension/EqualSize/EqualSizeStrategyElliRect";
+import EqualSizeStrategyElliElli from "../Strategy/Dimension/EqualSize/EqualSizeStrategyElliElli";
 /**
  * Classe centralizing constraint creation and binding logic
  */
@@ -66,9 +69,8 @@ class ConstraintFactory {
         [ConstraintType.CONNECTOR.constraints.LINE_CONNECTOR]: LineConnectorStrategy,
         [ConstraintType.CENTERING.constraints.CENTERING_BOTH]: CenteringBothStrategy,
         [ConstraintType.DIMENSION.constraints.EQUAL_WIDTH]: EqualWidthStrategy,
-      //  [ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT]: EqualHeightStrategy,
-
         [ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT]: EqualHeightStrategy,
+        [ConstraintType.DIMENSION.constraints.EQUAL_SIZE]: EqualSizeStrategy,
     };
 
     static specificStrategies = {
@@ -120,6 +122,13 @@ class ConstraintFactory {
             'Ellipse-Rect':    EqualHeightStrategyElliRect,
             'Ellipse-Ellipse': EqualHeightStrategyElliElli,
         },*/
+        },
+        [ConstraintType.DIMENSION.constraints.EQUAL_SIZE]: {
+            'Rect-Rect':       EqualSizeStrategyRectRect,
+            'Rect-Ellipse':    EqualSizeStrategyRectElli,
+            'Ellipse-Rect':    EqualSizeStrategyElliRect,
+            'Ellipse-Ellipse': EqualSizeStrategyElliElli,
+        },
     };
 
     /**
