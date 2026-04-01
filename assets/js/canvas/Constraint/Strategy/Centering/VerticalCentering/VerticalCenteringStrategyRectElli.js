@@ -19,6 +19,11 @@ export default class VerticalCenteringStrategyRectElli extends VerticalCentering
             ellipseX.setValue(rectangleX.value + rectangleWidth.value / 2);
         });
 
+        // Define MFRs
+        constraint.addMFR(ellipseX, verticalCenteringRectYSolver)
+        constraint.addMFR(rectangleX, verticalCenteringElliYSolver)
+        constraint.addMFR(rectangleWidth, verticalCenteringElliYSolver)
+
         constraint.solvers = [verticalCenteringElliYSolver, verticalCenteringRectYSolver];
         cm.registerConstraint(constraint);
         cm.link(rectangleX.id, constraint.id);

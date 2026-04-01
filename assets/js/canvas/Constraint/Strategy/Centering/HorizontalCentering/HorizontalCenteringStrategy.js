@@ -2,9 +2,9 @@ import Constraint from "../../../Constraint.js";
 import ConstraintType from "../../../Enums/ConstraintType";
 import ConstraintGroup from "../../../Enums/ConstraintGroup";
 import TriggerType from "../../../Enums/TriggerType";
-import AbstractTwoShapesConstraintStartegy from "../../AbstractTwoShapesConstraintStartegy";
+import AbstractTwoShapesConstraintStrategy from "../../AbstractTwoShapesConstraintStrategy";
 
-export default class HorizontalCenteringStrategy extends AbstractTwoShapesConstraintStartegy {
+export default class HorizontalCenteringStrategy extends AbstractTwoShapesConstraintStrategy {
     _create(shapeOne, shapeTwo) {
         const type = ConstraintType.CENTERING.constraints.HORIZONTAL_CENTERING;
         const shapeOneId = shapeOne.id();

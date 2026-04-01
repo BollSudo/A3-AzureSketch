@@ -20,6 +20,12 @@ export default class AlignYTopStrategyElliElli extends AlignYTopStrategy {
             ellipseY2.setValue(ellipseY1.value - ellipseRadiusY1.value + ellipseRadiusY2.value);
         });
 
+        // Define MFRs
+        constraint.addMFR(ellipseY1, alignY2TopSolver)
+        constraint.addMFR(ellipseRadiusY1, alignY2TopSolver)
+        constraint.addMFR(ellipseY2, alignY1TopSolver)
+        constraint.addMFR(ellipseRadiusY2, alignY1TopSolver)
+
         constraint.solvers = [alignY2TopSolver, alignY1TopSolver];
         cm.registerConstraint(constraint);
         cm.link(ellipseY1.id, constraint.id);

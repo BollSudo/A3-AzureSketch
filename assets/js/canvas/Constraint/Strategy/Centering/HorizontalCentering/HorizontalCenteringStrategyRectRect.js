@@ -20,6 +20,12 @@ export default class HorizontalCenteringStrategyRectRect extends HorizontalCente
             rectangleY2.setValue((rectangleY1.value + rectangleHeight1.value / 2) - rectangleHeight2.value / 2);
         });
 
+        // Define MFRs
+        constraint.addMFR(rectangleY1, horizontalCenteringY2Solver)
+        constraint.addMFR(rectangleHeight1, horizontalCenteringY2Solver)
+        constraint.addMFR(rectangleY2, horizontalCenteringY1Solver)
+        constraint.addMFR(rectangleHeight2, horizontalCenteringY1Solver)
+
         constraint.solvers = [horizontalCenteringY2Solver, horizontalCenteringY1Solver];
         cm.registerConstraint(constraint);
         cm.link(rectangleY1.id, constraint.id);
