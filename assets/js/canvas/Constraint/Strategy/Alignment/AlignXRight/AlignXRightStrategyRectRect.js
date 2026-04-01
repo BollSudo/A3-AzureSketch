@@ -20,6 +20,12 @@ export default class AlignXRightStrategyRectRect extends AlignXRightStrategy {
             rectangleX2.setValue(rectangleX1.value + rectangleWidth1.value - rectangleWidth2.value);
         });
 
+        // Define MFR
+        constraint.addMFR(rectangleX1, alignX2RightSolver)
+        constraint.addMFR(rectangleWidth1, alignX2RightSolver)
+        constraint.addMFR(rectangleX2, alignX1RightSolver)
+        constraint.addMFR(rectangleWidth2, alignX1RightSolver)
+
         constraint.solvers = [alignX2RightSolver, alignX1RightSolver];
         cm.registerConstraint(constraint);
         cm.link(rectangleX1.id, constraint.id);

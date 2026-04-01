@@ -31,7 +31,7 @@ export default class BinderRectElli {
 
         const solver = new Solver(
             "rect-elli-to-line",
-            [x1, y1, width1, height1, cx2, cy2, rx2, rx2],
+            [x1, y1, width1, height1, cx2, cy2, rx2, ry2],
             [points],
             () => {
                 const p = [...points.value];
@@ -62,6 +62,11 @@ export default class BinderRectElli {
                 points.setValue(p);
             }
         );
+
+        // Define MFRs
+        for (const input of solver.inputs) {
+            constraint.addMFR(input, solver)
+        }
 
         constraint.solvers = [solver];
         cm.registerConstraint(constraint);

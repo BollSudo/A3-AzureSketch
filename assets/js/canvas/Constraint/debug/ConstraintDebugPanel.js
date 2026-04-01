@@ -1,6 +1,8 @@
 import PanelTemplate from "./template/PanelTemplate";
 import ConstraintItemTemplate from "./template/ConstraintItemTemplate";
 
+export let isDebuggingRMethod = false;
+
 export class ConstraintDebugPanel {
 
     /**
@@ -17,6 +19,8 @@ export class ConstraintDebugPanel {
         this.refreshBtn = document.getElementById('cd-btn-refresh');
         this.toggleBtn = document.getElementById('cd-btn-toggle');
         this.contentArea = document.getElementById('cd-content');
+        this.activateCheckbox = document.getElementById('debug-checkbox');
+        this.activateCheckbox.checked = isDebuggingRMethod;
 
         this.originalStyles = new Map(); // Store styles for highlighting
         this.isCollapsed = false;
@@ -39,6 +43,7 @@ export class ConstraintDebugPanel {
      * Binds event listeners
      */
     initListeners() {
+        this.activateCheckbox.addEventListener('change', (e) => isDebuggingRMethod = e.target.checked)
         this.refreshBtn.addEventListener('click', () => this.render());
 
         this.listContainer.addEventListener('change', (e) => {

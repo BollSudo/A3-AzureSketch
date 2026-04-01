@@ -1,5 +1,8 @@
 {% extends 'base.html.twig' %}
 {% block title %}Inscription{% endblock %}
+{% block javascripts %}
+    {{ encore_entry_script_tags('localToRemote') }}
+{% endblock %}
 {% block main %}
     <div class="page-auth">
         <div class="form-panel w-full max-w-md">
@@ -26,6 +29,9 @@
                     'attr': {'class': 'form-input file:mr-4 file:py-1 file:px-4 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200', 'accept': 'image/png, image/jpeg'}
                 }) }}
                 <p class="form-helper">PNG ou JPEG, taille maximale 2&nbsp;Mo.</p>
+            </div>
+            <div>
+                {{ form_widget(formulaireInscription.localJsonCanvasData) }}
             </div>
             <div>
             {{ form_widget(formulaireInscription.submit, {'label': "S'inscrire", 'attr': {'class': 'btn-primary w-full justify-center'}}) }}

@@ -19,9 +19,10 @@ class DrawingHandler {
             canvasState.layer.add(canvasState.currentShape);
         }
         const currentPos = canvasState.getTransformedPointerPosition();
+        const shiftKey = e.evt?.shiftKey ?? false;
         const ShapeStrategyClass = ShapeFactory.strategies[canvasState.activeShapeTool];
         if (!ShapeStrategyClass) return;
-        new ShapeStrategyClass().update(canvasState.currentShape, canvasState.startPosition, currentPos);
+        new ShapeStrategyClass().update(canvasState.currentShape, canvasState.startPosition, currentPos, shiftKey);
     }
 
     finishDrawing(e) {

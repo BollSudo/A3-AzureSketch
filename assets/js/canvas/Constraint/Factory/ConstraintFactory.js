@@ -39,7 +39,6 @@ import VerticalCenteringStrategyElliRect
 import VerticalCenteringStrategyElliElli
     from "../Strategy/Centering/VerticalCentering/VerticalCenteringStrategyElliElli";
 import LineConnectorStrategy from "../Strategy/Connector/Line/LineConnectorStrategy";
-import CenteringBothStrategy from "../Strategy/Centering/CenteringBoth/CenteringBothStrategy";
 import EqualWidthStrategy from "../Strategy/Dimension/EqualWidth/EqualWidthStrategy";
 import EqualWidthStrategyRectRect from "../Strategy/Dimension/EqualWidth/EqualWidthStrategyRectRect";
 import EqualWidthStrategyRectElli from "../Strategy/Dimension/EqualWidth/EqualWidthStrategyRectElli";
@@ -73,7 +72,6 @@ class ConstraintFactory {
         [ConstraintType.CENTERING.constraints.HORIZONTAL_CENTERING]: HorizontalCenteringStrategy,
         [ConstraintType.CENTERING.constraints.VERTICAL_CENTERING]: VerticalCenteringStrategy,
         [ConstraintType.CONNECTOR.constraints.LINE_CONNECTOR]: LineConnectorStrategy,
-        [ConstraintType.CENTERING.constraints.CENTERING_BOTH]: CenteringBothStrategy,
         [ConstraintType.DIMENSION.constraints.EQUAL_WIDTH]: EqualWidthStrategy,
         [ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT]: EqualHeightStrategy,
         [ConstraintType.DIMENSION.constraints.EQUAL_SIZE]: EqualSizeStrategy,

@@ -20,6 +20,12 @@ export default class VerticalCenteringStrategyRectRect extends VerticalCentering
             rectangleX2.setValue((rectangleX1.value + rectangleWidth1.value / 2) - rectangleWidth2.value / 2);
         });
 
+        // Define MFRs
+        constraint.addMFR(rectangleX1, verticalCenteringX2Solver)
+        constraint.addMFR(rectangleWidth1, verticalCenteringX2Solver)
+        constraint.addMFR(rectangleX2, verticalCenteringX1Solver)
+        constraint.addMFR(rectangleWidth2, verticalCenteringX1Solver)
+
         constraint.solvers = [verticalCenteringX2Solver, verticalCenteringX1Solver];
         cm.registerConstraint(constraint);
         cm.link(rectangleX1.id, constraint.id);

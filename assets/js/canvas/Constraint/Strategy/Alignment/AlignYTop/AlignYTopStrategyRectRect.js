@@ -14,6 +14,10 @@ export default class AlignYTopStrategyRectRect extends AlignYTopStrategy {
         const alignY1TopSolver = new Solver("alignY1TopSolver", [rectangleY2], [rectangleY1], () => {rectangleY1.setValue(rectangleY2.value);});
         const alignY2TopSolver = new Solver("alignY2TopSolver", [rectangleY1], [rectangleY2], () => {rectangleY2.setValue(rectangleY1.value);});
 
+        // Define MFRs
+        constraint.addMFR(rectangleY1, alignY2TopSolver)
+        constraint.addMFR(rectangleY2, alignY1TopSolver)
+
         constraint.solvers = [alignY2TopSolver, alignY1TopSolver];
         cm.registerConstraint(constraint);
         cm.link(rectangleY1.id, constraint.id);

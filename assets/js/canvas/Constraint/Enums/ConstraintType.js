@@ -38,4 +38,14 @@ const ConstraintType = {
     },
 }
 
+/**
+ * Registry for constraintType that is formed of other elementary constraints
+ */
+export const CompositeConstraintType = {
+    [ConstraintType.CENTERING.constraints.CENTERING_BOTH] : [
+        ConstraintType.CENTERING.constraints.HORIZONTAL_CENTERING,
+        ConstraintType.CENTERING.constraints.VERTICAL_CENTERING
+    ]
+}
+
 export default ConstraintType;

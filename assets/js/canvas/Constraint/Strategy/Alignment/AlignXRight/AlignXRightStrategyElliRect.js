@@ -21,6 +21,12 @@ export default class AlignXRightStrategyElliRect extends AlignXRightStrategy {
             ellipseX.setValue(rectangleX.value + rectangleWidth.value - ellipseRadiusX.value);
         });
 
+        // Define MFR
+        constraint.addMFR(ellipseX, alignRectXRightSolver)
+        constraint.addMFR(ellipseRadiusX, alignRectXRightSolver)
+        constraint.addMFR(rectangleX, alignElliXRightSolver)
+        constraint.addMFR(rectangleWidth, alignElliXRightSolver)
+
         constraint.solvers = [alignRectXRightSolver, alignElliXRightSolver];
         cm.registerConstraint(constraint);
         cm.link(ellipseX.id, constraint.id);

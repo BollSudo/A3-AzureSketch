@@ -5,6 +5,9 @@
 {% endblock %}
 {% block javascripts %}
     {{ encore_entry_script_tags('canvas') }}
+    <script type="text/javascript">
+        const userIsConnected = {{ app.user ? "true" : "false" }};
+    </script>
 {% endblock %}
 {% block main %}
     <div class="flex items-center justify-center h-screen m-3">

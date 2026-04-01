@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Entity\Utilisateur;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -45,6 +44,22 @@ final class DessinController extends AbstractController
     #[Route('/dessins/{id}', name: 'afficherDessin', methods: ['GET'])]
     public function afficherDessin(Dessin $dessin): Response
     {
+        return $this->render('canvas/canvas.html.twig', [
+            'dessin' => $dessin,
+        ]);
+    }
+
+    #[Route('/dessin', name: 'afficherDessinNonConnecte', methods: ['GET'])]
+    public function afficherDessinNonConnecte(): Response
+    {
+        if ($this->getUser() !== null) {
+            return $this->redirectToRoute('pageDessins', ['login' => $this->getUser()->getLogin()]);
+        }
+
+        $dessin = new Dessin();
+        $dessin->setTitre('Mode non connecté');
+        $dessin->setDateCreation(new \DateTime());
+
         return $this->render('canvas/canvas.html.twig', [
             'dessin' => $dessin,
         ]);

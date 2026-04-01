@@ -20,6 +20,11 @@ export default class AlignXLeftStrategyRectElli extends AlignXLeftStrategy {
             ellipseX.setValue(rectangleX.value + ellipseRadiusX.value);
         });
 
+        // Define MFR
+        constraint.addMFR(ellipseX, alignRectXLeftSolver);
+        constraint.addMFR(ellipseRadiusX, alignRectXLeftSolver);
+        constraint.addMFR(rectangleX, alignElliXLeftSolver);
+
         constraint.solvers = [alignElliXLeftSolver, alignRectXLeftSolver];
         cm.registerConstraint(constraint);
         cm.link(rectangleX.id, constraint.id);

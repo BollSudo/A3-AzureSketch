@@ -1,3 +1,5 @@
+import {STORAGE_KEYS} from "./canvas/Canvas/constants/storageKeys";
+
 async function supprimerDessin(event) {
   //Les "headers" de la requête : on indique le type de données qu'on envoie
   const headers = new Headers();
@@ -29,6 +31,7 @@ async function supprimerDessin(event) {
   }
 }
 
+localStorage.removeItem(STORAGE_KEYS.CANVAS)
 const buttons = document.getElementsByClassName("delete-dessin");
 Array.from(buttons).forEach(function (button) {
   button.addEventListener("click", supprimerDessin);

@@ -20,6 +20,12 @@ export default class AlignYBottomStrategyElliElli extends AlignYBottomStrategy {
             ellipseY2.setValue(ellipseY1.value + ellipseRadiusY1.value - ellipseRadiusY2.value);
         });
 
+        // Define MFRs
+        constraint.addMFR(ellipseY1, alignY2BottomSolver)
+        constraint.addMFR(ellipseRadiusY1, alignY2BottomSolver)
+        constraint.addMFR(ellipseY2, alignY1BottomSolver)
+        constraint.addMFR(ellipseRadiusY2, alignY1BottomSolver)
+
         constraint.solvers = [alignY2BottomSolver, alignY1BottomSolver];
         cm.registerConstraint(constraint);
         cm.link(ellipseY1.id, constraint.id);
