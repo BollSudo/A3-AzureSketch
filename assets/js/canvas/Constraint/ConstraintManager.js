@@ -269,6 +269,11 @@ class ConstraintManager {
         return !this.isAcyclicMethodGraph(methodSelections);
     }
 
+    /**
+     * Checks whether a given set of method selections forms an acyclic directed method graph.
+     * @param {Map<string, object>} methodSelections Map of constraintId → solver.
+     * @returns {boolean} true if the method graph is acyclic, false if it contains a cycle
+     */
     isAcyclicMethodGraph(methodSelections) {
         const constraintIds = new Set(methodSelections.keys());
         if (constraintIds.size <= 1) return true;
