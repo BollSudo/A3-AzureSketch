@@ -2,9 +2,9 @@ import Constraint from "../../Constraint.js";
 import ConstraintType from "../../Enums/ConstraintType";
 import ConstraintGroup from "../../Enums/ConstraintGroup";
 import TriggerType from "../../Enums/TriggerType";
-import AbstractTwoShapesConstraintStartegy from "../AbstractTwoShapesConstraintStartegy";
+import AbstractTwoShapesConstraintStrategy from "../AbstractTwoShapesConstraintStrategy";
 
-export default class DistanceStrategy extends AbstractTwoShapesConstraintStartegy {
+export default class DistanceStrategy extends AbstractTwoShapesConstraintStrategy {
     _create(shapeOne, shapeTwo) {
         const type = ConstraintType.DISTANCE.constraints.DISTANCE;
         const shapeOneId = shapeOne.id();

@@ -2,9 +2,9 @@ import Constraint from "../../../Constraint.js";
 import ConstraintType from "../../../Enums/ConstraintType";
 import ConstraintGroup from "../../../Enums/ConstraintGroup";
 import TriggerType from "../../../Enums/TriggerType";
-import AbstractTwoShapesConstraintStartegy from "../../AbstractTwoShapesConstraintStartegy";
+import AbstractTwoShapesConstraintStrategy from "../../AbstractTwoShapesConstraintStrategy";
 
-export default class EqualWidthStrategy extends AbstractTwoShapesConstraintStartegy {
+export default class EqualWidthStrategy extends AbstractTwoShapesConstraintStrategy {
     _create(shapeOne, shapeTwo) {
         const type = ConstraintType.DIMENSION.constraints.EQUAL_WIDTH;
         const shapeOneId = shapeOne.id();
