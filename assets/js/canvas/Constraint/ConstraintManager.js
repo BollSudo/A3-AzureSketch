@@ -318,23 +318,94 @@ class ConstraintManager {
         return visitedConstraints;
     }
 
-    enforceAlgorithm() {
+    /**
+     * Enforces the constraint satisfaction algorithm by selecting valid r-methods
+     * for all linked constraints while respecting MFR rules and avoiding conflicts.
+     *
+     * Adapted from pseudo-code:
+     * function Enforce (minit: a method, in-out G: method graph, L: set of rules): boolean
+     *
+     * Error conditions checked:
+     * 1. No-method: No r-method available for a constraint
+     * 2. Variable conflict: Two r-methods cannot produce the same output variable
+     * 3. Contradictory rules: Two different r-methods cannot satisfy the same constraint
+     * 4. Cycle: The selected r-methods must not form a cycle
+     *
+     * @param {Variable} changedVar The variable that triggered the constraint solving
+     * @returns {Map<string, Solver>} Map of constraintId -> selected Solver, or null if enforce fails
+     */
+    enforce(changedVar) {
+        const initialConstraintIds = this.variableToConstraints.get(changedVar.id) || new Set();
+        let minit = null;
+        let initialCId = null;
 
+        for (const cId of initialConstraintIds) {
+            const c = this.constraints.get(cId);
+            if (c) {
+                minit = c.MFR.get(changedVar.id);
+                if (minit) {
+                    initialCId = cId;
+                    break;
+                }
+            }
+        }
+
+        if (!minit) return new Map();
+
+        const M = [minit];
+        const Mnew = new Map();
+
+        const solverToConstraintId = new Map();
+        this.constraints.forEach((c, id) => {
+            c.solvers.forEach(s => solverToConstraintId.set(s, id));
+        });
+
+        while (M.length > 0) {
+            const m = M.shift();
+            const cId = solverToConstraintId.get(m);
+
+            if (!cId) return null;
+
+            if (!m ||
+                this.hasVariableConflict(m, Mnew) ||
+                this.hasContradictoryRule(cId, m, Mnew)) return null;
+
+            if (!Mnew.has(cId)) {
+                Mnew.set(cId, m);
+
+                for (const vi of m.outputs) {
+                    const connectedCIds = this.variableToConstraints.get(vi.id) || new Set();
+
+                    for (const ciId of connectedCIds) {
+                        if (ciId === cId) continue;
+
+                        const ci = this.constraints.get(ciId);
+                        if (!ci) continue;
+
+                        const mi = ci.MFR.get(vi.id);
+                        if (!mi) return null;
+
+                        M.push(mi);
+                    }
+                }
+            }
+        }
+
+        return this.hasCycle(Mnew) ? null : Mnew;
     }
 
     /**
-     * Checks if there exists a valid r-method to satisfy a constraint
-     * Error condition 1: No-method (no method available)
+     * Checks if there is a no-method error.
      * @param {string} constraintId
-     * @param {Variable} triggerVariable - Variable that triggers the search for r-method
-     * @returns {boolean} true if a vaild r-method exists, false otherwise
+     * @param {Variable} inputVar
+     * @returns {boolean} true if no method available, false otherwise
      */
-    findValidSolver(constraintId, triggerVariable) {
+    hasNoMethod(constraintId, inputVar) {
         const constraint = this.constraints.get(constraintId);
-        if (!constraint) return false;
+        if (!constraint) return true;
 
-        const mfr = constraint.MFR.get(triggerVariable.id);
-        return mfr && mfr.length > 0;
+        const mfr = constraint.MFR.get(inputVar.id);
+        return !mfr;
     }
 
     /**
