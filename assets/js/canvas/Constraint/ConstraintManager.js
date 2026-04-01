@@ -257,70 +257,27 @@ class ConstraintManager {
      * @returns {boolean} true if a cycle is detected, false otherwise
      */
     hasCycle() {
-        const methodSelections = new Map();
+        const activeConstraints = new Set();
         for (const [cId, constraint] of this.constraints) {
-            const solver = constraint.getActiveRMethod();
-            if (solver) {
-                methodSelections.set(cId, solver);
+            if (constraint.getActiveRMethod()) {
+                activeConstraints.add(cId);
             }
         }
+        if (activeConstraints.size <= 1) return false;
+        const { constraints, edges, indegree } = this.buildConstraintGraph(activeConstraints);
 
-        if (methodSelections.size === 0) return false;
-        return !this.isAcyclicMethodGraph(methodSelections);
-    }
-
-    /**
-     * Checks whether a given set of method selections forms an acyclic directed method graph.
-     * @param {Map<string, object>} methodSelections Map of constraintId → solver.
-     * @returns {boolean} true if the method graph is acyclic, false if it contains a cycle
-     */
-    isAcyclicMethodGraph(methodSelections) {
-        const constraintIds = new Set(methodSelections.keys());
-        if (constraintIds.size <= 1) return true;
-
-        const edges = new Map();
-        const indegree = new Map();
-
-        for (const cId of constraintIds) {
-            edges.set(cId, new Set());
-            indegree.set(cId, 0);
-        }
-
-        for (const [cId, solver] of methodSelections) {
-            if (!solver || !solver.outputs) continue;
-            for (const outputVar of solver.outputs) {
-                const dependents = this.variableToConstraints.get(outputVar.id) || new Set();
-                for (const depCId of dependents) {
-                    if (depCId === cId || !constraintIds.has(depCId)) continue;
-                    if (!edges.get(cId).has(depCId)) {
-                        edges.get(cId).add(depCId);
-                        indegree.set(depCId, indegree.get(depCId) + 1);
-                    }
-                }
-            }
-        }
-
-        // Kahn's algorithm
-        const queue = [];
-        for (const cId of constraintIds) {
-            if (indegree.get(cId) === 0) {
-                queue.push(cId);
-            }
-        }
-
-        let processedCount = 0;
+        // We can't use topologicalOrder because we don't want side effect
+        const queue = [...[...constraints].filter(id => indegree.get(id) === 0)];
+        let count = 0;
         while (queue.length > 0) {
             const cId = queue.shift();
-            processedCount++;
+            count++;
             for (const next of edges.get(cId)) {
-                const newDegree = indegree.get(next) - 1;
-                indegree.set(next, newDegree);
-                if (newDegree === 0) {
-                    queue.push(next);
-                }
+                indegree.set(next, indegree.get(next) - 1);
+                if (indegree.get(next) === 0) queue.push(next);
             }
         }
-        return processedCount === constraintIds.size;
+        return count !== constraints.size;
     }
 
     /**
