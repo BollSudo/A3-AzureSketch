@@ -6,8 +6,8 @@ export default class EqualHeightStrategyRectRect extends EqualHeightStrategy {
     _bind(constraint, shapeOne, shapeTwo) {
         const cm = constraintManager;
 
-        const height1 = cm.bindProperty(shapeOne, "height", constraint.triggers);
-        const height2 = cm.bindProperty(shapeTwo, "height", []);
+        const height1 = cm.bindProperty(shapeOne, "height");
+        const height2 = cm.bindProperty(shapeTwo, "height");
 
         const syncHeight2Solver = new Solver("equalHeight2RRSolver", [height1], [height2], () => {
             height2.setValue(height1.value);

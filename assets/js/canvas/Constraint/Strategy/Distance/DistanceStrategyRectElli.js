@@ -6,12 +6,12 @@ export default class DistanceStrategyRectElli extends DistanceStrategy {
     _bind(constraint, shapeOne, shapeTwo) {
         const cm = constraintManager;
 
-        const x1 = cm.bindProperty(shapeOne, "x",      constraint.triggers);
-        const y1 = cm.bindProperty(shapeOne, "y",      constraint.triggers);
-        const w1 = cm.bindProperty(shapeOne, "width",  constraint.triggers);
-        const h1 = cm.bindProperty(shapeOne, "height", constraint.triggers);
-        const x2 = cm.bindProperty(shapeTwo, "x",      constraint.triggers);
-        const y2 = cm.bindProperty(shapeTwo, "y",      constraint.triggers);
+        const x1 = cm.bindProperty(shapeOne, "x");
+        const y1 = cm.bindProperty(shapeOne, "y");
+        const w1 = cm.bindProperty(shapeOne, "width");
+        const h1 = cm.bindProperty(shapeOne, "height");
+        const x2 = cm.bindProperty(shapeTwo, "x");
+        const y2 = cm.bindProperty(shapeTwo, "y");
 
         const cx1 = x1.value + w1.value / 2;
         const cy1 = y1.value + h1.value / 2;

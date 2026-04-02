@@ -7,10 +7,10 @@ export default class AlignYBottomStrategyRectElli extends AlignYBottomStrategy {
         const cm = constraintManager;
 
         // shapeOne = Rectangle, shapeTwo = Ellipse
-        const rectangleY = cm.bindProperty(shapeOne, "y", constraint.triggers);
-        const rectangleHeight = cm.bindProperty(shapeOne, "height", constraint.triggers);
-        const ellipseY = cm.bindProperty(shapeTwo, "y", constraint.triggers);
-        const ellipseRadiusY = cm.bindProperty(shapeTwo, "radiusY", constraint.triggers);
+        const rectangleY = cm.bindProperty(shapeOne, "y");
+        const rectangleHeight = cm.bindProperty(shapeOne, "height");
+        const ellipseY = cm.bindProperty(shapeTwo, "y");
+        const ellipseRadiusY = cm.bindProperty(shapeTwo, "radiusY");
 
         // Define solvers
         const alignRectYBottomSolver = new Solver("alignRectYBottomSolver", [ellipseY, ellipseRadiusY, rectangleHeight], [rectangleY], () => {

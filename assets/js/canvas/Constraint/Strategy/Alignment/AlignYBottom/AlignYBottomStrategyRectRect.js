@@ -7,10 +7,10 @@ export default class AlignYBottomStrategyRectRect extends AlignYBottomStrategy {
         const cm = constraintManager;
 
         // Bind variables
-        const rectangleY1 = cm.bindProperty(shapeOne, "y", constraint.triggers);
-        const rectangleHeight1 = cm.bindProperty(shapeOne, "height", constraint.triggers);
-        const rectangleY2 = cm.bindProperty(shapeTwo, "y", constraint.triggers);
-        const rectangleHeight2 = cm.bindProperty(shapeTwo, "height", constraint.triggers);
+        const rectangleY1 = cm.bindProperty(shapeOne, "y");
+        const rectangleHeight1 = cm.bindProperty(shapeOne, "height");
+        const rectangleY2 = cm.bindProperty(shapeTwo, "y");
+        const rectangleHeight2 = cm.bindProperty(shapeTwo, "height");
 
         // Define solvers
         const alignY1BottomSolver = new Solver("alignY1BottomSolver", [rectangleY2, rectangleHeight2, rectangleHeight1], [rectangleY1], () => {

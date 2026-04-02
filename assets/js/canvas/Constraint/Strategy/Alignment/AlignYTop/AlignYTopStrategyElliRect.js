@@ -7,9 +7,9 @@ export default class AlignYTopStrategyElliRect extends AlignYTopStrategy {
         const cm = constraintManager;
 
         // shapeOne = Rectangle, shapeTwo = Ellipse
-        const ellipseY = cm.bindProperty(shapeOne, "y", constraint.triggers);
-        const ellipseRadiusY = cm.bindProperty(shapeOne, "radiusY", constraint.triggers);
-        const rectangleY = cm.bindProperty(shapeTwo, "y", constraint.triggers);
+        const ellipseY = cm.bindProperty(shapeOne, "y");
+        const ellipseRadiusY = cm.bindProperty(shapeOne, "radiusY");
+        const rectangleY = cm.bindProperty(shapeTwo, "y");
         
         // Define solvers
         const alignRectYTopSolver = new Solver("alignRectYTopSolver", [ellipseY, ellipseRadiusY], [rectangleY], () => {

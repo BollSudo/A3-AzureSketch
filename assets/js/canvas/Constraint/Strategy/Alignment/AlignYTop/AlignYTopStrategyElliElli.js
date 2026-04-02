@@ -7,10 +7,10 @@ export default class AlignYTopStrategyElliElli extends AlignYTopStrategy {
         const cm = constraintManager;
 
         // Bind variables
-        const ellipseY1 = cm.bindProperty(shapeOne, "y", constraint.triggers);
-        const ellipseRadiusY1 = cm.bindProperty(shapeOne, "radiusY", constraint.triggers);
-        const ellipseY2 = cm.bindProperty(shapeTwo, "y", constraint.triggers);
-        const ellipseRadiusY2 = cm.bindProperty(shapeTwo, "radiusY", constraint.triggers);
+        const ellipseY1 = cm.bindProperty(shapeOne, "y");
+        const ellipseRadiusY1 = cm.bindProperty(shapeOne, "radiusY");
+        const ellipseY2 = cm.bindProperty(shapeTwo, "y");
+        const ellipseRadiusY2 = cm.bindProperty(shapeTwo, "radiusY");
 
         // Define solvers
         const alignY1TopSolver = new Solver("alignY1TopSolver", [ellipseY2, ellipseRadiusY2, ellipseRadiusY1], [ellipseY1], () => {

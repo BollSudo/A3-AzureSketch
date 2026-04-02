@@ -6,12 +6,12 @@ export default class DistanceStrategyElliRect extends DistanceStrategy {
     _bind(constraint, shapeOne, shapeTwo) {
         const cm = constraintManager;
 
-        const x1 = cm.bindProperty(shapeOne, "x", constraint.triggers);
-        const y1 = cm.bindProperty(shapeOne, "y", constraint.triggers);
-        const x2 = cm.bindProperty(shapeTwo, "x", constraint.triggers);
-        const y2 = cm.bindProperty(shapeTwo, "y", constraint.triggers);
-        const w2 = cm.bindProperty(shapeTwo, "width", constraint.triggers);
-        const h2 = cm.bindProperty(shapeTwo, "height", constraint.triggers);
+        const x1 = cm.bindProperty(shapeOne, "x");
+        const y1 = cm.bindProperty(shapeOne, "y");
+        const x2 = cm.bindProperty(shapeTwo, "x");
+        const y2 = cm.bindProperty(shapeTwo, "y");
+        const w2 = cm.bindProperty(shapeTwo, "width");
+        const h2 = cm.bindProperty(shapeTwo, "height");
 
         const cx1 = x1.value;
         const cy1 = y1.value;

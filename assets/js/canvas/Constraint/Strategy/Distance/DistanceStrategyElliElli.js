@@ -6,10 +6,10 @@ export default class DistanceStrategyElliElli extends DistanceStrategy {
     _bind(constraint, shapeOne, shapeTwo) {
         const cm = constraintManager;
 
-        const x1 = cm.bindProperty(shapeOne, "x", constraint.triggers);
-        const y1 = cm.bindProperty(shapeOne, "y", constraint.triggers);
-        const x2 = cm.bindProperty(shapeTwo, "x", constraint.triggers);
-        const y2 = cm.bindProperty(shapeTwo, "y", constraint.triggers);
+        const x1 = cm.bindProperty(shapeOne, "x");
+        const y1 = cm.bindProperty(shapeOne, "y");
+        const x2 = cm.bindProperty(shapeTwo, "x");
+        const y2 = cm.bindProperty(shapeTwo, "y");
 
         const dx = x2.value - x1.value;
         const dy = y2.value - y1.value;

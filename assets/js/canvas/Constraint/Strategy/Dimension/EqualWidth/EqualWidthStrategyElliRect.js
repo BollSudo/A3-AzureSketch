@@ -6,8 +6,8 @@ export default class EqualWidthStrategyElliRect extends EqualWidthStrategy {
     _bind(constraint, shapeOne, shapeTwo) {
         const cm = constraintManager;
 
-        const radiusX1 = cm.bindProperty(shapeOne, "radiusX", constraint.triggers);
-        const width2   = cm.bindProperty(shapeTwo, "width",   []);
+        const radiusX1 = cm.bindProperty(shapeOne, "radiusX");
+        const width2   = cm.bindProperty(shapeTwo, "width");
 
         const syncWidthSolver = new Solver("equalWidth2ERSolver", [radiusX1], [width2], () => {
             width2.setValue(radiusX1.value * 2);

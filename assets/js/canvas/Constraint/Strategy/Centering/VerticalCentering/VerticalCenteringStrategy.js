@@ -1,7 +1,5 @@
 import Constraint from "../../../Constraint.js";
 import ConstraintType from "../../../Enums/ConstraintType";
-import ConstraintGroup from "../../../Enums/ConstraintGroup";
-import TriggerType from "../../../Enums/TriggerType";
 import AbstractTwoShapesConstraintStrategy from "../../AbstractTwoShapesConstraintStrategy";
 
 export default class VerticalCenteringStrategy extends AbstractTwoShapesConstraintStrategy {
@@ -16,8 +14,7 @@ export default class VerticalCenteringStrategy extends AbstractTwoShapesConstrai
             group: null, // TODO review
             priority: 0,
             shapeIds: [shapeOneId, shapeTwoId],
-            solvers: [],
-            triggers: [TriggerType.DRAG_MOVE, TriggerType.TRANSFORM_END]
+            solvers: []
         });
     }
 }

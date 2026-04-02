@@ -6,8 +6,8 @@ export default class EqualHeightStrategyElliElli extends EqualHeightStrategy {
     _bind(constraint, shapeOne, shapeTwo) {
         const cm = constraintManager;
 
-        const radiusY1 = cm.bindProperty(shapeOne, "radiusY", constraint.triggers);
-        const radiusY2 = cm.bindProperty(shapeTwo, "radiusY", []);
+        const radiusY1 = cm.bindProperty(shapeOne, "radiusY");
+        const radiusY2 = cm.bindProperty(shapeTwo, "radiusY");
 
         const syncRadiusY2Solver = new Solver("equalHeight2EESolver", [radiusY1], [radiusY2], () => {
             radiusY2.setValue(radiusY1.value);

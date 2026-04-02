@@ -7,9 +7,9 @@ export default class HorizontalCenteringStrategyRectElli extends HorizontalCente
         const cm = constraintManager;
 
         // Bind variables
-        const rectangleY = cm.bindProperty(shapeOne, "y", constraint.triggers);
-        const rectangleHeight = cm.bindProperty(shapeOne, "height", constraint.triggers);
-        const ellipseY = cm.bindProperty(shapeTwo, "y", constraint.triggers);
+        const rectangleY = cm.bindProperty(shapeOne, "y");
+        const rectangleHeight = cm.bindProperty(shapeOne, "height");
+        const ellipseY = cm.bindProperty(shapeTwo, "y");
 
         // Define solvers
         const horizontalCenteringRectYSolver = new Solver("horizontalCenteringRectYSolver", [ellipseY, rectangleHeight], [rectangleY], () => {

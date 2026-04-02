@@ -1,7 +1,6 @@
 import Constraint from "../../Constraint.js";
 import ConstraintType from "../../Enums/ConstraintType";
 import ConstraintGroup from "../../Enums/ConstraintGroup";
-import TriggerType from "../../Enums/TriggerType";
 import AbstractTwoShapesConstraintStrategy from "../AbstractTwoShapesConstraintStrategy";
 
 export default class DistanceStrategy extends AbstractTwoShapesConstraintStrategy {
@@ -16,8 +15,7 @@ export default class DistanceStrategy extends AbstractTwoShapesConstraintStrateg
             group: ConstraintGroup.DISTANCE,
             priority: 0,
             shapeIds: [shapeOneId, shapeTwoId],
-            solvers: [],
-            triggers: [TriggerType.TRANSFORM_END]
+            solvers: []
         });
     }
 }

@@ -2,6 +2,8 @@ import ConstraintFactory from "./Factory/ConstraintFactory";
 import Variable from "./Variable";
 import canvasState from "../Canvas/CanvasState";
 import {isDebuggingRMethod} from "./debug/ConstraintDebugPanel";
+import {MessageFlashTypes, showClientFlashMessage} from "../../flash";
+import TriggerType from "./Enums/TriggerType";
 
 class ConstraintManager {
     constructor(canvasState) {
@@ -12,6 +14,9 @@ class ConstraintManager {
         this.constraints = new Map();               // constraintId -> ConstraintObject
         this.variableToConstraints = new Map();     // varId -> Set<constraintId>
         this.constraintToVariable = new Map();      // constraintId -> Set<varId>
+
+        // globally defined triggers to initiate constraint solving system
+        this.triggers = [TriggerType.DRAG_END, TriggerType.TRANSFORM_END]
     }
 
     /**
@@ -76,33 +81,34 @@ class ConstraintManager {
 
     /**
      * Creates a new constraint between to nodes of a given type and binds the mathematical variables to the nodes
+     * Checks for group incompatibility
      * @param {string} type
      * @param {Array<Konva.Group | Konva.Shape>} shapes
      * @return {Constraint|null}
      */
     addConstraint(type, shapes) {
         const constraint = this.constraintFactory.createConstraint(type, shapes);
-        if (this.canAdd(constraint)) {
-            this.constraintFactory.bindConstraint(constraint, shapes);
-
-            // TODO update when done defining all MFR
-            if (!this.checkMFR(constraint)) {
-                console.warn("DEBUG : Must define all MFR for this constraint")
-            }
-
-            return constraint;
+        if (!this.checkConstraintGroup(constraint)) {
+            showClientFlashMessage("Conflit de contraintes detecté. Ajout de la contrainte '" + type + "' annulé.", MessageFlashTypes.DANGER)
+            return null;
         }
-        return null;
+
+        this.constraintFactory.bindConstraint(constraint, shapes);
+        // TODO update when done defining all MFR
+        if (!this.checkMFR(constraint)) {
+            console.warn("DEBUG : Must define all MFR for this constraint")
+        }
+
+        return constraint;
     }
 
     /**
      * Binds node property to a variable (creates a new variable if needed)
      * @param {Konva.Group | Konva.Shape} shape
      * @param {string} prop property name in Konva API
-     * @param {string[]} triggers event names to listen when binding node to variable
      * @returns {Variable|any}
      */
-    bindProperty(shape, prop, triggers) {
+    bindProperty(shape, prop) {
         const varId = `${shape.id()}:${prop}`;
         if (this.variables.has(varId)) {
             return this.variables.get(varId);
@@ -111,16 +117,24 @@ class ConstraintManager {
         const variable = this.ensureVariable(varId, shape.getAttr(prop), shape);
 
         // Binding Shape to Variable
-        for (const trigger of triggers) {
+        for (const trigger of this.triggers) {
             shape.on(trigger, () => {
-                const newVal = shape.getAttr(prop);
-                variable.setValue(newVal);
+                const allShapeVars = this.getAllVariables(shape);
+                for (const v of allShapeVars) {
+                    const propName = v.id.split(':')[1];
+                    v.setValue(shape.getAttr(propName));
+                }
                 this.solve(variable);
             });
         }
 
-        shape.on("constraint-apply", () => {
-            this.solve(variable);
+        shape.on("constraint-apply", (e) => {
+            try {
+                this.solve(variable);
+            } catch (error) {
+                showClientFlashMessage("Cycle detecté. Ajout de la contrainte '" + e.constraintType + "' annulé.", MessageFlashTypes.DANGER)
+                this.removeConstraintAndConnections(e.constraintId)
+            }
         });
 
         // Binding Variable to Shape
@@ -129,23 +143,6 @@ class ConstraintManager {
         };
 
         return variable;
-    }
-
-    /**
-     * Checks whether constraint can be added
-     * @param {Constraint} constraint
-     * @returns {boolean} true if constraint can be added, false otherwise
-     */
-    canAdd(constraint) {
-        if (!this.checkConstraintGroup(constraint)) {
-            console.error('Same group constraint detected... Rejecting constraint: ', constraint);
-            return false;
-        }
-        if (this.hasCycle()) {
-            console.error('Constraint cycle detected... Rejecting constraint: ', constraint);
-            return false;
-        }
-        return true;
     }
 
     /**
@@ -251,8 +248,32 @@ class ConstraintManager {
         this.variables.delete(id);
     }
 
+    /**
+     * Checks whether the current constraint graph contains a cycle.
+     * @returns {boolean} true if a cycle is detected, false otherwise
+     */
     hasCycle() {
-        // TODO: detect cycle
+        const activeConstraints = new Set();
+        for (const [cId, constraint] of this.constraints) {
+            if (constraint.getActiveRMethod()) {
+                activeConstraints.add(cId);
+            }
+        }
+        if (activeConstraints.size <= 1) return false;
+        const { constraints, edges, indegree } = this.buildConstraintGraph(activeConstraints);
+
+        // We can't use topologicalOrder because we don't want side effect
+        const queue = [...[...constraints].filter(id => indegree.get(id) === 0)];
+        let count = 0;
+        while (queue.length > 0) {
+            const cId = queue.shift();
+            count++;
+            for (const next of edges.get(cId)) {
+                indegree.set(next, indegree.get(next) - 1);
+                if (indegree.get(next) === 0) queue.push(next);
+            }
+        }
+        return count !== constraints.size;
     }
 
     /**
@@ -321,8 +342,10 @@ class ConstraintManager {
 
                 for (const c2id of dependents) {
                     if (!constraints.has(c2id) || c2id === cId) continue;
-                    edges.get(cId).add(c2id);
-                    indegree.set(c2id, indegree.get(c2id) + 1);
+                    if (!edges.get(cId).has(c2id)) {
+                        edges.get(cId).add(c2id);
+                        indegree.set(c2id, indegree.get(c2id) + 1);
+                    }
                 }
             }
         }
@@ -368,8 +391,7 @@ class ConstraintManager {
         const orderedSolvers = this.topologicalOrder(graph.constraints, graph.edges, graph.indegree);
 
         if (orderedSolvers.length !== c.size) {
-            console.error("Cycle detected! Constraint solving aborted.");
-            return;
+            throw new Error("Cycle detected! Constraint solving aborted.");
         }
 
         for (const solver of orderedSolvers) {

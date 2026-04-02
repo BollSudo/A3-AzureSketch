@@ -16,18 +16,18 @@ export default class BinderRectElli {
             line.points([p[2], p[3], p[0], p[1]]);
         }
 
-        const points = cm.bindProperty(line, "points", constraint.triggers);
-        const visible = cm.bindProperty(line, "visible", constraint.triggers);
+        const points = cm.bindProperty(line, "points");
+        const visible = cm.bindProperty(line, "visible");
 
-        const x1 = cm.bindProperty(shapeOne, "x", constraint.triggers);
-        const y1 = cm.bindProperty(shapeOne, "y", constraint.triggers);
-        const width1 = cm.bindProperty(shapeOne, "width", constraint.triggers);
-        const height1 = cm.bindProperty(shapeOne, "height", constraint.triggers);
+        const x1 = cm.bindProperty(shapeOne, "x");
+        const y1 = cm.bindProperty(shapeOne, "y");
+        const width1 = cm.bindProperty(shapeOne, "width");
+        const height1 = cm.bindProperty(shapeOne, "height");
 
-        const cx2 = cm.bindProperty(shapeTwo, "x", constraint.triggers);
-        const cy2 = cm.bindProperty(shapeTwo, "y", constraint.triggers);
-        const rx2 = cm.bindProperty(shapeTwo, "radiusX", constraint.triggers);
-        const ry2 = cm.bindProperty(shapeTwo, "radiusY", constraint.triggers);
+        const cx2 = cm.bindProperty(shapeTwo, "x");
+        const cy2 = cm.bindProperty(shapeTwo, "y");
+        const rx2 = cm.bindProperty(shapeTwo, "radiusX");
+        const ry2 = cm.bindProperty(shapeTwo, "radiusY");
 
         const solver = new Solver(
             "rect-elli-to-line",

@@ -7,10 +7,10 @@ export default class AlignXRightStrategyElliRect extends AlignXRightStrategy {
         const cm = constraintManager;
 
         // shapeOne = Rectangle, shapeTwo = Ellipse
-        const ellipseX = cm.bindProperty(shapeOne, "x", constraint.triggers);
-        const ellipseRadiusX = cm.bindProperty(shapeOne, "radiusX", constraint.triggers);
-        const rectangleX = cm.bindProperty(shapeTwo, "x", constraint.triggers);
-        const rectangleWidth = cm.bindProperty(shapeTwo, "width", constraint.triggers);
+        const ellipseX = cm.bindProperty(shapeOne, "x");
+        const ellipseRadiusX = cm.bindProperty(shapeOne, "radiusX");
+        const rectangleX = cm.bindProperty(shapeTwo, "x");
+        const rectangleWidth = cm.bindProperty(shapeTwo, "width");
 
         // Define solvers
         const alignRectXRightSolver = new Solver("alignRectXRightSolver", [ellipseX, ellipseRadiusX, rectangleWidth], [rectangleX], () => {

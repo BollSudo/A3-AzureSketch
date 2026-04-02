@@ -2,7 +2,6 @@ import AbstractConstraintStrategy from "../../AbstractConstraintStrategy.js";
 import Constraint from "../../../Constraint";
 import ConstraintType from "../../../Enums/ConstraintType";
 import ConstraintGroup from "../../../Enums/ConstraintGroup";
-import TriggerType from "../../../Enums/TriggerType";
 import BinderRectRect from "./Binder/BinderRectRect";
 import BinderRectElli from "./Binder/BinderRectElli";
 import BinderElliElli from "./Binder/BinderElliElli";
@@ -21,12 +20,11 @@ export default class LineConnectorStrategy extends AbstractConstraintStrategy {
     create(shapes) {
         const [shapeOne, shapeTwo, line] = shapes;
         const type = ConstraintType.CONNECTOR.constraints.LINE_CONNECTOR;
-        const triggers = [TriggerType.DRAG_MOVE, TriggerType.TRANSFORM_END];
 
         const cleaner = (stage) => {
             const lineNode = stage.findOne(`#${line.id()}`);
             constraintManager.removeRelatedVariable(lineNode);
-            for (const trigger of triggers) {
+            for (const trigger of constraintManager.triggers) {
                 lineNode.off(trigger);
             }
             lineNode.destroy();
@@ -40,7 +38,6 @@ export default class LineConnectorStrategy extends AbstractConstraintStrategy {
             priority: 0,
             shapeIds: [shapeOne.id(), shapeTwo.id(), line.id()],
             solvers: [],
-            triggers: triggers,
             cleanerFn: cleaner
         });
     }

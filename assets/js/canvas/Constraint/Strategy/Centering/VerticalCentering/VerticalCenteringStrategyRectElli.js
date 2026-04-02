@@ -7,9 +7,9 @@ export default class VerticalCenteringStrategyRectElli extends VerticalCentering
         const cm = constraintManager;
 
         // Bind variables
-        const rectangleX = cm.bindProperty(shapeOne, "x", constraint.triggers);
-        const rectangleWidth = cm.bindProperty(shapeOne, "width", constraint.triggers);
-        const ellipseX = cm.bindProperty(shapeTwo, "x", constraint.triggers);
+        const rectangleX = cm.bindProperty(shapeOne, "x");
+        const rectangleWidth = cm.bindProperty(shapeOne, "width");
+        const ellipseX = cm.bindProperty(shapeTwo, "x");
 
         // Define solvers
         const verticalCenteringRectYSolver = new Solver("verticalCenteringRectYSolver", [ellipseX, rectangleWidth], [rectangleX], () => {
