@@ -94,6 +94,12 @@ a {
     border-width: 1px;
 }
 
+/* Canvas toolbar: theme-aware native select list where supported */
+[data-theme="dark"] #text-font-size-preset option {
+    background-color: var(--surface);
+    color: var(--text-primary);
+}
+
 .link-quiet {
     color: var(--text-secondary);
     transition: color 0.2s ease, transform 0.2s ease;
