@@ -14,6 +14,8 @@ class CanvasState {
         this.activeShapeTool = null;
         this.strokeColor = '#000000';
         this.fillColor = '#5c6dff';
+        /** Default font size (px) for new text and toolbar */
+        this.textFontSize = 24;
         this.strokeWidth = 2;
         this.opacity = 1;
 
