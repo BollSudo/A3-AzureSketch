@@ -39,7 +39,22 @@ import VerticalCenteringStrategyElliRect
 import VerticalCenteringStrategyElliElli
     from "../Strategy/Centering/VerticalCentering/VerticalCenteringStrategyElliElli";
 import LineConnectorStrategy from "../Strategy/Connector/Line/LineConnectorStrategy";
-
+import EqualWidthStrategy from "../Strategy/Dimension/EqualWidth/EqualWidthStrategy";
+import EqualWidthStrategyRectRect from "../Strategy/Dimension/EqualWidth/EqualWidthStrategyRectRect";
+import EqualWidthStrategyRectElli from "../Strategy/Dimension/EqualWidth/EqualWidthStrategyRectElli";
+import EqualWidthStrategyElliRect from "../Strategy/Dimension/EqualWidth/EqualWidthStrategyElliRect";
+import EqualWidthStrategyElliElli from "../Strategy/Dimension/EqualWidth/EqualWidthStrategyElliElli";
+import EqualHeightStrategy from "../Strategy/Dimension/EqualHeight/EqualHeightStrategy";
+import EqualHeightStrategyRectRect from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyRectRect";
+import EqualHeightStrategyRectElli from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyRectElli";
+import EqualHeightStrategyElliRect from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyElliRect";
+import EqualHeightStrategyElliElli from "../Strategy/Dimension/EqualHeight/EqualHeightStrategyElliElli";
+import DistanceStrategy from "../Strategy/Distance/DistanceStrategy";
+import DistanceStrategyRectRect from "../Strategy/Distance/DistanceStrategyRectRect";
+import DistanceStrategyRectElli from "../Strategy/Distance/DistanceStrategyRectElli";
+import DistanceStrategyElliRect from "../Strategy/Distance/DistanceStrategyElliRect";
+import DistanceStrategyElliElli from "../Strategy/Distance/DistanceStrategyElliElli";
+/**
 /**
  * Classe centralizing constraint creation and binding logic
  */
@@ -52,8 +67,9 @@ class ConstraintFactory {
         [ConstraintType.CENTERING.constraints.HORIZONTAL_CENTERING]: HorizontalCenteringStrategy,
         [ConstraintType.CENTERING.constraints.VERTICAL_CENTERING]: VerticalCenteringStrategy,
         [ConstraintType.CONNECTOR.constraints.LINE_CONNECTOR]: LineConnectorStrategy,
-
-
+        [ConstraintType.DIMENSION.constraints.EQUAL_WIDTH]: EqualWidthStrategy,
+        [ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT]: EqualHeightStrategy,
+        [ConstraintType.DISTANCE.constraints.DISTANCE]: DistanceStrategy,
     };
 
     static specificStrategies = {
@@ -92,7 +108,25 @@ class ConstraintFactory {
             'Rect-Ellipse': VerticalCenteringStrategyRectElli,
             'Ellipse-Rect': VerticalCenteringStrategyElliRect,
             'Ellipse-Ellipse': VerticalCenteringStrategyElliElli,
-        }
+        },
+        [ConstraintType.DIMENSION.constraints.EQUAL_WIDTH]: {
+            'Rect-Rect':       EqualWidthStrategyRectRect,
+            'Rect-Ellipse':    EqualWidthStrategyRectElli,
+            'Ellipse-Rect':    EqualWidthStrategyElliRect,
+            'Ellipse-Ellipse': EqualWidthStrategyElliElli,
+        },
+        [ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT]: {
+            'Rect-Rect':       EqualHeightStrategyRectRect,
+            'Rect-Ellipse':    EqualHeightStrategyRectElli,
+            'Ellipse-Rect':    EqualHeightStrategyElliRect,
+            'Ellipse-Ellipse': EqualHeightStrategyElliElli,
+        },
+        [ConstraintType.DISTANCE.constraints.DISTANCE]: {
+            'Rect-Rect':       DistanceStrategyRectRect,
+            'Rect-Ellipse':    DistanceStrategyRectElli,
+            'Ellipse-Rect':    DistanceStrategyElliRect,
+            'Ellipse-Ellipse': DistanceStrategyElliElli,
+        },
     };
 
     /**

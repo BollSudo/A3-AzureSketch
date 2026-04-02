@@ -16,13 +16,20 @@ const ConstraintType = {
             CENTERING_BOTH: 'centering-both'
         }
     },
-    // DIMENSION: {
-    //     name: 'Dimension',
-    //     constraints: {
-    //         EQUAL_WIDTH: 'equal_width',
-    //         EQUAL_HEIGHT: 'equal_height',
-    //     }
-    // },
+     DIMENSION: {
+         name: 'Dimension',
+         constraints: {
+             EQUAL_WIDTH: 'equal_width',
+             EQUAL_HEIGHT: 'equal_height',
+             EQUAL_SIZE: 'equal_size',
+         }
+     },
+    DISTANCE: {
+        name: 'Distance',
+        constraints: {
+            DISTANCE: 'distance',
+        }
+    },
     CONNECTOR: {
         name: 'Connecteur',
         constraints: {
@@ -38,6 +45,10 @@ export const CompositeConstraintType = {
     [ConstraintType.CENTERING.constraints.CENTERING_BOTH] : [
         ConstraintType.CENTERING.constraints.HORIZONTAL_CENTERING,
         ConstraintType.CENTERING.constraints.VERTICAL_CENTERING
+    ],
+    [ConstraintType.DIMENSION.constraints.EQUAL_SIZE] : [
+        ConstraintType.DIMENSION.constraints.EQUAL_WIDTH,
+        ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT
     ]
 }
 

@@ -101,7 +101,7 @@ class ConstraintVisualizer {
             for (const id of constraint.shapeIds) {
                     relatedShapeIds.add(id);
             }
-            this.drawConstraintLine(constraint);
+            this.drawConstraintLine(constraint, shapeId);
         }
         this.highlightShapes(relatedShapeIds);
     }
@@ -109,12 +109,19 @@ class ConstraintVisualizer {
     /**
      * Draw a dashed line between constrained shapes based on constraint type
      * @param {Constraint} constraint
+     * @param {string} hoveredShapeId
      */
-    drawConstraintLine(constraint) {
+    drawConstraintLine(constraint, hoveredShapeId) {
         const shapeIds = constraint.shapeIds.filter(id => !id.startsWith('connector-'));
         if (shapeIds.length < 2) return;
         const shapes = shapeIds.map(id => this.canvasState.stage.findOne(`#${id}`)).filter(Boolean);
         if (shapes.length < 2) return;
+
+        if (constraint.type === 'distance') {
+            this.drawDistanceVisualization(constraint, shapes, hoveredShapeId);
+            return;
+        }
+
         const points = this.calculateLinePoints(constraint.type, shapes);
         if (!points) return;
 
@@ -129,6 +136,68 @@ class ConstraintVisualizer {
         });
         this.canvasState.layerUI.add(line);
         this.highlightLines.push(line);
+    }
+
+    /**
+     * Draw the circular radius boundary, the connecting line, and the text label for radius value
+     * @param {Constraint} constraint
+     * @param {Konva.Shape[]} shapes
+     * @param {string} hoveredShapeId
+     */
+    drawDistanceVisualization(constraint, shapes, hoveredShapeId) {
+        const hoveredShape = shapes.find(s => s.id() === hoveredShapeId);
+        const anchorShape = shapes.find(s => s.id() !== hoveredShapeId);
+        if (!hoveredShape || !anchorShape) return;
+
+        const getCenter = (shape) => {
+            const rect = shape.getClientRect();
+            const stage = this.canvasState.stage;
+            return {
+                x: (rect.x - stage.x()) / stage.scaleX() + (rect.width / stage.scaleX()) / 2,
+                y: (rect.y - stage.y()) / stage.scaleY() + (rect.height / stage.scaleY()) / 2
+            };
+        };
+
+        const centerHovered = getCenter(hoveredShape);
+        const centerAnchor = getCenter(anchorShape);
+        const radius = constraint.constants.get("radius");
+
+        const circle = new Konva.Circle({
+            x: centerAnchor.x,
+            y: centerAnchor.y,
+            radius: radius,
+            stroke: this.lineStyle.stroke,
+            strokeWidth: this.lineStyle.strokeWidth,
+            dash: this.lineStyle.dash,
+            listening: false
+        });
+
+        const radiusLine = new Konva.Line({
+            points: [centerAnchor.x, centerAnchor.y, centerHovered.x, centerHovered.y],
+            stroke: this.lineStyle.stroke,
+            strokeWidth: this.lineStyle.strokeWidth,
+            dash: this.lineStyle.dash,
+            listening: false
+        });
+
+        const midX = (centerAnchor.x + centerHovered.x) / 2;
+        const midY = (centerAnchor.y + centerHovered.y) / 2;
+        const radiusValueLabel = new Konva.Text({
+            x: midX,
+            y: midY - 15,
+            text: `r : ${Math.round(radius)}`,
+            fontSize: 20,
+            fontFamily: 'Arial',
+            fill: this.lineStyle.stroke,
+            fontStyle: 'bold',
+            listening: false
+        });
+
+        radiusValueLabel.offsetX(radiusValueLabel.width() / 2);
+        this.canvasState.layerUI.add(circle);
+        this.canvasState.layerUI.add(radiusLine);
+        this.canvasState.layerUI.add(radiusValueLabel);
+        this.highlightLines.push(circle, radiusLine, radiusValueLabel);
     }
 
     /**
