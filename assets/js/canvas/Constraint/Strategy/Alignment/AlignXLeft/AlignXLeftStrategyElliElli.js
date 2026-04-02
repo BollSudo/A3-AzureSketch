@@ -7,10 +7,10 @@ export default class AlignXLeftStrategyElliElli extends AlignXLeftStrategy {
         const cm = constraintManager;
 
         // Bind variables
-        const ellipseX1 = cm.bindProperty(shapeOne, "x", constraint.triggers);
-        const ellipseRadiusX1 = cm.bindProperty(shapeOne, "radiusX", constraint.triggers);
-        const ellipseX2 = cm.bindProperty(shapeTwo, "x", constraint.triggers);
-        const ellipseRadiusX2 = cm.bindProperty(shapeTwo, "radiusX", constraint.triggers);
+        const ellipseX1 = cm.bindProperty(shapeOne, "x");
+        const ellipseRadiusX1 = cm.bindProperty(shapeOne, "radiusX");
+        const ellipseX2 = cm.bindProperty(shapeTwo, "x");
+        const ellipseRadiusX2 = cm.bindProperty(shapeTwo, "radiusX");
 
         // Define solvers
         const alignX1LeftSolver = new Solver("alignX1LeftSolver", [ellipseX2, ellipseRadiusX2, ellipseRadiusX1], [ellipseX1], () => {

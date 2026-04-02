@@ -7,9 +7,9 @@ export default class AlignYTopStrategyRectElli extends AlignYTopStrategy {
         const cm = constraintManager;
 
         // shapeOne = Rectangle, shapeTwo = Ellipse
-        const rectangleY = cm.bindProperty(shapeOne, "y", constraint.triggers);
-        const ellipseY = cm.bindProperty(shapeTwo, "y", constraint.triggers);
-        const ellipseRadiusY = cm.bindProperty(shapeTwo, "radiusY", constraint.triggers);
+        const rectangleY = cm.bindProperty(shapeOne, "y");
+        const ellipseY = cm.bindProperty(shapeTwo, "y");
+        const ellipseRadiusY = cm.bindProperty(shapeTwo, "radiusY");
 
         // Define solvers
         const alignRectYTopSolver = new Solver("alignRectYTopSolver", [ellipseY, ellipseRadiusY], [rectangleY], () => {

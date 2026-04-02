@@ -7,8 +7,8 @@ export default class AlignXLeftStrategyRectRect extends AlignXLeftStrategy {
         const cm = constraintManager;
 
         // Bind variables
-        const rectangleX1 = cm.bindProperty(shapeOne, "x", constraint.triggers);
-        const rectangleX2 = cm.bindProperty(shapeTwo, "x", constraint.triggers);
+        const rectangleX1 = cm.bindProperty(shapeOne, "x");
+        const rectangleX2 = cm.bindProperty(shapeTwo, "x");
 
         // Define solvers
         const alignX1LeftSolver = new Solver("alignX1LeftSolver",[rectangleX2], [rectangleX1], () => {rectangleX1.setValue(rectangleX2.value);});

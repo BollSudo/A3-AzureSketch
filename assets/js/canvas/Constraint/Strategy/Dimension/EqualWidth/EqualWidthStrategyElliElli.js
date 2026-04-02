@@ -6,8 +6,8 @@ export default class EqualWidthStrategyElliElli extends EqualWidthStrategy {
     _bind(constraint, shapeOne, shapeTwo) {
         const cm = constraintManager;
 
-        const radiusX1 = cm.bindProperty(shapeOne, "radiusX", constraint.triggers);
-        const radiusX2 = cm.bindProperty(shapeTwo, "radiusX", []);
+        const radiusX1 = cm.bindProperty(shapeOne, "radiusX");
+        const radiusX2 = cm.bindProperty(shapeTwo, "radiusX");
 
         const syncRadiusX2Solver = new Solver("equalWidth2EESolver", [radiusX1], [radiusX2], () => {
             radiusX2.setValue(radiusX1.value);

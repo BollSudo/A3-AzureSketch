@@ -1,6 +1,5 @@
 import Constraint from "../../../Constraint.js";
 import ConstraintType from "../../../Enums/ConstraintType";
-import TriggerType from "../../../Enums/TriggerType";
 import AbstractTwoShapesConstraintStrategy from "../../AbstractTwoShapesConstraintStrategy";
 
 export default class EqualHeightStrategy extends AbstractTwoShapesConstraintStrategy {
@@ -15,8 +14,7 @@ export default class EqualHeightStrategy extends AbstractTwoShapesConstraintStra
             group: null,
             priority: 0,
             shapeIds: [shapeOneId, shapeTwoId],
-            solvers: [],
-            triggers: [TriggerType.TRANSFORM_END]
+            solvers: []
         });
     }
 }

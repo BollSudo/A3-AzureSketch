@@ -7,8 +7,8 @@ export default class VerticalCenteringStrategyElliElli extends VerticalCentering
         const cm = constraintManager;
 
         // Bind variables
-        const ellipseX1 = cm.bindProperty(shapeOne, "x", constraint.triggers);
-        const ellipseX2 = cm.bindProperty(shapeTwo, "x", constraint.triggers);
+        const ellipseX1 = cm.bindProperty(shapeOne, "x");
+        const ellipseX2 = cm.bindProperty(shapeTwo, "x");
 
         // Define solvers
         const horizontalCenteringX1Solver = new Solver("horizontalCenteringX1Solver", [ellipseX2], [ellipseX1], () => {

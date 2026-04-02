@@ -8,18 +8,18 @@ export default class BinderRectRect {
         const [shapeOne, shapeTwo, line] = shapes;
         const cm = constraintManager;
 
-        const points = cm.bindProperty(line, "points", constraint.triggers);
-        const visible = cm.bindProperty(line, "visible", constraint.triggers);
+        const points = cm.bindProperty(line, "points");
+        const visible = cm.bindProperty(line, "visible");
 
-        const x1 = cm.bindProperty(shapeOne, "x", constraint.triggers);
-        const y1 = cm.bindProperty(shapeOne, "y", constraint.triggers);
-        const width1 = cm.bindProperty(shapeOne, "width", constraint.triggers);
-        const height1 = cm.bindProperty(shapeOne, "height", constraint.triggers);
+        const x1 = cm.bindProperty(shapeOne, "x");
+        const y1 = cm.bindProperty(shapeOne, "y");
+        const width1 = cm.bindProperty(shapeOne, "width");
+        const height1 = cm.bindProperty(shapeOne, "height");
 
-        const x2 = cm.bindProperty(shapeTwo, "x", constraint.triggers);
-        const y2 = cm.bindProperty(shapeTwo, "y", constraint.triggers);
-        const width2 = cm.bindProperty(shapeTwo, "width", constraint.triggers);
-        const height2 = cm.bindProperty(shapeTwo, "height", constraint.triggers);
+        const x2 = cm.bindProperty(shapeTwo, "x");
+        const y2 = cm.bindProperty(shapeTwo, "y");
+        const width2 = cm.bindProperty(shapeTwo, "width");
+        const height2 = cm.bindProperty(shapeTwo, "height");
 
         const solver = new Solver(
             "rect-rect-to-line",

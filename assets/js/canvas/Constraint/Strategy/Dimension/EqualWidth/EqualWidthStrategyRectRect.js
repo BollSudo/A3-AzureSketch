@@ -6,8 +6,8 @@ export default class EqualWidthStrategyRectRect extends EqualWidthStrategy {
     _bind(constraint, shapeOne, shapeTwo) {
         const cm = constraintManager;
 
-        const width1 = cm.bindProperty(shapeOne, "width", constraint.triggers);
-        const width2 = cm.bindProperty(shapeTwo, "width", []);
+        const width1 = cm.bindProperty(shapeOne, "width");
+        const width2 = cm.bindProperty(shapeTwo, "width");
 
         const syncWidth2Solver = new Solver("equalWidth2RRSolver", [width1], [width2], () => {
             width2.setValue(width1.value);

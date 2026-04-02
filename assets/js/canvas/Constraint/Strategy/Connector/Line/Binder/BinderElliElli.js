@@ -8,18 +8,18 @@ export default class BinderElliElli {
         const [shapeOne, shapeTwo, line] = shapes;
         const cm = constraintManager;
 
-        const points = cm.bindProperty(line, "points", constraint.triggers);
-        const visible = cm.bindProperty(line, "visible", constraint.triggers);
+        const points = cm.bindProperty(line, "points");
+        const visible = cm.bindProperty(line, "visible");
 
-        const cx1 = cm.bindProperty(shapeOne, "x", constraint.triggers);
-        const cy1 = cm.bindProperty(shapeOne, "y", constraint.triggers);
-        const rx1 = cm.bindProperty(shapeOne, "radiusX", constraint.triggers);
-        const ry1 = cm.bindProperty(shapeOne, "radiusY", constraint.triggers);
+        const cx1 = cm.bindProperty(shapeOne, "x");
+        const cy1 = cm.bindProperty(shapeOne, "y");
+        const rx1 = cm.bindProperty(shapeOne, "radiusX");
+        const ry1 = cm.bindProperty(shapeOne, "radiusY");
 
-        const cx2 = cm.bindProperty(shapeTwo, "x", constraint.triggers);
-        const cy2 = cm.bindProperty(shapeTwo, "y", constraint.triggers);
-        const rx2 = cm.bindProperty(shapeTwo, "radiusX", constraint.triggers);
-        const ry2 = cm.bindProperty(shapeTwo, "radiusY", constraint.triggers);
+        const cx2 = cm.bindProperty(shapeTwo, "x");
+        const cy2 = cm.bindProperty(shapeTwo, "y");
+        const rx2 = cm.bindProperty(shapeTwo, "radiusX");
+        const ry2 = cm.bindProperty(shapeTwo, "radiusY");
 
         const solver = new Solver(
             "elli-elli-to-line",

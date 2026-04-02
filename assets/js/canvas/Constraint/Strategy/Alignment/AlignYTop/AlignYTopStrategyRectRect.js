@@ -7,8 +7,8 @@ export default class AlignYTopStrategyRectRect extends AlignYTopStrategy {
         const cm = constraintManager;
 
         // Bind variables
-        const rectangleY1 = cm.bindProperty(shapeOne, "y", constraint.triggers);
-        const rectangleY2 = cm.bindProperty(shapeTwo, "y", constraint.triggers);
+        const rectangleY1 = cm.bindProperty(shapeOne, "y");
+        const rectangleY2 = cm.bindProperty(shapeTwo, "y");
 
         // Define solvers
         const alignY1TopSolver = new Solver("alignY1TopSolver", [rectangleY2], [rectangleY1], () => {rectangleY1.setValue(rectangleY2.value);});
