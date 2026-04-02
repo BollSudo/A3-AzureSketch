@@ -19,6 +19,11 @@ export default class HorizontalCenteringStrategyElliRect extends HorizontalCente
             ellipseY.setValue(rectangleY.value + rectangleHeight.value / 2);
         });
 
+        // Define MFRs
+        constraint.addMFR(ellipseY, horizontalCenteringRectYSolver)
+        constraint.addMFR(rectangleY, horizontalCenteringElliYSolver)
+        constraint.addMFR(rectangleHeight, horizontalCenteringElliYSolver)
+
         constraint.solvers = [horizontalCenteringRectYSolver, horizontalCenteringElliYSolver];
         cm.registerConstraint(constraint);
         cm.link(ellipseY.id, constraint.id);

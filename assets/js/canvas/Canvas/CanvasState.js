@@ -74,30 +74,30 @@ class CanvasState {
         };
     }
 
-    execute(command) {
-        command.execute();
-        this.undoStack.push(command);
-        this.redoStack = []; // Clear redo stack on new action
-        this.saveState();
-    }
+        execute(command) {
+            command.execute();
+            this.undoStack.push(command);
+            this.redoStack = []; // Clear redo stack on new action
+            this.saveState();
+        }
 
-    undo() {
-        if (this.undoStack.length === 0) return;
+        undo() {
+            if (this.undoStack.length === 0) return;
 
-        const command = this.undoStack.pop();
-        command.undo();
-        this.redoStack.push(command);
-        this.saveState();
-    }
+            const command = this.undoStack.pop();
+            command.undo();
+            this.redoStack.push(command);
+            this.saveState();
+        }
 
-    redo() {
-        if (this.redoStack.length === 0) return;
+        redo() {
+            if (this.redoStack.length === 0) return;
 
-        const command = this.redoStack.pop();
-        command.execute();
-        this.undoStack.push(command);
-        this.saveState();
-    }
+            const command = this.redoStack.pop();
+            command.execute();
+            this.undoStack.push(command);
+            this.saveState();
+        }
 
     saveState() {
         if (this.stage) {

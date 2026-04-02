@@ -25,6 +25,7 @@ class Constraint {
         this.isVolatile = isVolatile;
 
         this.activeSolverIndex = 0; // DEBUG
+        this.constants = new Map(); // constants used for the constraint if needed
 
         this.MFR = new Map(); // method firing rules
         this.activeRMethod = null;

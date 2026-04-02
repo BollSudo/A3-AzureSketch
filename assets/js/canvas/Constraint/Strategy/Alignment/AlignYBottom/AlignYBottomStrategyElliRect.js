@@ -21,6 +21,12 @@ export default class AlignYBottomStrategyElliRect extends AlignYBottomStrategy {
             ellipseY.setValue(rectangleY.value + rectangleHeight.value - ellipseRadiusY.value);
         });
 
+        // Define MFRs
+        constraint.addMFR(ellipseY, alignRectYBottomSolver)
+        constraint.addMFR(ellipseRadiusY, alignRectYBottomSolver)
+        constraint.addMFR(rectangleY, alignElliYBottomSolver)
+        constraint.addMFR(rectangleHeight, alignElliYBottomSolver)
+
         constraint.solvers = [alignRectYBottomSolver, alignElliYBottomSolver];
         cm.registerConstraint(constraint);
         cm.link(ellipseY.id, constraint.id);
