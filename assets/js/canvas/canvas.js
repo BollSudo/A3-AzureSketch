@@ -1,7 +1,7 @@
 import '../../styles/canvas.css';
 import '../../styles/contextmenu.css';
 import { enableInlineEdit } from './titleEditor';
-import {setupToolbar} from "./toolbar.js";
+import { setupToolbar, attachTextFontSizeStageListeners, attachSelectToolAfterTextListener } from "./toolbar.js";
 import CanvasManager from "./Canvas/CanvasManager.js";
 import EventManager from "./Canvas/EventManager.js";
 import {debounce} from "../utils/performance";
@@ -50,13 +50,18 @@ const manager = new CanvasManager(canvas.id, canvasId, saver);
 try {
     const canvasData = manager.process(canvasDataJson)
     manager.initialize(canvasData);
+    attachTextFontSizeStageListeners();
+    attachSelectToolAfterTextListener();
     if (APP_DEBUG) {
         manager.setupDebugTools();
     }
 } catch (e) {
     // if local data is corrupted somehow --> reload blank canvas
-    if (!userIsConnected) manager.initialize(null);
-    else console.error("Error while loading remote canvas Data : " + e);
+    if (!userIsConnected) {
+        manager.initialize(null);
+        attachTextFontSizeStageListeners();
+        attachSelectToolAfterTextListener();
+    } else console.error("Error while loading remote canvas Data : " + e);
 }
 
 window.eventManager = new EventManager();
@@ -82,6 +87,8 @@ function handleJsonFileImport(e) {
         const jsonContent = e.target.result;
         try {
             manager.importFromJson(jsonContent);
+            attachTextFontSizeStageListeners();
+            attachSelectToolAfterTextListener();
             window.eventManager = new EventManager();
             showClientFlashMessage("Importation réussie", MessageFlashTypes.SUCCESS);
         } catch (e) {

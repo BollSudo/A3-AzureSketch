@@ -7,7 +7,7 @@ export default class PanelTemplate extends AbstractDebugTemplate {
                 #constraint-debugger-panel {
                     position: absolute;
                     top: 10px;
-                    right: 10px;
+                    right: 410px; /* inset from right so it clears canvas toolbar / UI (was 10px) */
                     width: 320px;
                     background-color: rgba(255, 255, 255, 0.96);
                     border: 1px solid #ccc;
@@ -50,19 +50,6 @@ export default class PanelTemplate extends AbstractDebugTemplate {
                     transition: max-height 0.3s ease-in-out;
                 }
                 
-                /* Minimized State */
-                #constraint-debugger-panel.minimized {
-                    width: 200px;
-                }
-                #constraint-debugger-panel.minimized #cd-content {
-                    max-height: 0; /* Hides content */
-                    padding: 0 15px; /* Keeps horizontal padding to prevent jumpiness, or set to 0 */
-                    overflow: hidden;
-                }
-                #constraint-debugger-panel.minimized .cd-btn-refresh {
-                    display: none;
-                }
-
                 /* Buttons */
                 .cd-btn {
                     border: none;

@@ -23,11 +23,18 @@ export class ConstraintDebugPanel {
         this.activateCheckbox.checked = isDebuggingRMethod;
 
         this.originalStyles = new Map(); // Store styles for highlighting
-        this.isCollapsed = false;
+        this.isCollapsed = true;
 
         this.initListeners();
         this.initDraggable();
+        this.applyCollapsedUi();
         this.render();
+    }
+
+    applyCollapsedUi() {
+        if (!this.panel || !this.contentArea || !this.toggleBtn) return;
+        this.contentArea.style.display = this.isCollapsed ? 'none' : 'block';
+        this.toggleBtn.innerText = this.isCollapsed ? '+' : '–';
     }
 
     /**
@@ -53,10 +60,10 @@ export class ConstraintDebugPanel {
         });
 
         if (this.toggleBtn && this.contentArea) {
-            this.toggleBtn.addEventListener('click', () => {
+            this.toggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
                 this.isCollapsed = !this.isCollapsed;
-                this.contentArea.style.display = this.isCollapsed ? 'none' : 'block';
-                this.toggleBtn.innerText = this.isCollapsed ? '+' : '–';
+                this.applyCollapsedUi();
             });
         }
 

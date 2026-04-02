@@ -3,8 +3,9 @@ import AbstractComponent from "./AbstractComponent";
 import canvasState from "../CanvasState.js";
 import ToolType from "../../Tool/ToolType.js";
 import { getTextNodeWrapper } from "../../Shape/Strategy/TextStrategy.js";
+import { syncKonvaTextHeightToContent } from "../../Shape/utils/konvaTextLayout.js";
 
-const TEXT_CONSTANTS = { MIN_WIDTH: 30 };
+const TEXT_CONSTANTS = { MIN_WIDTH: 30, MIN_HEIGHT: 24 };
 
 class TextTransformer extends AbstractComponent {
     constructor(textNode, layer) {
@@ -49,13 +50,17 @@ class TextTransformer extends AbstractComponent {
         this.textNode.scaleY(1);
     }
 
-    syncAutoHeight() {
-        if (typeof this.textNode.textHeight === "function") {
-            const padding = typeof this.textNode.padding === "function" ? this.textNode.padding() : 0;
-            const measuredHeight = this.textNode.textHeight() + padding * 2;
-            const minHeight = TEXT_CONSTANTS.MIN_HEIGHT;
-            this.textNode.height(Math.max(minHeight, measuredHeight));
+    refreshBaseMetricsFromNode() {
+        this.baseFontSize = this.textNode.fontSize();
+        this.baseWidth = this.textNode.width();
+        this.baseHeight = this.textNode.height();
+        if (this.transformer?.visible()) {
+            this.transformer.forceUpdate();
         }
+    }
+
+    syncAutoHeight() {
+        syncKonvaTextHeightToContent(this.textNode);
     }
 
     adjustPositionAfterResize(prevRect) {
@@ -134,18 +139,13 @@ class TextTransformer extends AbstractComponent {
             }
 
             if (this.resizeType === 'proportional') {
-                const scale = Math.max(Math.abs(effectiveScaleX), Math.abs(effectiveScaleY));
-                if (scale !== 1) {
-                    const newFontSize = this.baseFontSize * scale;
-                    this.textNode.fontSize(newFontSize);
-                    if (isLocalTransformer) {
-                        const { width, height } = getScaledDimensions();
-                        this.textNode.width(width);
-                        this.textNode.height(height);
-                    }
+                // Corner anchors: resize the text box only; font size stays fixed.
+                if (isLocalTransformer) {
+                    const { width, height } = getScaledDimensions();
+                    this.textNode.width(width);
+                    this.textNode.height(height);
                 }
                 this.resetScale();
-                this.syncAutoHeight();
                 this.adjustPositionAfterResize(prevRect);
             } else if (this.resizeType === 'width-only') {
                 if (isLocalTransformer) {
@@ -175,10 +175,16 @@ class TextTransformer extends AbstractComponent {
         };
 
         const handleTransformEnd = () => {
+            const prevResize = this.resizeType;
             this.isTransforming = false;
             this.resizeType = null;
             this.resetScale();
-            this.syncAutoHeight();
+            const h = this.textNode.height();
+            if (prevResize === "width-only" || prevResize === "drag" || prevResize == null) {
+                syncKonvaTextHeightToContent(this.textNode);
+            } else {
+                syncKonvaTextHeightToContent(this.textNode, { floor: h });
+            }
             this.baseFontSize = this.textNode.fontSize();
             this.baseWidth = this.textNode.width();
             this.baseHeight = this.textNode.height();
