@@ -192,6 +192,7 @@ class SelectionHandler {
         this.selectionStart = null;
         this.updateTransformerAnchors([]);
         canvasState.layer.batchDraw();
+        canvasState.stage?.fire("ui:refresh-font-toolbar");
     }
 
     selectSingle(shape) {
@@ -200,6 +201,7 @@ class SelectionHandler {
         canvasState.currentSelectedGroup = null;
         this.updateTransformerAnchors([shape]);
         canvasState.layer.batchDraw();
+        canvasState.stage?.fire("ui:refresh-font-toolbar");
     }
 
     selectMultiple(selected) {
@@ -210,6 +212,7 @@ class SelectionHandler {
         canvasState.currentSelectedGroup = null;
         this.updateTransformerAnchors(selected);
         canvasState.layer.batchDraw();
+        canvasState.stage?.fire("ui:refresh-font-toolbar");
     }
 
     updateTransformerAnchors(nodes) {
