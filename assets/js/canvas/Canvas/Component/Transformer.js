@@ -48,14 +48,6 @@ class Transformer extends AbstractComponent {
                 return;
             }
 
-            const anchor = transformer.getActiveAnchor();
-            const isProportional = [
-                "top-left",
-                "top-right",
-                "bottom-left",
-                "bottom-right"
-            ].includes(anchor);
-
             nodes.forEach(node => {
                 if (node.className !== "Text") return;
                 const scaleX = node.scaleX();
@@ -67,12 +59,6 @@ class Transformer extends AbstractComponent {
 
                     node.width(newWidth);
                     node.height(newHeight);
-
-                    if (isProportional) {
-                        const originalAspectRatio = initialTransforms.get(node.id())?.width /
-                            initialTransforms.get(node.id())?.height || 1;
-                        node.height(newWidth / originalAspectRatio);
-                    }
                 }
 
                 node.scaleX(scaleX < 0 ? -1 : 1);
