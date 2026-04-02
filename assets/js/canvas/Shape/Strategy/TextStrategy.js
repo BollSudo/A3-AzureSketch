@@ -4,6 +4,7 @@ import canvasState from "../../Canvas/CanvasState.js";
 import ToolType from "../../Tool/ToolType.js";
 import TextTransformer from "../../Canvas/Component/TextTransformer.js";
 import TextOverlayManager from "../../Canvas/Component/TextOverlayManager.js";
+import { syncKonvaTextHeightToContent } from "../utils/konvaTextLayout.js";
 import { v4 as uuidv4 } from 'uuid';
 
 const TEXT_CONSTANTS = {
@@ -14,7 +15,8 @@ const TEXT_CONSTANTS = {
     DEFAULT_LINE_HEIGHT: 1.2,
     DEFAULT_FONT_FAMILY: 'Arial',
     DEFAULT_ALIGN: 'left',
-    DEFAULT_PADDING: 0,
+    /** Inset so glyphs are not flush against the box edge (Konva padding is uniform). */
+    DEFAULT_PADDING: 4,
     OVERLAY_Z_INDEX: 9999,
 };
 
@@ -42,33 +44,33 @@ function hasTextNodeWrapper(textNode) {
 }
 
 function getTextMetrics(textNode) {
-    const stage = canvasState.stage;
+    const stage = textNode.getStage();
     if (!stage) throw new Error("Canvas stage is not initialized");
 
-    const stageBox = stage.container().getBoundingClientRect();
-    const stageScale = stage.scaleX();
-    const stagePos = stage.position();
-    const nodeScaleX = textNode.scaleX() || 1;
-    const nodeScaleY = textNode.scaleY() || 1;
-    const width = textNode.width() * nodeScaleX;
-    const height = textNode.height() * nodeScaleY;
-    const rawOffsetX = textNode.offsetX() || 0;
-    const rawOffsetY = textNode.offsetY() || 0;
-    const offsetX = rawOffsetX * nodeScaleX;
-    const offsetY = rawOffsetY * nodeScaleY;
-    const position = textNode.position();
+    const content = stage.getContent?.() || stage.content;
+    if (!content) throw new Error("Stage content is not available");
+
+    // Match Konva pointer math (_getContentPosition + scale), not container().getBoundingClientRect().
+    const contentBox = content.getBoundingClientRect();
+    const scaleX = contentBox.width / content.clientWidth || 1;
+    const scaleY = contentBox.height / content.clientHeight || 1;
+
+    const rect = textNode.getClientRect({ skipStroke: true });
+    const absScale = textNode.getAbsoluteScale();
     const padding = textNode.padding() || 0;
-    const topLeft = { x: position.x - offsetX, y: position.y - offsetY };
+    const padX = padding * scaleX * absScale.x;
+    const padY = padding * scaleY * absScale.y;
+
     const screenTopLeft = {
-        x: stageBox.left + (topLeft.x * stageScale) + stagePos.x + (padding * stageScale),
-        y: stageBox.top + (topLeft.y * stageScale) + stagePos.y + (padding * stageScale),
+        x: contentBox.left + rect.x * scaleX + padX + window.scrollX,
+        y: contentBox.top + rect.y * scaleY + padY + window.scrollY,
     };
 
     return {
         screenTopLeft,
-        textareaWidth: Math.max(TEXT_CONSTANTS.MIN_WIDTH, (width - (padding * 2)) * stageScale),
-        textareaHeight: Math.max(TEXT_CONSTANTS.MIN_HEIGHT, (height - (padding * 2)) * stageScale),
-        screenFontSize: textNode.fontSize() * nodeScaleX * stageScale,
+        textareaWidth: Math.max(TEXT_CONSTANTS.MIN_WIDTH, rect.width * scaleX - 2 * padX),
+        textareaHeight: Math.max(TEXT_CONSTANTS.MIN_HEIGHT, rect.height * scaleY - 2 * padY),
+        screenFontSize: textNode.fontSize() * absScale.x * scaleX,
     };
 }
 class TextStrategy extends AbstractShapeStrategy {
@@ -77,17 +79,21 @@ class TextStrategy extends AbstractShapeStrategy {
 
         if (openEditorImmediately) {
             requestAnimationFrame(() => {
-                if (canvasState.activeActionTool !== ToolType.SELECT) {
-                    const wrapper = getTextNodeWrapper(textNode);
-                    wrapper.enterEditMode?.();
-                }
+                const wrapper = getTextNodeWrapper(textNode);
+                wrapper.enterEditMode?.();
             });
         }
     }
 
     static ensureTextNodeInitialization(textNode) {
         const wrapper = getTextNodeWrapper(textNode);
+        wrapper.textNode = textNode;
         if (wrapper.isInitialized) return;
+
+        if (textNode.padding() === 0) {
+            textNode.padding(TEXT_CONSTANTS.DEFAULT_PADDING);
+            syncKonvaTextHeightToContent(textNode);
+        }
 
         const layer = canvasState.layer;
         const textTransformer = new TextTransformer(textNode, layer);
@@ -153,7 +159,7 @@ class TextStrategy extends AbstractShapeStrategy {
 
     static createEnterEditMode(textNode, wrapper, showLocalTransformer, hideLocalTransformer) {
         return () => {
-            if (canvasState.activeActionTool === ToolType.SELECT || wrapper.isEditing) return;
+            if (wrapper.isEditing) return;
 
             if (TextStrategy.currentEditingWrapper && TextStrategy.currentEditingWrapper !== wrapper) {
                 TextStrategy.currentEditingWrapper.exitEditMode?.(true);
@@ -177,35 +183,40 @@ class TextStrategy extends AbstractShapeStrategy {
 
     create(position, options = {}) {
         const layer = canvasState.layer;
-        const defaultFontSize = options.fontSize || TEXT_CONSTANTS.DEFAULT_FONT_SIZE;
 
         const { id, name, fill: defaultFill } = this.commonOptions;
+        const { text: textOverride, ...shapeOptions } = options;
+        const initialText = String(textOverride ?? 'Text').replace(/\n+$/, '');
 
         const text = new Konva.Text({
             id,
             name,
             x: position.x,
             y: position.y,
-            text: options.text || 'Text',
-            fontSize: defaultFontSize,
-            fontFamily: options.fontFamily || TEXT_CONSTANTS.DEFAULT_FONT_FAMILY,
-            fill: options.fill || defaultFill || 'black',
+            text: initialText,
+            fontFamily: shapeOptions.fontFamily || TEXT_CONSTANTS.DEFAULT_FONT_FAMILY,
+            fill: shapeOptions.fill || defaultFill || 'black',
             strokeEnabled: false,
-            stroke: options.stroke ?? undefined,
+            stroke: shapeOptions.stroke ?? undefined,
             strokeWidth: 0,
             draggable: false,
-            width: options.width || TEXT_CONSTANTS.DEFAULT_WIDTH,
-            padding: options.padding ?? TEXT_CONSTANTS.DEFAULT_PADDING,
-            lineHeight: options.lineHeight || TEXT_CONSTANTS.DEFAULT_LINE_HEIGHT,
-            align: options.align || TEXT_CONSTANTS.DEFAULT_ALIGN,
-            ...options,
+            width: shapeOptions.width || TEXT_CONSTANTS.DEFAULT_WIDTH,
+            padding: shapeOptions.padding ?? TEXT_CONSTANTS.DEFAULT_PADDING,
+            lineHeight: shapeOptions.lineHeight || TEXT_CONSTANTS.DEFAULT_LINE_HEIGHT,
+            align: shapeOptions.align || TEXT_CONSTANTS.DEFAULT_ALIGN,
+            ...shapeOptions,
+            fontSize:
+                shapeOptions.fontSize ??
+                canvasState.textFontSize ??
+                TEXT_CONSTANTS.DEFAULT_FONT_SIZE,
         });
 
-        if (typeof text.textHeight === 'function') {
-            const padding = typeof text.padding === 'function' ? text.padding() : 0;
-            const minHeight = TEXT_CONSTANTS.MIN_HEIGHT;
-            const measuredHeight = text.textHeight() + padding * 2;
-            text.height(Math.max(minHeight, measuredHeight));
+        syncKonvaTextHeightToContent(text);
+
+        // Must be on the layer before transforms / editor open: otherwise getAbsoluteTransform
+        // skips the stage and the local transformer + HTML overlay are misaligned until redraw.
+        if (!text.getLayer()) {
+            layer.add(text);
         }
 
         TextStrategy.attachToTextNode(text, true);
