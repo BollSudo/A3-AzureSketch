@@ -1,5 +1,6 @@
 import canvasState from "../CanvasState.js";
 import ShapeFactory from "../../Shape/ShapeFactory.js";
+import ShapeType from "../../Shape/ShapeType.js";
 
 import AddShapeCommand from "../../Command/AddShapeCommand";
 
@@ -28,9 +29,13 @@ class DrawingHandler {
     finishDrawing(e) {
         if (!canvasState.isDrawing) return;
         canvasState.isDrawing = false;
+        const wasTextTool = canvasState.activeShapeTool === ShapeType.TEXT;
         canvasState.currentShape.remove();
         canvasState.execute(new AddShapeCommand(canvasState.currentShape));
         canvasState.currentShape = null;
+        if (wasTextTool) {
+            canvasState.stage?.fire('ui:select-tool-after-text');
+        }
     }
 }
 
