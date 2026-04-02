@@ -1,5 +1,6 @@
 import canvasState from "../../Canvas/CanvasState.js";
 import TextStrategy, { getTextMetrics, TEXT_CONSTANTS } from "../../Shape/Strategy/TextStrategy.js";
+import { syncKonvaTextHeightToContent } from "../../Shape/utils/konvaTextLayout.js";
 import UpdateTextCommand from "../../Command/UpdateTextCommand.js";
 import AddShapeCommand from "../../Command/AddShapeCommand.js";
 
@@ -36,6 +37,7 @@ class TextOverlayManager {
         this.adjustHeight();
         this.textarea.focus();
         this.textarea.select();
+        canvasState.stage?.fire("ui:refresh-font-toolbar");
 
         return {
             textarea: this.textarea,
@@ -77,42 +79,21 @@ class TextOverlayManager {
     }
 
     adjustHeight() {
-        const previousStyle = window.getComputedStyle(this.textarea);
-        const previousHeightPx = parseFloat(previousStyle.height) || TEXT_CONSTANTS.MIN_HEIGHT;
+        this.textNode.text(this.textarea.value);
+        // Konva line count (textArr) reflects wrap at the current width. Do not infer lines from
+        // textarea scrollWidth: for wrapped paragraphs without '\n', scrollWidth <= clientWidth
+        // stays true for every line count, which previously forced a single-line height and clipped.
+        syncKonvaTextHeightToContent(this.textNode);
+        this.updatePosition();
+        const m = getTextMetrics(this.textNode);
+        this.textarea.style.minHeight = `${m.textareaHeight}px`;
         this.textarea.style.height = "auto";
-        const computedStyle = window.getComputedStyle(this.textarea);
-        const explicitLineHeight = parseFloat(computedStyle.lineHeight);
-        const baseFontSize = parseFloat(computedStyle.fontSize) || 16;
-        const lineHeightFactor = parseFloat(computedStyle.lineHeight) || 1.2;
-        const lineHeightPx = explicitLineHeight > 0 ? explicitLineHeight : baseFontSize * lineHeightFactor;
-
-        const minHeightPx = parseFloat(this.textarea.style.minHeight) || TEXT_CONSTANTS.MIN_HEIGHT;
-        const currentHeightPx = previousHeightPx;
-        const rawHeightPx = this.textarea.scrollHeight;
-        const lines = Math.max(1, Math.round(rawHeightPx / lineHeightPx));
-        const requiredHeightPx = lines * lineHeightPx + 3;
-        const nextHeightPx = Math.max(minHeightPx, requiredHeightPx);
-        const targetHeightPx = Math.abs(nextHeightPx - currentHeightPx) > 1 ? nextHeightPx : currentHeightPx;
-
-        this.textarea.style.height = `${targetHeightPx}px`;
-
-        if (this.stage && typeof this.textNode.height === "function") {
-            const scaleY = this.stage.scaleY ? this.stage.scaleY() || 1 : 1;
-            const konvaHeight = targetHeightPx / scaleY;
-            const currentKonvaHeight = this.textNode.height();
-
-            if (Math.abs(konvaHeight - currentKonvaHeight) > 0.5) {
-                this.textNode.height(Math.max(TEXT_CONSTANTS.MIN_HEIGHT, konvaHeight));
-                this.layer.batchDraw();
-            }
-        }
+        this.textarea.style.height = `${Math.max(m.textareaHeight, this.textarea.scrollHeight)}px`;
+        this.layer.batchDraw();
     }
 
     handleInput = () => {
-        this.textNode.text(this.textarea.value);
         this.adjustHeight();
-        this.updatePosition();
-        this.layer.batchDraw();
     }
 
     handleKeydown = (e) => {
@@ -202,6 +183,7 @@ class TextOverlayManager {
                     if (currentWrapper === this.wrapper) {
                         TextStrategy.currentEditingWrapper = null;
                     }
+                    canvasState.stage?.fire("ui:refresh-font-toolbar");
                     return;
                 }
 
@@ -210,9 +192,11 @@ class TextOverlayManager {
                     canvasState.execute(new UpdateTextCommand(this.textNode, this.originalText, finalText));
                 } else {
                     this.textNode.text(finalText);
+                    syncKonvaTextHeightToContent(this.textNode);
                 }
             } else {
                 this.textNode.text(this.originalText);
+                syncKonvaTextHeightToContent(this.textNode);
             }
         } finally {
             this.textNode.show();
@@ -239,6 +223,7 @@ class TextOverlayManager {
                 canvasState.startPosition = null;
                 canvasState.execute(new AddShapeCommand(pendingShape));
             }
+            canvasState.stage?.fire("ui:refresh-font-toolbar");
         }
     }
 }
