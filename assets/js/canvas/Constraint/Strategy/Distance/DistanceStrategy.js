@@ -17,7 +17,7 @@ export default class DistanceStrategy extends AbstractTwoShapesConstraintStrateg
             priority: 0,
             shapeIds: [shapeOneId, shapeTwoId],
             solvers: [],
-            triggers: [TriggerType.DRAG_MOVE, TriggerType.TRANSFORM_END]
+            triggers: [TriggerType.TRANSFORM_END]
         });
     }
 }
