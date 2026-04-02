@@ -7,7 +7,7 @@ export default class PanelTemplate extends AbstractDebugTemplate {
                 #constraint-debugger-panel {
                     position: absolute;
                     top: 10px;
-                    right: 10px;
+                    right: 410px; /* inset from right so it clears canvas toolbar / UI (was 10px) */
                     width: 320px;
                     background-color: rgba(255, 255, 255, 0.96);
                     border: 1px solid #ccc;
