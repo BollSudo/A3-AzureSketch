@@ -45,6 +45,10 @@ export const CompositeConstraintType = {
     [ConstraintType.CENTERING.constraints.CENTERING_BOTH] : [
         ConstraintType.CENTERING.constraints.HORIZONTAL_CENTERING,
         ConstraintType.CENTERING.constraints.VERTICAL_CENTERING
+    ],
+    [ConstraintType.DIMENSION.constraints.EQUAL_SIZE] : [
+        ConstraintType.DIMENSION.constraints.EQUAL_WIDTH,
+        ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT
     ]
 }
 
