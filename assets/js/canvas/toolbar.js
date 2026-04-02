@@ -7,6 +7,16 @@ import constraintVisualizer from "./Constraint/ConstraintVisualizer";
 import { updateConstraintLabel, openConstraintPopup } from "./constraintsTools";
 import TextStrategy from "./Shape/Strategy/TextStrategy.js";
 import { commitTextFontSize } from "./textFontSizeSync.js";
+import {
+    collectShapeColorTargets,
+    snapshotFillState,
+    snapshotStrokeState,
+    syncColorPickersFromCanvas,
+    refreshEditingTextAppearance,
+    applyStrokePreviewToNode,
+} from "./shapeColorSync.js";
+import SetShapesFillCommand from "./Command/SetShapesFillCommand.js";
+import SetShapesStrokeCommand from "./Command/SetShapesStrokeCommand.js";
 
 const FONT_SIZE_PRESETS = [8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 64, 72];
 
@@ -196,7 +206,10 @@ function attachTextFontSizeStageListeners() {
     const stage = canvasState.stage;
     if (!stage) return;
     stage.off("ui:refresh-font-toolbar");
-    stage.on("ui:refresh-font-toolbar", syncFontSizeInputFromCanvas);
+    stage.on("ui:refresh-font-toolbar", () => {
+        syncFontSizeInputFromCanvas();
+        syncColorPickersFromCanvas();
+    });
 }
 
 /** Switch to the selection tool after creating text; keeps current transformer selection. */
@@ -225,12 +238,70 @@ function addListenersToColorPickers() {
     const strokeColorPicker = document.getElementById('stroke-color-picker');
     strokeColorPicker.value = canvasState.strokeColor;
 
+    let fillPickerSession = null;
+    let strokePickerSession = null;
+
     fillColorPicker.addEventListener('input', (e) => {
-        applyFillColorToAllNextForm(e.target.value)
+        const v = e.target.value;
+        const targets = collectShapeColorTargets();
+        if (targets.length) {
+            if (!fillPickerSession) {
+                fillPickerSession = {
+                    snapshot: snapshotFillState(targets),
+                    defaultFill: canvasState.fillColor,
+                };
+            }
+            targets.forEach((n) => n.fill(v));
+            canvasState.fillColor = v;
+            canvasState.layer.batchDraw();
+            canvasState.transformer?.forceUpdate?.();
+            refreshEditingTextAppearance();
+        } else {
+            applyFillColorToAllNextForm(v);
+        }
+    });
+
+    fillColorPicker.addEventListener('change', (e) => {
+        const v = e.target.value;
+        const targets = collectShapeColorTargets();
+        if (targets.length && fillPickerSession) {
+            canvasState.execute(
+                new SetShapesFillCommand(fillPickerSession.snapshot, v, fillPickerSession.defaultFill)
+            );
+        }
+        fillPickerSession = null;
+        if (canvasState.stage) syncColorPickersFromCanvas();
     });
 
     strokeColorPicker.addEventListener('input', (e) => {
-        applyStrokeColorToAllNextForm(e.target.value)
+        const v = e.target.value;
+        const targets = collectShapeColorTargets();
+        if (targets.length) {
+            if (!strokePickerSession) {
+                strokePickerSession = {
+                    snapshot: snapshotStrokeState(targets),
+                    defaultStroke: canvasState.strokeColor,
+                };
+            }
+            targets.forEach((n) => applyStrokePreviewToNode(n, v));
+            canvasState.strokeColor = v;
+            canvasState.layer.batchDraw();
+            canvasState.transformer?.forceUpdate?.();
+        } else {
+            applyStrokeColorToAllNextForm(v);
+        }
+    });
+
+    strokeColorPicker.addEventListener('change', (e) => {
+        const v = e.target.value;
+        const targets = collectShapeColorTargets();
+        if (targets.length && strokePickerSession) {
+            canvasState.execute(
+                new SetShapesStrokeCommand(strokePickerSession.snapshot, v, strokePickerSession.defaultStroke)
+            );
+        }
+        strokePickerSession = null;
+        if (canvasState.stage) syncColorPickersFromCanvas();
     });
 }
 
