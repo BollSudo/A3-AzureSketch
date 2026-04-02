@@ -33,7 +33,7 @@ class AddConstraintCommand extends Command {
         }
 
         if (this.constraint) {
-            this.shapes[0].fire("constraint-apply", { constraintType: this.type, shapes: this.shapes });
+            this.shapes[0].fire("constraint-apply", { constraintType: this.type, shapes: this.shapes, constraintId: this.constraint.id });
         } else {
             console.warn("Constraint could not be added.");
         }
