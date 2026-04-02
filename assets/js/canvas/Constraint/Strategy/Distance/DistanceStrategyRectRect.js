@@ -18,6 +18,7 @@ export default class DistanceStrategyRectRect extends DistanceStrategy {
         const dx = (x2.value + w2.value / 2) - (x1.value + w1.value / 2);
         const dy = (y2.value + h2.value / 2) - (y1.value + h1.value / 2);
         const radius = Math.sqrt(dx * dx + dy * dy);
+        constraint.constants.set("radius", radius);
 
         const distanceRect2Solver = new Solver(
             "distance2RR",

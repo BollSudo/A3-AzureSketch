@@ -20,6 +20,7 @@ export default class DistanceStrategyElliRect extends DistanceStrategy {
         const dx = cx2 - cx1;
         const dy = cy2 - cy1;
         const radius = Math.sqrt(dx * dx + dy * dy);
+        constraint.constants.set("radius", radius);
 
         const clampEllipseSolver = new Solver(
             "distance1ER",

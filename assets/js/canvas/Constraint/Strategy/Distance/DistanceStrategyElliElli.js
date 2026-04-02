@@ -14,6 +14,7 @@ export default class DistanceStrategyElliElli extends DistanceStrategy {
         const dx = x2.value - x1.value;
         const dy = y2.value - y1.value;
         const radius = Math.sqrt(dx * dx + dy * dy);
+        constraint.constants.set("radius", radius);
 
         const clampShape1Solver = new Solver(
             "distance1EE",
