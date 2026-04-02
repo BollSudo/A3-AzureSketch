@@ -5,6 +5,34 @@ import ToolType from "./Tool/ToolType.js";
 import svgToolIconInjectors from "./Tool/utils/svgToolIconInjectors.js";
 import constraintVisualizer from "./Constraint/ConstraintVisualizer";
 import { updateConstraintLabel, openConstraintPopup } from "./constraintsTools";
+import TextStrategy from "./Shape/Strategy/TextStrategy.js";
+import { commitTextFontSize } from "./textFontSizeSync.js";
+
+const FONT_SIZE_PRESETS = [8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 64, 72];
+
+/** Infobulle au survol : description + raccourci clavier (voir activateToolByKey). */
+function toolTooltip(description, shortcutLetter) {
+    const k = (shortcutLetter || '').length ? shortcutLetter.toUpperCase() : '';
+    return k ? `${description} (${k})` : description;
+}
+
+const ACTION_TOOLTIPS = {
+    [ToolType.SELECT]: toolTooltip('Sélectionner et déplacer les objets', 's'),
+    [ToolType.DELETE]: toolTooltip('Supprimer les objets sélectionnés', 'd'),
+    [ToolType.CONSTRAINT]: toolTooltip('Créer ou éditer des contraintes entre objets', 'c'),
+};
+
+const SHAPE_TOOLTIPS = {
+    [ShapeType.RECT]: toolTooltip('Dessiner un rectangle', 'r'),
+    [ShapeType.ELLIPSE]: toolTooltip('Dessiner une ellipse', 'e'),
+    [ShapeType.LINE]: toolTooltip('Dessiner une ligne', 'l'),
+    [ShapeType.TEXT]: toolTooltip('Placer une zone de texte', 't'),
+};
+
+const CONSTRAINT_VISUALIZER_TOOLTIP = toolTooltip(
+    'Afficher les contraintes associées au survol des objets',
+    'v'
+);
 
 const toolShapeButtonTemplate = document.getElementById('tool-shape-template');
 const toolActionButtonTemplate = document.getElementById('tool-action-template');
@@ -22,6 +50,10 @@ function createShapeButton(shapeName) {
     const iconInjectorFn = svgShapeIconInjectors[shapeName];
     const button = clone.querySelector('button.tool-shape-btn');
     button.dataset.shapeName = shapeName;
+    const hint = SHAPE_TOOLTIPS[shapeName];
+    if (hint) {
+        button.title = hint;
+    }
     const svg = button.querySelector('svg');
     iconInjectorFn(svg);
     return button;
@@ -43,6 +75,10 @@ function createActionButton(actionName) {
     const button = clone.querySelector('button.tool-action-btn');
     button.id = `tool-${actionName}-btn`;
     button.dataset.actionName = actionName;
+    const hint = ACTION_TOOLTIPS[actionName];
+    if (hint) {
+        button.title = hint;
+    }
     const svg = button.querySelector('svg');
     const iconInjectorFn = svgToolIconInjectors[actionName];
     if (iconInjectorFn) {
@@ -69,7 +105,7 @@ function activateTool(button, toolType, isActionTool) {
     } else {
         canvasState.activeShapeTool = toolType;
     }
-    canvasState.stage.fire("toolchange", { type: toolType });
+    canvasState.stage.fire("toolchange", { type: toolType, preserveSelection: false });
 }
 
 function setDefaultTool(toolType) {
@@ -84,6 +120,103 @@ function applyFillColorToAllNextForm(color) {
 
 function applyStrokeColorToAllNextForm(color) {
     canvasState.strokeColor = color;
+}
+
+function syncFontSizeInputFromCanvas() {
+    const input = document.getElementById("text-font-size-input");
+    const preset = document.getElementById("text-font-size-preset");
+    if (!input) return;
+
+    const w = TextStrategy.currentEditingWrapper;
+    if (w?.isEditing && w.textNode) {
+        input.value = String(w.textNode.fontSize());
+        if (preset) preset.value = "";
+        return;
+    }
+
+    const nodes = canvasState.transformer?.nodes() || [];
+    const texts = nodes.filter((n) => n.getClassName?.() === "Text");
+    if (texts.length === 1) {
+        input.value = String(texts[0].fontSize());
+    } else if (texts.length > 1) {
+        const sizes = [...new Set(texts.map((t) => t.fontSize()))];
+        input.value = sizes.length === 1 ? String(sizes[0]) : "";
+    } else {
+        input.value = String(canvasState.textFontSize);
+    }
+    if (preset) preset.value = "";
+}
+
+function setupTextFontSizeControls() {
+    const input = document.getElementById("text-font-size-input");
+    const preset = document.getElementById("text-font-size-preset");
+    if (!input || !preset) return;
+
+    FONT_SIZE_PRESETS.forEach((n) => {
+        const opt = document.createElement("option");
+        opt.value = String(n);
+        opt.textContent = String(n);
+        preset.appendChild(opt);
+    });
+
+    input.value = String(canvasState.textFontSize);
+
+    const commitFromInput = () => {
+        if (input.value === "") {
+            input.value = String(canvasState.textFontSize);
+            return;
+        }
+        const px = commitTextFontSize(input.value);
+        input.value = String(px);
+        preset.value = "";
+    };
+
+    input.addEventListener("change", commitFromInput);
+    input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            commitFromInput();
+            input.blur();
+        }
+    });
+
+    preset.addEventListener("change", () => {
+        if (!preset.value) return;
+        input.value = preset.value;
+        const px = commitTextFontSize(preset.value);
+        input.value = String(px);
+        preset.value = "";
+    });
+}
+
+/**
+ * Call after the Konva stage exists (e.g. after CanvasManager.initialize).
+ */
+function attachTextFontSizeStageListeners() {
+    const stage = canvasState.stage;
+    if (!stage) return;
+    stage.off("ui:refresh-font-toolbar");
+    stage.on("ui:refresh-font-toolbar", syncFontSizeInputFromCanvas);
+}
+
+/** Switch to the selection tool after creating text; keeps current transformer selection. */
+function activateSelectToolAfterTextCreation() {
+    const btn = document.getElementById(`tool-${ToolType.SELECT}-btn`);
+    if (!btn || !canvasState.stage) return;
+    document.querySelectorAll('.tool-shape-btn, .tool-action-btn:not(#constraint-visualizer-toggle)').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    canvasState.activeShapeTool = null;
+    canvasState.activeActionTool = ToolType.SELECT;
+    canvasState.constraintType = null;
+    updateConstraintLabel();
+    canvasState.stage.fire('toolchange', { type: ToolType.SELECT, preserveSelection: true });
+}
+
+function attachSelectToolAfterTextListener() {
+    const stage = canvasState.stage;
+    if (!stage) return;
+    stage.off('ui:select-tool-after-text');
+    stage.on('ui:select-tool-after-text', activateSelectToolAfterTextCreation);
 }
 
 function addListenersToColorPickers() {
@@ -158,6 +291,7 @@ function setupToolbar() {
     createActionButtons();
     createShapeButtons();
     addListenersToColorPickers();
+    setupTextFontSizeControls();
     createStrokeWidthSelector();
     addListenersToStrokeWidth();
     createConstraintVisualizerToggle();
@@ -193,7 +327,7 @@ function createConstraintVisualizerToggle() {
     const clone = toolActionButtonTemplate.content.cloneNode(true);
     const button = clone.querySelector('button.tool-action-btn');
     button.id = 'constraint-visualizer-toggle';
-    button.title = 'Visualiser les contraintes au survol';
+    button.title = CONSTRAINT_VISUALIZER_TOOLTIP;
 
     const svg = button.querySelector('svg');
     svgToolIconInjectors['constraint-visualizer'](svg);
@@ -242,5 +376,5 @@ function activateToolByKey(key) {
     return false;
 }
 
-export { setupToolbar, activateToolByKey }
+export { setupToolbar, activateToolByKey, attachTextFontSizeStageListeners, attachSelectToolAfterTextListener }
 
