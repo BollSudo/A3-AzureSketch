@@ -59,8 +59,10 @@ class EventManager {
     }
 
     handleToolChange(e) {
-        this.resetSelection();
-        this.selectionHandler.clearSelection();
+        if (!e.preserveSelection) {
+            this.resetSelection();
+            this.selectionHandler.clearSelection();
+        }
         this.constraintHandler.resetTool();
     }
 
