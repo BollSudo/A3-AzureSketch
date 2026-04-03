@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+{% block title %}Inscription{% endblock %}
+{% block javascripts %}
+    {{ encore_entry_script_tags('localToRemote') }}
+{% endblock %}
+{% block main %}
+    <div class="page-auth">
+        <div class="form-panel w-full max-w-md">
+            <h2 class="form-title">Inscription</h2>
+            {{ form_start(formulaireInscription, {'attr': {'class': 'space-y-4'}}) }}
+            <div>
+                {{ form_label(formulaireInscription.login, 'Identifiant', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(formulaireInscription.login, {'attr': {'class': 'form-input', 'placeholder': 'Votre identifiant'}}) }}
+                <p class="form-helper">Entre 4 et 20 caractères.</p>
+            </div>
+            <div>
+                {{ form_label(formulaireInscription.adresseEmail, 'Email', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(formulaireInscription.adresseEmail, {'attr': {'class': 'form-input', 'placeholder': 'Votre email'}}) }}
+            </div>
+            <div>
+                {{ form_label(formulaireInscription.plainPassword, 'Mot de passe', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(formulaireInscription.plainPassword, {'attr': {'class': 'form-input', 'placeholder': 'Mot de passe sécurisé'}}) }}
+                <p class="form-helper">8 à 30 caractères avec minuscule, majuscule et chiffre.</p>
+            </div>
+            <div>
+                {{ form_label(formulaireInscription.fichierPhotoProfil, 'Photo de profil', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(formulaireInscription.fichierPhotoProfil, {
+                    'required': '',
+                    'attr': {'class': 'form-input file:mr-4 file:py-1 file:px-4 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200', 'accept': 'image/png, image/jpeg'}
+                }) }}
+                <p class="form-helper">PNG ou JPEG, taille maximale 2&nbsp;Mo.</p>
+            </div>
+            <div>
+                {{ form_widget(formulaireInscription.localJsonCanvasData) }}
+            </div>
+            <div>
+            {{ form_widget(formulaireInscription.submit, {'label': "S'inscrire", 'attr': {'class': 'btn-primary w-full justify-center'}}) }}
+            </div>
+            {{ form_rest(formulaireInscription) }}
+            {{ form_end(formulaireInscription) }}
+        </div>
+    </div>
+{% endblock %}

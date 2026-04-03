@@ -1,0 +1,20 @@
+import Constraint from "../../../Constraint.js";
+import ConstraintType from "../../../Enums/ConstraintType";
+import AbstractTwoShapesConstraintStrategy from "../../AbstractTwoShapesConstraintStrategy";
+
+export default class EqualHeightStrategy extends AbstractTwoShapesConstraintStrategy {
+    _create(shapeOne, shapeTwo) {
+        const type = ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT;
+        const shapeOneId = shapeOne.id();
+        const shapeTwoId = shapeTwo.id();
+
+        return new Constraint({
+            id: `${shapeOneId}_${type}_${shapeTwoId}`,
+            type,
+            group: null,
+            priority: 0,
+            shapeIds: [shapeOneId, shapeTwoId],
+            solvers: []
+        });
+    }
+}

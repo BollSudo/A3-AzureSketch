@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+{% block title %}Connexion{% endblock %}
+{% block main %}
+    <div class="page-auth">
+        <div class="form-panel w-full max-w-sm">
+            <h2 class="form-title">Connexion</h2>
+
+            <form action="{{ path('connexion') }}" method="post" class="space-y-4">
+                <div>
+                    <label for="login" class="form-label">Identifiant</label>
+                    <input id="login" type="text" name="_username" value="{{ lastUsername }}" required
+                           class="form-input"
+                           autocomplete="username"
+                           placeholder="Votre identifiant">
+                </div>
+
+                <div>
+                    <label for="password" class="form-label">Mot de passe</label>
+                    <input id="password" type="password" name="_password" required
+                           class="form-input"
+                           autocomplete="current-password"
+                           placeholder="Votre mot de passe">
+                </div>
+
+                <button type="submit" class="btn-primary w-full justify-center">
+                    Se connecter
+                </button>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            </form>
+        </div>
+    </div>
+{% endblock %}

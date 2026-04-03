@@ -1,0 +1,17 @@
+<div id="constraint-panel" class="absolute top-4 right-4 w-[240px] theme-surface theme-border p-3 z-[1000] font-sans text-sm hidden opacity-80">
+    <div id="cp-header" class="flex justify-between items-center font-bold border-b theme-border p-2">
+        <span class="w-full h-8 text-gray-800 flex items-center">Contraintes associées</span>
+        <button title="Supprimer toutes les contraintes" id="cp-delete-all" class="w-8 h-8 p-1.5 hover:scale-110 border rounded-md cursor-pointer font-bold transition-transform hidden" style="background-color: var(--flash-danger-bg); color: var(--flash-danger-text); border-color: var(--flash-danger-border);">
+            {% include 'components/svg/trash_ico.html.twig' with {} %}
+        </button>
+    </div>
+    <div id="cp-empty-state" class="text-gray-500 hidden text-center py-2 text-xs">Aucune contrainte pour cette forme.</div>
+    <div id="cp-list" class="flex flex-col gap-1 max-h-[130px] overflow-y-auto pr-1"></div>
+</div>
+
+<template id="constraint-row-template">
+    <div class="cp-row flex justify-between items-center px-1 mt-1 rounded-lg border border-transparent hover:theme-border hover:bg-[var(--background)] transition-colors cursor-default">
+        <span class="cp-label text-gray-800 font-medium truncate pr-2"></span>
+        <button title="Supprimer la contrainte" class="cp-delete-btn font-bold px-2 py-1 bg-transparent border-none cursor-pointer hover:scale-90 transition-transform opacity-90 hover:opacity-100" style="color: var(--flash-danger-text);">X</button>
+    </div>
+</template>

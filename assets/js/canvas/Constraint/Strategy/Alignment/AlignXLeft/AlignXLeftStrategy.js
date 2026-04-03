@@ -1,0 +1,21 @@
+import Constraint from "../../../Constraint.js";
+import ConstraintType from "../../../Enums/ConstraintType";
+import ConstraintGroup from "../../../Enums/ConstraintGroup";
+import AbstractTwoShapesConstraintStrategy from "../../AbstractTwoShapesConstraintStrategy";
+
+export default class AlignXLeftStrategy extends AbstractTwoShapesConstraintStrategy {
+    _create(shapeOne, shapeTwo) {
+        const type = ConstraintType.ALIGNMENT.constraints.ALIGN_X_LEFT;
+        const shapeOneId = shapeOne.id();
+        const shapeTwoId = shapeTwo.id();
+
+        return new Constraint({
+            id: `${shapeOneId}_${type}_${shapeTwoId}`,
+            type: type,
+            group: ConstraintGroup.ALIGNEMENT,
+            priority: 0,
+            shapeIds: [shapeOneId, shapeTwoId],
+            solvers: []
+        });
+    }
+}

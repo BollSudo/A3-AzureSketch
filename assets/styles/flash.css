@@ -1,0 +1,94 @@
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.3s ease-out forwards;
+}
+
+.animate-fade-out {
+    animation: fadeOut 0.3s ease-in forwards;
+}
+
+.flash-message {
+    @apply flex items-center justify-between px-4 py-2 rounded-lg shadow-md opacity-0
+}
+
+.flash-message-close {
+    cursor: pointer;
+}
+
+.flash-primary {
+    background-color: var(--flash-primary-bg);
+    border: 1px solid var(--flash-primary-border);
+    color: var(--flash-primary-text);
+}
+
+.flash-success {
+    background-color: var(--flash-success-bg);
+    border: 1px solid var(--flash-success-border);
+    color: var(--flash-success-text);
+}
+
+.flash-info {
+    background-color: var(--flash-info-bg);
+    border: 1px solid var(--flash-info-border);
+    color: var(--flash-info-text);
+}
+
+.flash-warning {
+    background-color: var(--flash-warning-bg);
+    border: 1px solid var(--flash-warning-border);
+    color: var(--flash-warning-text);
+}
+
+.flash-danger {
+    background-color: var(--flash-danger-bg);
+    border: 1px solid var(--flash-danger-border);
+    color: var(--flash-danger-text);
+}
+
+.flash-btn-primary {
+    color: var(--flash-primary-text);
+}
+
+.flash-btn-info {
+    color: var(--flash-info-text);
+}
+
+.flash-btn-success {
+    color: var(--flash-success-text);
+}
+
+.flash-btn-warning {
+    color: var(--flash-warning-text);
+}
+
+.flash-btn-danger {
+    color: var(--flash-danger-text);
+}
+
+#flashes-container-client {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 1000;
+}

@@ -1,0 +1,146 @@
+stages:
+  - build
+  - test
+  - package
+  - deploy
+
+
+# ---------------------------------------------------------------
+# 🧩 DEFAULT
+# ---------------------------------------------------------------
+default:
+  image: thecodingmachine/php:8.3.25-v5-fpm-node18
+  before_script: &default_before_script
+    - sudo apt update && sudo apt install -y --no-install-recommends
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
+  tags:
+    - balrogrunner7
+
+
+# ---------------------------------------------------------------
+# 🧩 BUILD JOB
+# ---------------------------------------------------------------
+build:
+  stage: build
+  script:
+    - echo "🛠️ Build du projet..."
+    - composer install --no-interaction --no-scripts
+    - npm install --no-audit
+    - npm run build
+    - echo "✅ Build OK."
+  cache: &build_cache
+    policy: push
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - vendor/
+      - node_modules/
+      - public/build/
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
+    - when: never
+
+
+# ---------------------------------------------------------------
+# 🧩 TEST JOB
+# ---------------------------------------------------------------
+test:
+  stage: test
+  needs:
+    - job: build
+  script:
+    - echo '⏳ Copie du fichier .env ...'
+    - base64 -d "$ENV_FILE_TEST" > .env
+    - php bin/console assets:install --symlink
+    - echo "⏳ Exécution des tests unitaires..."
+    - APP_ENV=test php bin/phpunit --no-coverage
+    - echo "✅ Tests unitaires OK."
+  cache:
+    <<: *build_cache
+    policy: pull
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - when: never
+
+
+# ---------------------------------------------------------------
+# 🧩 PACKAGE JOB
+# ---------------------------------------------------------------
+package:
+  stage: package
+  before_script:
+    - *default_before_script
+    - sudo apt install -y --no-install-recommends zip
+  script:
+    - echo '⏳ Création du fichier zip...'
+    - zip -r build.zip . -x@ci/.zipignore
+    - echo '✅ Zip Ok.'
+  artifacts:
+    paths:
+      - build.zip
+    expire_in: 2 hours
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_COMMIT_BRANCH == "dev" && $CI_PIPELINE_SOURCE == "push"'
+    - when: never
+
+
+# ---------------------------------------------------------------
+# 🧩 DEPLOY JOB
+# ---------------------------------------------------------------
+deploy:
+  stage: deploy
+  image: alpine:3.22.1
+  before_script:
+    - apk update && apk add --no-cache openssh unzip gettext git
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
+  script:
+    - sh ./ci/scripts/ssh_prepare.sh
+    - echo '⏳ Envoi du fichier zip au déploiement...'
+    - scp -P $DEPLOY_PORT build.zip $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_TARGET/.dep
+    - echo '⏳ Dézippage du fichier zip...'
+    - ssh $DEPLOY_USER@$DEPLOY_HOST -p $DEPLOY_PORT "cd $DEPLOY_TARGET/.dep && unzip -o build.zip && rm build.zip"
+    - echo '⏳ Copie du fichier .env ...'
+    - if [ "$DEPLOY_ENV" = "prod" ]; then base64 -d "$ENV_FILE_PROD" > .env; else base64 -d "$ENV_FILE_DEV" > .env; fi
+    - scp -P $DEPLOY_PORT .env $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_TARGET/.dep
+    - echo '⏳ Installation des dépendances...'
+    - ssh $DEPLOY_USER@$DEPLOY_HOST -p $DEPLOY_PORT "
+      cd $DEPLOY_TARGET/.dep;
+      composer install --no-interaction --optimize-autoloader \$( [ \"\$APP_DEBUG\" = \"0\" ] && echo '--no-dev' ) &&
+      php bin/console assets:install public &&
+      npm install --no-audit \$( [ \"\$APP_DEBUG\" = \"0\" ] && echo '--omit=dev' ) &&
+      npm run build &&
+      echo '✅ Dependances installées.'"
+    - echo '⏳ Application des permissions Apache...'
+    - ssh $DEPLOY_USER@$DEPLOY_HOST -p $DEPLOY_PORT "cd $DEPLOY_TARGET/.dep && setfacl -R -m u:www-data:r-w-x . && setfacl -R -m d:u:www-data:r-w-x ."
+    - echo '⏳ Application des migrations doctrine...'
+    - ssh $DEPLOY_USER@$DEPLOY_HOST -p $DEPLOY_PORT "
+      cd $DEPLOY_TARGET/.dep;
+      php bin/console doctrine:migrations:migrate --no-interaction && 
+      echo '✅ Migrations exécutées.'"
+    - echo '⏳ Copy des uploads...'
+    - ssh $DEPLOY_USER@$DEPLOY_HOST -p $DEPLOY_PORT "
+      mkdir -p $DEPLOY_TARGET/.dep/public/img/utilisateurs/uploads && 
+      cp -r $DEPLOY_TARGET/public/img/utilisateurs/uploads $DEPLOY_TARGET/.dep/public/img/utilisateurs/ &&
+      echo '✅ Uploads copiés.'"
+    - echo '⏳ Actualisation du .htaccess ...'
+    - scp -P $DEPLOY_PORT ci/.htaccess.dev $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_TARGET/.dep/.htaccess
+    - echo '⏳ Application du déploiement...'
+    - ssh $DEPLOY_USER@$DEPLOY_HOST -p $DEPLOY_PORT "
+      cd $DEPLOY_TARGET &&
+      find . -mindepth 1 -maxdepth 1 -not -name '.dep' -exec rm -rf {} + &&
+      mv .dep/* .dep/.[!.]* . && 
+      echo '✅ Déployé avec succès.'"
+    - sh ./ci/scripts/ssh_clean.sh
+  rules:
+    - if: '$CI_COMMIT_TAG'
+      variables:
+        DEPLOY_ENV: 'prod'
+    - if: '$CI_COMMIT_BRANCH == "dev" && $CI_PIPELINE_SOURCE == "push"'
+      variables:
+        DEPLOY_ENV: 'dev'
+    - when: never
+  dependencies:
+    - package
+  environment:
+    name: $DEPLOY_ENV

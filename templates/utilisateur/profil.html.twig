@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mise à jour profil{% endblock %}
+{% block main %}
+    <div class="page-auth">
+        <div class="form-panel w-full max-w-md">
+            <h2 class="form-title">Modifier mon profil</h2>
+
+            {{ form_start(formulaireProfil, {'attr': {'enctype': 'multipart/form-data', 'class': 'space-y-4'}}) }}
+
+            <div>
+                {{ form_label(formulaireProfil.login, 'Identifiant', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(formulaireProfil.login, {'attr': {'class': 'form-input', 'placeholder': 'Votre identifiant'}}) }}
+            </div>
+
+            <div>
+                {{ form_label(formulaireProfil.adresseEmail, 'Email', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(formulaireProfil.adresseEmail, {'attr': {'class': 'form-input', 'placeholder': 'Votre email'}}) }}
+            </div>
+
+            <div>
+                {{ form_label(formulaireProfil.plainPassword, 'Nouveau mot de passe', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(formulaireProfil.plainPassword, {'attr': {'class': 'form-input', 'placeholder': 'Laissez vide pour ne pas changer'}}) }}
+                <p class="form-helper">8 à 30 caractères, avec minuscule, majuscule et chiffre.</p>
+            </div>
+            <div>
+                {{ form_label(formulaireProfil.confirmPassword, 'Confirmez le mot de passe', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(formulaireProfil.confirmPassword, {'attr': {'class': 'form-input', 'placeholder': 'Répétez votre mot de passe'}}) }}
+            </div>
+
+            <div>
+                {{ form_label(formulaireProfil.fichierPhotoProfil, 'Photo de profil', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(formulaireProfil.fichierPhotoProfil, {'attr': {'class': 'form-input file:mr-4 file:py-1 file:px-4 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200', 'accept': 'image/png, image/jpeg'}}) }}
+            </div>
+            <div>
+                {{ form_widget(formulaireProfil.submit, {'label': "Modifier", 'attr': {'class': 'btn-primary w-full justify-center'}}) }}
+            </div>
+            {{ form_end(formulaireProfil) }}
+        </div>
+    </div>
+
+{% endblock %}

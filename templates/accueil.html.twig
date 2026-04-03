@@ -1,0 +1,138 @@
+{% extends 'base.html.twig' %}
+
+{% block main %}
+    <section class="home-hero min-h-screen flex items-center justify-center px-6 py-16">
+        <div class="max-w-5xl w-full space-y-16">
+            <header class="text-center space-y-6">
+                <h1 class="text-4xl md:text-5xl font-semibold text-gray-800 dark:text-gray-100">
+                    Composez vos schémas <span class="text-brand-primary">sous contraintes</span>
+                </h1>
+                <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
+                    AzureSketch vous permet d’assembler des <b>formes simples</b> (rectangles, ellipses, lignes, textes),
+                    d’appliquer des <b>contraintes permanentes</b> (alignement, centrage, connecteur), et de sauvegarder vos compositions
+                    pour les modifier plus tard.
+                </p>
+                <div class="flex flex-wrap justify-center gap-4 pt-2">
+                    {% if app.user %}
+                        <a href="{{ path('connexion') }}" class="btn-primary">
+                            Ouvrir l’espace de dessin
+                        </a>
+                    {% else %}
+                        <a href="{{ path('afficherDessinNonConnecte') }}" class="btn-primary">
+                            Commencer à dessiner
+                        </a>
+                    {% endif %}
+                    <a href="{{ path('inscription') }}" class="btn-secondary">
+                        Créer un compte
+                    </a>
+                </div>
+            </header>
+
+            {# Showcase dessins #}
+            <section class="space-y-8 py-10">
+                <div class="flex flex-wrap justify-center gap-5">
+                    {% set showcase = [
+                        {
+                            'title': 'Simplicité',
+                            'image': 'img/showcase/showcase1.png',
+                            'cat': 'Formes'
+                        },
+                        {
+                            'title': 'Cohérence',
+                            'image': 'img/showcase/showcase2.png',
+                            'cat': 'Contraintes'
+                        },
+                        {
+                            'title': 'Fluidité',
+                            'image': 'img/showcase/showcase3.png',
+                            'cat': 'UI/UX'
+                        }
+                    ] %}
+
+                    {% for dessin in showcase %}
+                        {% include 'components/dessin_showcase_card.html.twig' with {
+                            'title': dessin.title,
+                            'image_path': dessin.image,
+                            'category': dessin.cat
+                        } %}
+                    {% endfor %}
+                </div>
+            </section>
+
+            {# Fonctionnalités #}
+            <section class="grid gap-6 md:grid-cols-3">
+                <article class="feature-card text-left">
+                    <div class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center mb-4">
+                        <span class="text-blue-400 dark:text-blue-600" aria-hidden="true">
+                            {% include 'components/svg/puzzle_ico.html.twig' with {} %}
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Formes essentielles</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Composez vos schémas avec des rectangles, ellipses, lignes et zones de texte.
+                        Chaque forme reste modifiable à tout moment.
+                    </p>
+                </article>
+
+                <article class="feature-card text-left">
+                    <div class="w-12 h-12 rounded-xl bg-green-100 dark:bg-green-900/40 flex items-center justify-center mb-4">
+                        <span class="text-2xl text-green-400 dark:text-green-600" aria-hidden="true">
+                            {% include 'components/svg/ruler_ico.html.twig' with {} %}
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Contraintes dynamiques</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Alignez, centrez ou reliez vos éléments en un clic. Les contraintes se mettent à jour
+                        automatiquement dès que vous déplacez une forme.
+                    </p>
+                </article>
+
+                <article class="feature-card text-left">
+                    <div class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center mb-4">
+                        <span class="text-2xl text-purple-400 dark:text-purple-600" aria-hidden="true">
+                            {% include 'components/svg/save_ico.html.twig' with {} %}
+                        </span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Historique et sauvegarde</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        L’historique annule/rétablit vos actions. Vos dessins sont sauvegardés automatiquement
+                        et accessibles depuis votre espace personnel.
+                    </p>
+                </article>
+            </section>
+
+
+
+            {# Tutorial #}
+            <section class="theme-surface theme-border rounded-2xl shadow-sm p-8 space-y-6">
+                <h2 class="text-2xl md:text-3xl font-semibold text-gray-800">Comment ça fonctionne&nbsp;?</h2>
+                <ol class="space-y-4 text-left text-gray-600">
+                    <li class="flex gap-4">
+                        <span class="badge flex-shrink-0">1</span>
+                        <div>
+                            <h3 class="font-semibold text-gray-800">Créez un nouveau dessin</h3>
+                            <p>Sélectionnez vos formes dans la barre latérale, déposez-les sur la zone de dessin
+                                et saisissez vos textes.</p>
+                        </div>
+                    </li>
+                    <li class="flex gap-4">
+                        <span class="badge flex-shrink-0">2</span>
+                        <div>
+                            <h3 class="font-semibold text-gray-800">Appliquez des contraintes</h3>
+                            <p>Alignement horizontal/vertical, centrage ou connecteurs : les relations sont conservées
+                                même après modification.</p>
+                        </div>
+                    </li>
+                    <li class="flex gap-4">
+                        <span class="badge flex-shrink-0">3</span>
+                        <div>
+                            <h3 class="font-semibold text-gray-800">Sauvegardez et retrouvez vos schémas</h3>
+                            <p>Chaque dessin est enregistré automatiquement et disponible
+                                dans votre espace personnel.</p>
+                        </div>
+                    </li>
+                </ol>
+            </section>
+        </div>
+    </section>
+{% endblock %}

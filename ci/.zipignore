@@ -1,0 +1,13 @@
+vendor/*
+.git/*
+.gitlab/*
+docker/*
+*.md
+docker-compose.yml
+Makefile
+ci/*
+.env.*
+node_modules/*
+var/*
+.gitignore
+Makefile
