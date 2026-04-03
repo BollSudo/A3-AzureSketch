@@ -137,17 +137,66 @@ const svgConstraintIconInjectors = {
         svgTag.appendChild(path);
     },
     [ConstraintType.DISTANCE.constraints.DISTANCE]: (svgTag) => {
+        svgTag.setAttribute('viewBox', '0 0 40 40');
+        svgTag.setAttribute('width', '40');
+        svgTag.setAttribute('height', '40');
+
+        const orbit = document.createElementNS(SVG_NS, 'circle');
+        orbit.setAttribute('cx', '20');
+        orbit.setAttribute('cy', '20');
+        orbit.setAttribute('r', '19');
+        orbit.setAttribute('stroke', 'currentColor');
+        orbit.setAttribute('stroke-width', '1');
+        orbit.setAttribute('stroke-dasharray', '2 2');
+        orbit.setAttribute('opacity', '0.3');
+        svgTag.appendChild(orbit);
+
+        const radiusLine = document.createElementNS(SVG_NS, 'line');
+        radiusLine.setAttribute('x1', '20');
+        radiusLine.setAttribute('y1', '20');
+        radiusLine.setAttribute('x2', '33.4');
+        radiusLine.setAttribute('y2', '6.6');
+        radiusLine.setAttribute('stroke', 'currentColor');
+        radiusLine.setAttribute('stroke-width', '2.5');
+        radiusLine.setAttribute('stroke-dasharray', '3 1');
+        svgTag.appendChild(radiusLine);
+
+        const anchor = document.createElementNS(SVG_NS, 'circle');
+        anchor.setAttribute('cx', '20');
+        anchor.setAttribute('cy', '20');
+        anchor.setAttribute('r', '2');
+        anchor.setAttribute('fill', 'currentColor');
+        svgTag.appendChild(anchor);
+
+        const satellite = document.createElementNS(SVG_NS, 'circle');
+        satellite.setAttribute('cx', '33.4');
+        satellite.setAttribute('cy', '6.6');
+        satellite.setAttribute('r', '2');
+        satellite.setAttribute('fill', 'currentColor');
+        svgTag.appendChild(satellite);
+    },
+    [ConstraintType.DIMENSION.constraints.BOX_FIT]: (svgTag) => {
+        svgTag.setAttribute('viewBox', '0 0 24 24');
+        svgTag.setAttribute('fill', 'none');
+
+        const box = document.createElementNS(SVG_NS, 'rect');
+        box.setAttribute('x', '3');
+        box.setAttribute('y', '3');
+        box.setAttribute('width', '18');
+        box.setAttribute('height', '18');
+        box.setAttribute('rx', '2');
+        box.setAttribute('stroke', 'currentColor');
+        box.setAttribute('stroke-width', '1.5');
+        box.setAttribute('opacity', '0.5');
+        svgTag.appendChild(box);
+
         const path = document.createElementNS(SVG_NS, 'path');
         path.setAttribute('d',
-            'M3 3 L9 3 L9 9 L3 9 Z ' +
-            'M15 15 L21 15 L21 21 L15 21 Z ' +
-            'M9 9 L15 15 ' +
-            'M9 9 L11 8 ' +
-            'M9 9 L10 11 ' +
-            'M15 15 L13 16 ' +
-            'M15 15 L14 13'
+            'M9 9h6' +
+            'M12 9v6' +
+            'M3 3 l4 4 M3 7 V3 H7' +
+            'M21 21 l-4 -4 M21 17 V21 H17'
         );
-        path.setAttribute('fill', 'none');
         path.setAttribute('stroke', 'currentColor');
         path.setAttribute('stroke-width', '2');
         path.setAttribute('stroke-linecap', 'round');

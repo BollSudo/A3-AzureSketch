@@ -3,6 +3,8 @@ import constraintManager from "../../Constraint/ConstraintManager";
 import ShapeFactory from "../../Shape/ShapeFactory.js";
 import AddConstraintCommand from "../../Command/AddConstraintCommand";
 import {CompositeConstraintType} from "../../Constraint/Enums/ConstraintType";
+import ToolType from "../../Tool/ToolType";
+import constraintVisualizer from "../../Constraint/ConstraintVisualizer";
 
 class ConstraintHandler {
     constructor() {
@@ -107,6 +109,19 @@ class ConstraintHandler {
         if (this.currentSelectedShapes.length === 2) {
             this.applyConstraint();
             this.deselectAllShapes();
+        }
+    }
+
+    /**
+     * Toggles the constraint panel for a given shape.
+     * @param shape
+     */
+    togglePanel(shape) {
+        const isShape = shape.hasName('shape');
+        if (canvasState.activeActionTool === ToolType.SELECT && constraintVisualizer.enabled && isShape) {
+            constraintManager.panel.show(shape.id());
+        } else {
+            constraintManager.panel.hide();
         }
     }
 }

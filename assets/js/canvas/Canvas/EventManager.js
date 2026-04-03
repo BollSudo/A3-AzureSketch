@@ -72,6 +72,13 @@ class EventManager {
     }
 
     handleMouseDown(e) {
+        if (e.evt.button === 1) {
+            e.evt.preventDefault();
+            this.stage.container().style.cursor = 'grabbing';
+            this.stage.draggable(true);
+            this.stage.startDrag();
+            return;
+        }
         if (e.evt.button === 2) {
             return;
         }
@@ -117,6 +124,11 @@ class EventManager {
     }
 
     handleMouseUp(e) {
+        if (e.evt.button === 1) {
+            this.stage.draggable(false);
+            this.stage.container().style.cursor = 'default';
+            return;
+        }
         if (canvasState.isDrawing) {
             this.drawingHandler.finishDrawing(e);
             return;
@@ -137,6 +149,8 @@ class EventManager {
             }
             node = node.getParent();
         }
+
+        this.constraintHandler.togglePanel(e.target);
 
         const selectedNodes = canvasState.transformer.nodes();
         if (selectedNodes.includes(e.target)) {
@@ -192,6 +206,7 @@ class EventManager {
         if (!draggedNode || draggedNode === this.stage || (draggedNode.getAttr && draggedNode.getAttr("locked"))) {
             return;
         }
+        this.constraintHandler.togglePanel(draggedNode);
 
         const nodes = canvasState.transformer.nodes().length > 0 ? canvasState.transformer.nodes() : [draggedNode];
         nodes.forEach(node => {

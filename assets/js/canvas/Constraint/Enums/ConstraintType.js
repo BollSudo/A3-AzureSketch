@@ -22,6 +22,7 @@ const ConstraintType = {
              EQUAL_WIDTH: 'equal_width',
              EQUAL_HEIGHT: 'equal_height',
              EQUAL_SIZE: 'equal_size',
+             BOX_FIT: 'box-fit'
          }
      },
     DISTANCE: {
@@ -47,6 +48,12 @@ export const CompositeConstraintType = {
         ConstraintType.CENTERING.constraints.VERTICAL_CENTERING
     ],
     [ConstraintType.DIMENSION.constraints.EQUAL_SIZE] : [
+        ConstraintType.DIMENSION.constraints.EQUAL_WIDTH,
+        ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT
+    ],
+    [ConstraintType.DIMENSION.constraints.BOX_FIT] : [
+        ConstraintType.CENTERING.constraints.HORIZONTAL_CENTERING,
+        ConstraintType.CENTERING.constraints.VERTICAL_CENTERING,
         ConstraintType.DIMENSION.constraints.EQUAL_WIDTH,
         ConstraintType.DIMENSION.constraints.EQUAL_HEIGHT
     ]
