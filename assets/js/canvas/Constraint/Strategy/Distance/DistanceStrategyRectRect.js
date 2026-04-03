@@ -15,14 +15,26 @@ export default class DistanceStrategyRectRect extends DistanceStrategy {
         const w2 = cm.bindProperty(shapeTwo, "width");
         const h2 = cm.bindProperty(shapeTwo, "height");
 
-        const dx = (x2.value + w2.value / 2) - (x1.value + w1.value / 2);
-        const dy = (y2.value + h2.value / 2) - (y1.value + h1.value / 2);
-        const radius = Math.sqrt(dx * dx + dy * dy);
-        constraint.constants.set("radius", radius);
+        let currentDx = (x2.value + w2.value / 2) - (x1.value + w1.value / 2);
+        let currentDy = (y2.value + h2.value / 2) - (y1.value + h1.value / 2);
 
-        const distanceRect2Solver = new Solver(
-            "distance2RR",
+        const radius = Math.sqrt(currentDx * currentDx + currentDy * currentDy);
+        constraint.constants.set("radius", radius);
+        constraint.constants.set("satelliteId", shapeTwo.id());
+
+        const centerMovedSolver = new Solver(
+            "centerMovedRR",
             [x1, y1, w1, h1, w2, h2],
+            [x2, y2],
+            () => {
+                x2.setValue(x1.value + w1.value / 2 + currentDx - w2.value / 2);
+                y2.setValue(y1.value + h1.value / 2 + currentDy - h2.value / 2);
+            }
+        );
+
+        const satelliteMovedSolver = new Solver(
+            "satelliteMovedRR",
+            [x1, y1, w1, h1, w2, h2, x2, y2],
             [x2, y2],
             () => {
                 const cx1 = x1.value + w1.value / 2;
@@ -30,43 +42,33 @@ export default class DistanceStrategyRectRect extends DistanceStrategy {
                 const cx2 = x2.value + w2.value / 2;
                 const cy2 = y2.value + h2.value / 2;
 
-                const curDx = cx2 - cx1;
-                const curDy = cy2 - cy1;
+                let curDx = cx2 - cx1;
+                let curDy = cy2 - cy1;
                 const dist = Math.sqrt(curDx * curDx + curDy * curDy);
-                const ratio = radius / dist;
-                x2.setValue(cx1 + curDx * ratio - w2.value / 2);
-                y2.setValue(cy1 + curDy * ratio - h2.value / 2);
-            }
-        );
 
-        const distanceRect1Solver = new Solver(
-            "distance1RR",
-            [x2, y2, w2, h2, w1, h1],
-            [x1, y1],
-            () => {
-                const cx1 = x1.value + w1.value / 2;
-                const cy1 = y1.value + h1.value / 2;
-                const cx2 = x2.value + w2.value / 2;
-                const cy2 = y2.value + h2.value / 2;
+                if (dist !== radius) {
+                    const ratio = radius / dist;
+                    curDx = curDx * ratio;
+                    curDy = curDy * ratio;
 
-                const curDx = cx1 - cx2;
-                const curDy = cy1 - cy2;
-                const dist = Math.sqrt(curDx * curDx + curDy * curDy);
-                const ratio = radius / dist;
-                x1.setValue(cx2 + curDx * ratio - w1.value / 2);
-                y1.setValue(cy2 + curDy * ratio - h1.value / 2);
+                    x2.setValue(cx1 + curDx - w2.value / 2);
+                    y2.setValue(cy1 + curDy - h2.value / 2);
+                }
+
+                currentDx = curDx;
+                currentDy = curDy;
             }
         );
 
         // Define MFRs
-        for (const rect1Variables of [x1, y1, w1, h1]) {
-            constraint.addMFR(rect1Variables, distanceRect1Solver);
+        for (const centerVars of [x1, y1, w1, h1]) {
+            constraint.addMFR(centerVars, centerMovedSolver);
         }
-        for (const rect2Variables of [x2, y2, w2, h2]) {
-            constraint.addMFR(rect2Variables, distanceRect2Solver);
+        for (const satelliteVars of [x2, y2, w2, h2]) {
+            constraint.addMFR(satelliteVars, satelliteMovedSolver);
         }
 
-        constraint.solvers = [distanceRect1Solver, distanceRect2Solver];
+        constraint.solvers = [centerMovedSolver, satelliteMovedSolver];
         cm.registerConstraint(constraint);
         cm.link(x1.id, constraint.id);
         cm.link(y1.id, constraint.id);

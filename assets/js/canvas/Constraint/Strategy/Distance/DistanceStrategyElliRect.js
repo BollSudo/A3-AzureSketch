@@ -6,63 +6,70 @@ export default class DistanceStrategyElliRect extends DistanceStrategy {
     _bind(constraint, shapeOne, shapeTwo) {
         const cm = constraintManager;
 
+        // Ellipse (Center)
         const x1 = cm.bindProperty(shapeOne, "x");
         const y1 = cm.bindProperty(shapeOne, "y");
+
+        // Rectangle (Satellite)
         const x2 = cm.bindProperty(shapeTwo, "x");
         const y2 = cm.bindProperty(shapeTwo, "y");
         const w2 = cm.bindProperty(shapeTwo, "width");
         const h2 = cm.bindProperty(shapeTwo, "height");
 
-        const cx1 = x1.value;
-        const cy1 = y1.value;
-        const cx2 = x2.value + w2.value / 2;
-        const cy2 = y2.value + h2.value / 2;
-        const dx = cx2 - cx1;
-        const dy = cy2 - cy1;
-        const radius = Math.sqrt(dx * dx + dy * dy);
-        constraint.constants.set("radius", radius);
+        let currentDx = (x2.value + w2.value / 2) - x1.value;
+        let currentDy = (y2.value + h2.value / 2) - y1.value;
 
-        const clampEllipseSolver = new Solver(
-            "distance1ER",
-            [x2, y2, w2, h2, x1, y1],
-            [x1, y1],
+        const radius = Math.sqrt(currentDx * currentDx + currentDy * currentDy);
+        constraint.constants.set("radius", radius);
+        constraint.constants.set("satelliteId", shapeTwo.id());
+
+        const centerMovedSolver = new Solver(
+            "centerMovedER",
+            [x1, y1, w2, h2],
+            [x2, y2],
             () => {
-                const currentCx2 = x2.value + w2.value / 2;
-                const currentCy2 = y2.value + h2.value / 2;
-                const curDx = x1.value - currentCx2;
-                const curDy = y1.value - currentCy2;
-                const dist = Math.sqrt(curDx * curDx + curDy * curDy);
-                const ratio = radius / dist;
-                x1.setValue(currentCx2 + curDx * ratio);
-                y1.setValue(currentCy2 + curDy * ratio);
+                x2.setValue(x1.value + currentDx - w2.value / 2);
+                y2.setValue(y1.value + currentDy - h2.value / 2);
             }
         );
 
-        const clampRectSolver = new Solver(
-            "distance2ER",
+        const satelliteMovedSolver = new Solver(
+            "satelliteMovedER",
             [x1, y1, x2, y2, w2, h2],
             [x2, y2],
             () => {
-                const currentCx2 = x2.value + w2.value / 2;
-                const currentCy2 = y2.value + h2.value / 2;
-                const curDx = currentCx2 - x1.value;
-                const curDy = currentCy2 - y1.value;
+                const cx1 = x1.value;
+                const cy1 = y1.value;
+                const cx2 = x2.value + w2.value / 2;
+                const cy2 = y2.value + h2.value / 2;
+
+                let curDx = cx2 - cx1;
+                let curDy = cy2 - cy1;
                 const dist = Math.sqrt(curDx * curDx + curDy * curDy);
-                const ratio = radius / dist;
-                x2.setValue(x1.value + curDx * ratio - w2.value / 2);
-                y2.setValue(y1.value + curDy * ratio - h2.value / 2);
+
+                if (dist !== radius) {
+                    const ratio = radius / dist;
+                    curDx = curDx * ratio;
+                    curDy = curDy * ratio;
+
+                    x2.setValue(cx1 + curDx - w2.value / 2);
+                    y2.setValue(cy1 + curDy - h2.value / 2);
+                }
+
+                currentDx = curDx;
+                currentDy = curDy;
             }
         );
 
         // Define MFRs
-        for (const elliVariables of [x1, y1]) {
-            constraint.addMFR(elliVariables, clampEllipseSolver);
+        for (const centerVars of [x1, y1]) {
+            constraint.addMFR(centerVars, centerMovedSolver);
         }
-        for (const rectVariables of [x2, y2, w2, h2]) {
-            constraint.addMFR(rectVariables, clampRectSolver);
+        for (const satelliteVars of [x2, y2, w2, h2]) {
+            constraint.addMFR(satelliteVars, satelliteMovedSolver);
         }
 
-        constraint.solvers = [clampEllipseSolver, clampRectSolver];
+        constraint.solvers = [centerMovedSolver, satelliteMovedSolver];
         cm.registerConstraint(constraint);
         cm.link(x1.id, constraint.id);
         cm.link(y1.id, constraint.id);

@@ -145,9 +145,12 @@ class ConstraintVisualizer {
      * @param {string} hoveredShapeId
      */
     drawDistanceVisualization(constraint, shapes, hoveredShapeId) {
-        const hoveredShape = shapes.find(s => s.id() === hoveredShapeId);
-        const anchorShape = shapes.find(s => s.id() !== hoveredShapeId);
-        if (!hoveredShape || !anchorShape) return;
+        const satelliteId = constraint.constants.get("satelliteId");
+        const radius = constraint.constants.get("radius");
+
+        const satelliteShape = shapes.find(s => s.id() === satelliteId);
+        const anchorShape = shapes.find(s => s.id() !== satelliteId);
+        if (!satelliteShape || !anchorShape) return;
 
         const getCenter = (shape) => {
             const rect = shape.getClientRect();
@@ -158,9 +161,8 @@ class ConstraintVisualizer {
             };
         };
 
-        const centerHovered = getCenter(hoveredShape);
+        const centerSatellite = getCenter(satelliteShape);
         const centerAnchor = getCenter(anchorShape);
-        const radius = constraint.constants.get("radius");
 
         const circle = new Konva.Circle({
             x: centerAnchor.x,
@@ -173,15 +175,15 @@ class ConstraintVisualizer {
         });
 
         const radiusLine = new Konva.Line({
-            points: [centerAnchor.x, centerAnchor.y, centerHovered.x, centerHovered.y],
+            points: [centerAnchor.x, centerAnchor.y, centerSatellite.x, centerSatellite.y],
             stroke: this.lineStyle.stroke,
             strokeWidth: this.lineStyle.strokeWidth,
             dash: this.lineStyle.dash,
             listening: false
         });
 
-        const midX = (centerAnchor.x + centerHovered.x) / 2;
-        const midY = (centerAnchor.y + centerHovered.y) / 2;
+        const midX = (centerAnchor.x + centerSatellite.x) / 2;
+        const midY = (centerAnchor.y + centerSatellite.y) / 2;
         const radiusValueLabel = new Konva.Text({
             x: midX,
             y: midY - 15,
