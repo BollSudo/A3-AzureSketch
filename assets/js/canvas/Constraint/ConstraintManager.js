@@ -4,6 +4,7 @@ import canvasState from "../Canvas/CanvasState";
 import {isDebuggingRMethod} from "./debug/ConstraintDebugPanel";
 import {MessageFlashTypes, showClientFlashMessage} from "../../flash";
 import TriggerType from "./Enums/TriggerType";
+import ConstraintPanel from "./ConstraintPanel";
 
 class ConstraintManager {
     constructor(canvasState) {
@@ -17,6 +18,9 @@ class ConstraintManager {
 
         // globally defined triggers to initiate constraint solving system
         this.triggers = [TriggerType.DRAG_END, TriggerType.TRANSFORM_END]
+
+        // panel
+        this.panel = new ConstraintPanel();
     }
 
     /**

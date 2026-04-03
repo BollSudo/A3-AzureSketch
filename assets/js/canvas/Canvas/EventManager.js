@@ -138,6 +138,8 @@ class EventManager {
             node = node.getParent();
         }
 
+        this.constraintHandler.togglePanel(e.target);
+
         const selectedNodes = canvasState.transformer.nodes();
         if (selectedNodes.includes(e.target)) {
             e.cancelBubble = true;
@@ -192,6 +194,7 @@ class EventManager {
         if (!draggedNode || draggedNode === this.stage || (draggedNode.getAttr && draggedNode.getAttr("locked"))) {
             return;
         }
+        this.constraintHandler.togglePanel(draggedNode);
 
         const nodes = canvasState.transformer.nodes().length > 0 ? canvasState.transformer.nodes() : [draggedNode];
         nodes.forEach(node => {
