@@ -98,10 +98,10 @@ class ConstraintManager {
         }
 
         this.constraintFactory.bindConstraint(constraint, shapes);
-        // TODO update when done defining all MFR
-        if (!this.checkMFR(constraint)) {
-            console.warn("DEBUG : Must define all MFR for this constraint")
-        }
+        // DEBUG
+        // if (!this.checkMFR(constraint)) {
+        //     console.warn("DEBUG : Must define all MFR for this constraint")
+        // }
 
         return constraint;
     }
