@@ -175,6 +175,34 @@ const svgConstraintIconInjectors = {
         satellite.setAttribute('fill', 'currentColor');
         svgTag.appendChild(satellite);
     },
+    [ConstraintType.DIMENSION.constraints.BOX_FIT]: (svgTag) => {
+        svgTag.setAttribute('viewBox', '0 0 24 24');
+        svgTag.setAttribute('fill', 'none');
+
+        const box = document.createElementNS(SVG_NS, 'rect');
+        box.setAttribute('x', '3');
+        box.setAttribute('y', '3');
+        box.setAttribute('width', '18');
+        box.setAttribute('height', '18');
+        box.setAttribute('rx', '2');
+        box.setAttribute('stroke', 'currentColor');
+        box.setAttribute('stroke-width', '1.5');
+        box.setAttribute('opacity', '0.5');
+        svgTag.appendChild(box);
+
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('d',
+            'M9 9h6' +
+            'M12 9v6' +
+            'M3 3 l4 4 M3 7 V3 H7' +
+            'M21 21 l-4 -4 M21 17 V21 H17'
+        );
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        svgTag.appendChild(path);
+    },
 };
 
 export default svgConstraintIconInjectors
